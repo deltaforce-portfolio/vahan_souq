@@ -1,0 +1,229 @@
+@import "tailwindcss";
+
+/* Vahan Souq design tokens — swap these to retheme the whole app */
+:root {
+  --background: #ececec;  /* soft studio grey */
+  --surface: #ffffff;
+  --panel: #dcdcdc;       /* hero stage grey */
+  --foreground: #111111;
+  --muted: #6b6b6b;
+  --border: #dcdcdc;
+  --brand: #111111;       /* ink black */
+  --brand-soft: #2b2b2b;
+  --brand-tint: #e4e4e4;
+  --accent: #d6402f;      /* signal red (AA with white text) */
+  --accent-hover: #b9351f;
+  --accent-tint: #fbe9e6;
+  --success: #15803d;
+  --ok: #c3ea2a; /* "passed" signal on inspection visuals: bars and dots only, never text */
+  --warning: #b45309;
+  --danger: #b91c1c;
+  /* studio stage + inspection visuals */
+  --stage-top: #e9e9e9;
+  --stage-mid: #e2e2e2;
+  --stage-floor: #d6d6d6;
+  --stage-floor-end: #dcdcdc;
+  --tick: #c4c4c4;
+  --hatch: #e6e6e6;
+  --ring-track: #e4e4e4;
+  /* hero stage: spotlight behind the car + big model-name watermark */
+  --hero-glow: rgba(255, 255, 255, 0.85);
+  --hero-mark-top: rgba(17, 17, 17, 0.18);
+  --hero-mark-bottom: rgba(17, 17, 17, 0.04);
+}
+
+/*
+ * Dark theme. Besides our own tokens, Tailwind's white and slate colours are remapped so
+ * components written with bg-white / text-white (white text on black pills) invert cleanly.
+ */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0e0e10;
+  --surface: #1a1a1d;
+  --panel: #232327;
+  --foreground: #f1f1f1;
+  --muted: #9c9ca3;
+  --border: #2d2d32;
+  --brand: #f1f1f1;
+  --brand-soft: #d4d4d4;
+  --brand-tint: #232327;
+  --accent: #e44d39;
+  --accent-hover: #f26450;
+  --accent-tint: #3a1c18;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --stage-top: #2a2a2f;
+  --stage-mid: #232328;
+  --stage-floor: #19191c;
+  --stage-floor-end: #1d1d20;
+  --tick: #3d3d43;
+  --hatch: #2b2b30;
+  --ring-track: #34343a;
+  --hero-glow: rgba(255, 255, 255, 0.07);
+  --hero-mark-top: rgba(255, 255, 255, 0.16);
+  --hero-mark-bottom: rgba(255, 255, 255, 0.03);
+  --color-white: #1a1a1d;
+  --color-slate-50: #1d1d21;
+  --color-slate-100: #232327;
+  --color-slate-200: #2d2d32;
+  --color-slate-400: #8a8a91;
+  --color-slate-700: #d4d4d8;
+  --color-slate-800: #2d2d32;
+  --color-slate-900: #0e0e10;
+  --color-green-50: #10261a;
+  --color-red-50: #2b1414;
+  --color-amber-50: #2a210f;
+  --color-blue-50: #121c2e;
+}
+/* coloured fills keep real white text */
+[data-theme="dark"] :is(.bg-accent, .bg-accent-hover, .bg-danger, .bg-success, [class~="hover:bg-accent"]:hover, [class~="hover:bg-accent-hover"]:hover) {
+  --color-white: #ffffff;
+}
+[data-theme="dark"] .bg-ok {
+  color: #111;
+}
+/* blocks that stay dark (footer, dealer banner, bottom bar): a lifted charcoal instead of inverting */
+[data-theme="dark"] .theme-island {
+  --foreground: #222226;
+  --color-white: #ffffff;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-panel: var(--panel);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-tint: var(--brand-tint);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-tint: var(--accent-tint);
+  --color-success: var(--success);
+  --color-ok: var(--ok);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes car-in {
+  from { opacity: 0; transform: translateX(48px); }
+  to { opacity: 1; transform: none; }
+}
+.animate-car-in {
+  animation: car-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-car-in { animation: none; }
+}
+
+/* "Oh noo!" scene motion */
+@keyframes oh-car {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  50% { transform: translate(-3px, -2px) rotate(-0.6deg); }
+}
+@keyframes oh-runner {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+.oh-car { animation: oh-car 0.45s ease-in-out infinite; transform-origin: 30% 100%; }
+.oh-runner { animation: oh-runner 0.38s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .oh-car, .oh-runner { animation: none; }
+}
+@keyframes nudge {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+.animate-nudge { animation: nudge 0.3s ease-in-out 2; }
+
+/* Hero stage */
+.hero-glow {
+  background: radial-gradient(ellipse 55% 50% at 50% 55%, var(--hero-glow), transparent 70%);
+}
+.hero-watermark {
+  background-image: linear-gradient(180deg, var(--hero-mark-top) 10%, var(--hero-mark-bottom) 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Theme switch: circular reveal (view transitions) with a cross-fade fallback */
+.theme-switching::view-transition-old(root),
+.theme-switching::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+.theme-switching::view-transition-new(root) {
+  z-index: 9999;
+}
+.theme-fading,
+.theme-fading *,
+.theme-fading *::before,
+.theme-fading *::after {
+  transition: background-color 0.4s ease, border-color 0.4s ease, color 0.4s ease, fill 0.4s ease, box-shadow 0.4s ease !important;
+}
+@keyframes theme-icon {
+  from { opacity: 0; transform: rotate(-90deg) scale(0.5); }
+  to { opacity: 1; transform: none; }
+}
+.animate-theme-icon {
+  animation: theme-icon 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-theme-icon { animation: none; }
+}
+
+/* Loading screens (components/page-loader.tsx) */
+@keyframes loader-bar {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(250%); }
+}
+.animate-loader-bar { animation: loader-bar 1.25s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+@keyframes loader-ring {
+  0% { transform: scale(1); opacity: 0.35; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+.animate-loader-ring { animation: loader-ring 1.6s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; }
+@keyframes loader-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+/* short delay so fast loads never flash the loader */
+.animate-loader-in { animation: loader-in 0.4s ease-out 0.15s both; }
+@keyframes shimmer {
+  100% { transform: translateX(100%); }
+}
+.shimmer { position: relative; overflow: hidden; background: color-mix(in srgb, var(--foreground) 7%, transparent); }
+.shimmer::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--surface) 55%, transparent), transparent);
+  animation: shimmer 1.4s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-loader-bar, .animate-loader-ring, .shimmer::after { animation: none; }
+  .animate-loader-in { animation: none; }
+}
