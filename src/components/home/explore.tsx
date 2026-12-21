@@ -7,6 +7,7 @@ import { BUDGETS } from "@/lib/constants";
 import { qs } from "@/lib/api";
 import { cn, emi, formatINR, formatPriceShort } from "@/lib/format";
 import { CarArt } from "../car-art";
+import { asset } from "@/lib/asset";
 
 const display = "text-4xl font-medium leading-tight tracking-[-0.03em] sm:text-5xl";
 /** A representative cut-out per body type (photos in /public/cars/cutout). */
@@ -81,7 +82,7 @@ export function ExploreCars() {
               <span className="mt-4 flex h-24 items-center justify-center rounded-2xl bg-background px-2 py-2">
                 {BODY_PHOTO[b.slug] ? (
                   // eslint-disable-next-line @next/next/no-img-element -- static demo photo
-                  <img src={`/cars/cutout/${BODY_PHOTO[b.slug]}.webp`} alt="" loading="lazy" className="max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-105" />
+                  <img src={asset(`/cars/cutout/${BODY_PHOTO[b.slug]}.webp`)} alt="" loading="lazy" className="max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-105" />
                 ) : (
                   <CarArt className="transition-transform duration-500 group-hover:translate-x-1" />
                 )}

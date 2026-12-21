@@ -16,3 +16,8 @@ export async function getPublicCar(slug: string): Promise<CarDetail | null> {
   delete detail.rejectionReason;
   return detail;
 }
+
+/** City + slug for every public car, for building their pages ahead of time. */
+export async function listPublicCarParams(): Promise<{ city: string; slug: string }[]> {
+  return CARS.filter((c) => c.status === "LIVE" || c.status === "BOOKED").map((c) => ({ city: c.city?.slug ?? "india", slug: c.slug }));
+}

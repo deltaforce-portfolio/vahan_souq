@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { getPublicCar } from "@/lib/server-api";
+import { getPublicCar, listPublicCarParams } from "@/lib/server-api";
 import { formatKm, formatPriceShort, titleCase } from "@/lib/format";
 import { CarSkeleton } from "@/components/page-loader";
 import { CarView } from "@/components/car/car-view";
 
 type Props = { params: Promise<{ city: string; slug: string }> };
+
+/** Every public demo car gets its own page at build time (needed for the static GitHub Pages export). */
+export async function generateStaticParams() {
+  return listPublicCarParams();
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;

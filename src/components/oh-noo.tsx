@@ -6,6 +6,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/format";
+import { asset } from "@/lib/asset";
 
 export function OhNoo({
   title = "Oh noo!",
@@ -44,8 +45,8 @@ function Scene({ className }: { className?: string }) {
   return (
     <div className={cn("w-full select-none", className)} aria-hidden>
       <div className="flex items-end justify-between gap-[3%] px-[2%]">
-        <Ink src="/illustrations/oh-noo-car.webp" ratio="775 / 265" className="oh-car w-[69%]" />
-        <Ink src="/illustrations/oh-noo-runner.webp" ratio="279 / 277" className="oh-runner w-[25%]" />
+        <Ink src={asset("/illustrations/oh-noo-car.webp")} ratio="775 / 265" className="oh-car w-[69%]" />
+        <Ink src={asset("/illustrations/oh-noo-runner.webp")} ratio="279 / 277" className="oh-runner w-[25%]" />
       </div>
       <div className="h-[2px] rounded-full bg-foreground" />
     </div>

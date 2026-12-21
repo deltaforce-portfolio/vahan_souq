@@ -4,6 +4,7 @@
  * Safe to import on the server and in the browser: no runtime-dependent values (no Date.now()).
  */
 import type { BodyType, Brand, CarDetail, City, Model, Role, Testimonial } from "../types";
+import { asset } from "@/lib/asset";
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -161,8 +162,8 @@ export const CARS: MockCar[] = SEEDS.map((s, i) => {
     isFeatured: !!s.featured,
     isCertified: !!s.certified,
     status: s.status ?? "LIVE",
-    coverUrl: `/cars/${photoKey(model.name, variant.name)}.jpg`,
-    cutoutUrl: `/cars/cutout/${photoKey(model.name, variant.name)}.webp`,
+    coverUrl: asset(`/cars/${photoKey(model.name, variant.name)}.jpg`),
+    cutoutUrl: asset(`/cars/cutout/${photoKey(model.name, variant.name)}.webp`),
     city: { name: c.name, slug: c.slug },
     brand,
     model: { id: model.id, name: model.name, slug: model.slug },
@@ -172,7 +173,7 @@ export const CARS: MockCar[] = SEEDS.map((s, i) => {
     rtoCode: c.state === "Tamil Nadu" ? `TN${37 + (i % 30)}` : c.state === "Karnataka" ? "KA03" : c.state === "Telangana" ? "TS09" : c.state === "Maharashtra" ? "MH02" : "DL08",
     insuranceValidUntil: `2027-${String(1 + (i % 12)).padStart(2, "0")}-${day}`,
     description: `Well maintained ${model.name} with complete service history. ${s.owners === 1 ? "Single owner" : "Second owner"}, new tyres, no accident history. Available for test drive at our ${c.name} showroom.`,
-    gallery: [{ id: `${id}-p1`, type: "photo" as const, mimeType: "image/jpeg", url: `/cars/${photoKey(model.name, variant.name)}.jpg` }],
+    gallery: [{ id: `${id}-p1`, type: "photo" as const, mimeType: "image/jpeg", url: asset(`/cars/${photoKey(model.name, variant.name)}.jpg`) }],
     dealer: { id: dealer.id, businessName: dealer.businessName, slug: dealer.slug, contactPhone: dealer.contactPhone, whatsappPhone: dealer.whatsappPhone, address: dealer.address, city: { name: CITIES.find((x) => x.id === dealer.cityId)!.name } },
     inspection: s.certified
       ? {

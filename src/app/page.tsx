@@ -3,6 +3,7 @@ import { ArrowUpRight, ClipboardCheck, FileSearch, Handshake, Landmark, MessageS
 import { Hero } from "@/components/home/hero";
 import { CarRail } from "@/components/home/car-rail";
 import { EmiTeaser, ExploreCars, Testimonials } from "@/components/home/explore";
+import { asset } from "@/lib/asset";
 
 const USPS = [
   { icon: ClipboardCheck, title: "Engineer inspected", body: "Detailed multi-point checks with photos" },
@@ -91,7 +92,7 @@ export default function Home() {
       <section className="mx-auto max-w-7xl px-4 py-10">
         <div className="theme-island relative overflow-hidden rounded-[2.25rem] bg-foreground p-8 text-white sm:p-12">
           {/* eslint-disable-next-line @next/next/no-img-element -- static demo photo */}
-          <img src="/cars/cutout/seltos.webp" alt="" loading="lazy" className="pointer-events-none absolute -bottom-4 right-6 hidden w-[36%] drop-shadow-[0_30px_30px_rgba(0,0,0,0.5)] lg:block" />
+          <img src={asset("/cars/cutout/seltos.webp")} alt="" loading="lazy" className="pointer-events-none absolute -bottom-4 right-6 hidden w-[36%] drop-shadow-[0_30px_30px_rgba(0,0,0,0.5)] lg:block" />
           <div className="relative max-w-lg">
             <p className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.2em] text-white/60">
               <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden /> For car dealers

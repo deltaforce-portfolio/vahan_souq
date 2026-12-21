@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PHOTO_CREDITS } from "@/lib/photo-credits";
+import { asset } from "@/lib/asset";
 
 export const metadata: Metadata = { title: "Photo credits", description: "Attribution for the car photos used on Vahan Souq." };
 
@@ -17,7 +18,7 @@ export default function CreditsPage() {
           <li key={c.key} className="flex flex-col gap-1 px-6 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
             <div className="flex items-center gap-4">
               {/* eslint-disable-next-line @next/next/no-img-element -- static demo photo */}
-              <img src={`/cars/${c.key}.jpg`} alt="" loading="lazy" className="h-12 w-16 shrink-0 rounded-lg object-cover" />
+              <img src={asset(`/cars/${c.key}.jpg`)} alt="" loading="lazy" className="h-12 w-16 shrink-0 rounded-lg object-cover" />
               <div className="min-w-0">
                 <p className="font-medium">{c.car}</p>
                 <a href={c.source} className="block truncate text-xs text-muted underline-offset-2 hover:underline" target="_blank" rel="noopener noreferrer">
