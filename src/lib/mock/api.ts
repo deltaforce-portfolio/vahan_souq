@@ -6,6 +6,7 @@
 import type { SessionUser } from "../types";
 import * as seed from "./data";
 import type { MockCar, MockDealer, MockJob, MockLead, MockUser } from "./data";
+import { serviceRequestSchema, type ServiceRequest } from "../service-request";
 
 export class MockHttpError extends Error {
   constructor(public status: number, message: string) {
@@ -13,7 +14,8 @@ export class MockHttpError extends Error {
   }
 }
 
-interface Db { users: MockUser[]; dealers: MockDealer[]; cars: MockCar[]; leads: MockLead[]; jobs: MockJob[] }
+interface ServiceLead extends ServiceRequest { id: string; status: "NEW"; createdAt: string }
+interface Db { users: MockUser[]; dealers: MockDealer[]; cars: MockCar[]; leads: MockLead[]; jobs: MockJob[]; serviceRequests: ServiceLead[] }
 const DB_KEY = "vs-demo-db-v2"; // bump when demo data shape changes (v2: car photos)
 const SESSION_KEY = "vs-demo-session";
 const DEMO_OTP = "123456";
@@ -21,10 +23,11 @@ const DEMO_OTP = "123456";
 let db: Db | null = null;
 function store(): Db {
   if (db) return db;
-  const fresh = (): Db => structuredClone({ users: seed.USERS, dealers: seed.DEALERS, cars: seed.CARS, leads: seed.LEADS, jobs: seed.JOBS });
+  const fresh = (): Db => structuredClone({ users: seed.USERS, dealers: seed.DEALERS, cars: seed.CARS, leads: seed.LEADS, jobs: seed.JOBS, serviceRequests: [] });
   try {
     const saved = typeof localStorage !== "undefined" ? localStorage.getItem(DB_KEY) : null;
     db = saved ? (JSON.parse(saved) as Db) : fresh();
+    db.serviceRequests ??= []; // demo data saved before call-back requests existed
   } catch {
     db = fresh();
   }
@@ -161,6 +164,19 @@ export async function mockRequest(method: string, path: string, body: Body | und
       save();
     }
     return { leadId: dup?.id ?? s.leads[0].id, duplicate: !!dup, dealerContact: { phone: car.dealer.contactPhone, whatsapp: car.dealer.whatsappPhone } };
+  }
+
+  // Landing-page call-back requests (PDI, IQ Certification, selling, loans, insurance), validated as the server would.
+  if (method === "POST" && p === "/public/service-requests") {
+    const parsed = serviceRequestSchema.safeParse(body ?? {});
+    if (!parsed.success) throw new MockHttpError(400, parsed.error.issues[0]?.message ?? "Check the form and try again");
+    const phone = normPhone(parsed.data.phone);
+    const dup = s.serviceRequests.find((r) => r.service === parsed.data.service && r.phone === phone && r.status === "NEW");
+    if (dup) return { requestId: dup.id, duplicate: true };
+    const req: ServiceLead = { ...parsed.data, phone, id: newId("sr"), status: "NEW", createdAt: new Date().toISOString() };
+    s.serviceRequests.unshift(req);
+    save();
+    return { requestId: req.id, duplicate: false };
   }
 
   // ── auth ──

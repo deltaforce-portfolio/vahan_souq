@@ -44,6 +44,10 @@ jobs:
         env:
           STATIC_EXPORT: "1"
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          # Absolute URLs for canonicals, Open Graph, JSON-LD and the sitemap.
+          NEXT_PUBLIC_SITE_URL: ${{ steps.pages.outputs.base_url }}
+          # The demo stays out of search results. Set to "1" only on the real production domain.
+          NEXT_PUBLIC_ALLOW_INDEXING: "0"
           NEXT_TELEMETRY_DISABLED: "1"
 
       - name: Fix prefetch file names for static hosting

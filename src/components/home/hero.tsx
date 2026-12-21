@@ -203,7 +203,7 @@ function NextCard({ car, onClick }: { car?: CarCard; onClick: () => void }) {
       type="button"
       onClick={onClick}
       disabled={!car}
-      className="flex w-full items-center gap-3 rounded-[1.6rem] bg-white/85 p-2.5 text-left shadow-[0_10px_30px_-12px_rgba(0,0,0,0.25)] backdrop-blur transition-transform enabled:hover:-translate-y-0.5 disabled:opacity-60"
+      className="flex w-full items-center gap-3 rounded-[1.6rem] bg-white/95 p-2.5 text-left shadow-[0_10px_30px_-12px_rgba(0,0,0,0.25)] transition-transform enabled:hover:-translate-y-0.5 disabled:opacity-60"
       aria-label={car ? `Show next: ${car.title}` : "Next car"}
     >
       <span className="grid h-[68px] w-[84px] shrink-0 place-items-center overflow-hidden rounded-2xl bg-background px-1.5">

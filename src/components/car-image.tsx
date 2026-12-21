@@ -5,7 +5,7 @@ import { CarArt, paintHex } from "./car-art";
 export function CarImage({ url, alt, brand, colour, className }: { url: string | null; alt: string; brand: string; colour?: string | null; className?: string }) {
   if (url) {
     // eslint-disable-next-line @next/next/no-img-element -- images come from the media CDN; next/image remote config is environment specific
-    return <img src={url} alt={alt} className={cn("h-full w-full object-cover", className)} loading="lazy" />;
+    return <img src={url} alt={alt} className={cn("h-full w-full object-cover", className)} loading="lazy" decoding="async" />;
   }
   return (
     <div className={cn("relative flex h-full w-full items-center justify-center overflow-hidden bg-gradient-to-b from-[var(--stage-top)] to-[var(--stage-floor)]", className)} role="img" aria-label={alt}>

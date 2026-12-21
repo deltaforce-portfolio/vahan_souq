@@ -35,7 +35,8 @@ cookie therefore stays first-party. The access token lives in memory only, and t
 
 | Area | Screens |
 |---|---|
-| Public | Home (search, featured, certified, brands, testimonials) · Car listing (filters kept in the URL, sort, pagination, mobile filter drawer) · Car detail (server-rendered with SEO metadata and JSON-LD, gallery, specs, inspection summary and PDF, EMI calculator, enquiry / call / WhatsApp / test drive) |
+| Landing (`/`) | Marketing page for the whole platform: 260-point PDI, IQ Certified marketplace, loans and insurance, sellers and dealers, FAQ, and a "request a call back" form (`POST /public/service-requests`). Copy lives in `src/components/landing/content.ts` |
+| Public | Marketplace home at `/marketplace` (search, featured, certified, brands, testimonials) · Car listing (filters kept in the URL, sort, pagination, mobile filter drawer) · Car detail (server-rendered with SEO metadata and JSON-LD, gallery, specs, inspection summary and PDF, EMI calculator, enquiry / call / WhatsApp / test drive) |
 | Common | Login (mobile OTP or password, admin 2FA step) · Dealer sign-up with OTP |
 | Dashboard | Admin: KPIs, dealer KYC approvals with plan, car approval queue · Dealer: KPIs, plan usage, lead inbox (masked phone with View, status moves), inventory · Engineer: KPIs, jobs with accept/decline and navigation |
 
@@ -45,3 +46,46 @@ cookie therefore stays first-party. The access token lives in memory only, and t
 - Engineer: offline-first inspection checklist (service worker + IndexedDB/Dexie + `/inspections/:id/sync`).
 - Admin: engineer dispatch, inspection review, leads, masters, plans, CMS, sub-admins, reports, audit log, settings, 2FA setup.
 - Compare cars, dealer public profile, PWA manifest.
+
+## Checks and tests
+
+```bash
+npm run lint        # ESLint (Next core-web-vitals + TypeScript rules)
+npm run typecheck   # tsc --noEmit, strict mode
+npm test            # Vitest unit tests in tests/unit
+npm run check       # all three
+```
+
+Unit tests cover the price/EMI formatters, the plain-English search parser and the mock API's access rules
+(role checks, lead ownership, phone masking, lead de-duplication). The mock API tests are the written-down contract the
+real backend has to keep.
+
+On Windows, run commands from a path with an upper-case drive letter (`C:\...`). If the terminal opened at `c:\...`,
+Vitest loads itself twice and every test file fails with "failed to find the runner".
+
+CI (`.github/workflows/ci.yml`) runs lint, type-check, tests, `npm audit` on production dependencies, and both production
+builds (server mode and the GitHub Pages static export) on every pull request and push to `main`. Make the `verify`
+job a required check in branch protection for `main`.
+
+## Environment variables
+
+See `.env.example`. All are optional in demo mode. `NEXT_PUBLIC_*` values are compiled into the browser bundle, so never
+put secrets in them.
+
+## Security status
+
+The deployed site is a demo with no backend. Treat it that way:
+
+- Authentication and authorization run in the browser (`src/lib/mock/api.ts`). Demo passwords ship in the JavaScript
+  bundle, and anyone can edit localStorage to change their role. Nothing here protects real data, and nothing real
+  should be stored in it.
+- Real security depends on the archived NestJS API: server-side role checks, the HttpOnly refresh cookie, OTP rate limits.
+  Before launch, the backend must enforce the same rules the mock API tests describe.
+- GitHub Pages can't set response headers, so there is no CSP, HSTS or `X-Frame-Options`. Add them through `headers()` in
+  `next.config.ts` when the site moves to a Node host (or Vercel/Cloudflare).
+
+## Known limitations
+
+- No end-to-end (browser) tests yet. Playwright is the planned next step: login per role, listing filters, enquiry.
+- No error monitoring service is connected.
+- Changes made in the demo exist only in that browser's localStorage. Server-rendered car pages don't see them.

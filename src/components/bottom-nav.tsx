@@ -11,7 +11,7 @@ function useItems(): Item[] {
   const { user } = useAuth();
   return [
     { href: "/", label: "Home", icon: Home, match: (p) => p === "/" },
-    { href: "/used-cars", label: "Buy car", icon: CarFront, match: (p) => p.startsWith("/used-cars") },
+    { href: "/marketplace", label: "Buy car", icon: CarFront, match: (p) => p.startsWith("/used-cars") || p.startsWith("/marketplace") },
     { href: "/become-dealer", label: "Dealers", icon: Store, match: (p) => p.startsWith("/become-dealer") },
     { href: "/#faq", label: "Help", icon: Headset },
     user

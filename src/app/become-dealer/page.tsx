@@ -1,24 +1,18 @@
 import type { Metadata } from "next";
 import { DealerSignup } from "@/components/auth/dealer-signup";
-import { AuthShell, Showcase } from "@/components/auth/auth-shell";
-import { asset } from "@/lib/asset";
+import { PassPage } from "@/components/auth/pass";
 
-export const metadata: Metadata = { title: "Become a dealer" };
+export const metadata: Metadata = {
+  title: "Sell Used Cars Online – Dealer Sign-up",
+  description: "List your used car stock on Vahan Souq. Bulk-listing plans, IQ Certification for your cars, and one lead manager for enquiries, test drives and loan interest.",
+  alternates: { canonical: "/become-dealer" },
+  openGraph: { url: "/become-dealer" },
+};
 
 export default function BecomeDealerPage() {
   return (
-    <AuthShell
-      showcase={
-        <Showcase
-          eyebrow="For dealers"
-          title={<>Sell to buyers who’ve <span className="text-white/45">already seen</span> the inspection.</>}
-          body="List your stock, get enquiries straight to your phone and WhatsApp, and let an inspection badge do the convincing."
-          car={asset("/cars/cutout/seltos.webp")}
-          points={["Leads to phone & WhatsApp", "Inspection badge on your cars", "Simple stock & lead dashboard"]}
-        />
-      }
-    >
+    <PassPage strip={["Form VS / Dealer registration", "Bulk listings · IQ Certification · Lead manager", "KYC verified"]}>
       <DealerSignup />
-    </AuthShell>
+    </PassPage>
   );
 }

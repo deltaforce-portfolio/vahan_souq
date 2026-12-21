@@ -16,7 +16,7 @@ export function CarRail({ title, subtitle, params, href }: { title: string; subt
   if (q.data && q.data.items.length === 0) return null;
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-10 sm:py-12">
+    <section className="cv-auto mx-auto max-w-7xl px-4 py-10 sm:py-12">
       <div className="mb-6 flex items-end justify-between gap-4">
         <div>
           <h2 className="text-3xl font-medium tracking-[-0.03em] text-foreground sm:text-4xl">{title}</h2>

@@ -1,11 +1,16 @@
 "use client";
+/**
+ * Dealer sign-up, on the same two-part pass as the login page. The stub shows a live registration card
+ * that fills in as the dealer types, stamped PENDING KYC (the real status of a new dealer account),
+ * and the full journey from sign-up to going live. The sign-up flow itself is unchanged.
+ */
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
-import { ArrowLeft, Check, CheckCircle2, FileCheck2, PencilLine, Rocket } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth-store";
 import { useCities } from "@/lib/queries";
@@ -13,6 +18,7 @@ import type { SessionUser } from "@/lib/types";
 import { cn } from "@/lib/format";
 import { FloatField, FormError, OtpInput, PasswordField, PrimaryButton, StrengthMeter } from "./fields";
 import { Heading } from "./login-form";
+import { Pass, RuledTabs, StubSteps, mono } from "./pass";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Enter your name"),
@@ -28,14 +34,34 @@ const schema = z.object({
 type Form = z.infer<typeof schema>;
 
 const STEPS = [
-  { title: "Your details", fields: ["name", "phone", "otpCode", "email", "password"] as const },
-  { title: "Showroom", fields: ["businessName", "gstNumber", "cityId", "address"] as const },
-  { title: "Review", fields: [] as const },
+  { title: "Your details", short: "01 · You", fields: ["name", "phone", "otpCode", "email", "password"] as const },
+  { title: "Showroom", short: "02 · Showroom", fields: ["businessName", "gstNumber", "cityId", "address"] as const },
+  { title: "Review", short: "03 · Review", fields: [] as const },
+];
+
+/** The whole journey on the stub: the three sign-up steps, then what happens after. */
+const JOURNEY = [
+  { label: "Your details" },
+  { label: "Showroom" },
+  { label: "Review & create account" },
+  { label: "Upload KYC", note: "GST certificate, trade licence, ID proof" },
+  { label: "Verification", note: "Our team checks your documents" },
+  { label: "Go live", note: "Choose a plan, add cars, get enquiries" },
 ];
 
 const EMPTY: Form = { name: "", phone: "", otpCode: "", email: "", password: "", businessName: "", gstNumber: "", address: "", cityId: "" };
 
 const pretty = (d: string) => d.replace(/(\d{5})(\d{0,5})/, "$1 $2").trim();
+
+/** One row of the registration card on the stub. */
+function CardRow({ label, value, placeholder }: { label: string; value?: string; placeholder: string }) {
+  return (
+    <div className="flex items-baseline gap-3 border-t border-white/10 py-2.5">
+      <dt className={cn(mono, "w-20 shrink-0 text-[10px] text-white/40")}>{label}</dt>
+      <dd className={cn("min-w-0 flex-1 truncate font-mono text-sm", value ? "text-white" : "text-white/25")}>{value || placeholder}</dd>
+    </div>
+  );
+}
 
 export function DealerSignup() {
   const router = useRouter();
@@ -93,22 +119,45 @@ export function DealerSignup() {
   }
 
   const city = cities.data?.find((c) => c.id === v.cityId)?.name;
+  const mobile = v.phone ? `+91 ${pretty(v.phone)}${otpSent && v.otpCode.length === 6 ? " ✓" : ""}` : "";
+
+  const stub = (
+    <>
+      <div className={cn(mono, "flex items-center justify-between text-white/50")}>
+        <span>Dealer registration</span>
+        <span>Form VS / DLR</span>
+      </div>
+
+      {/* live registration card */}
+      <div className="relative mt-8 lg:mt-12">
+        <p className={cn(mono, "text-white/40")}>Showroom</p>
+        <p className={cn("mt-2 break-words text-[clamp(1.7rem,3vw,2.4rem)] font-medium leading-[1.05] tracking-[-0.03em]", !v.businessName && "text-white/25")} aria-live="polite">
+          {v.businessName || "Your showroom"}
+        </p>
+        <dl className="mt-6">
+          <CardRow label="Owner" value={v.name} placeholder="—" />
+          <CardRow label="Mobile" value={mobile} placeholder="+91 ····· ·····" />
+          <CardRow label="City" value={city} placeholder="—" />
+          <CardRow label="GSTIN" value={v.gstNumber} placeholder="add later" />
+        </dl>
+        {/* status stamp: every new dealer account starts as PENDING KYC */}
+        <div className="stamp pointer-events-none absolute -top-3 right-0 rotate-[8deg] rounded-md border-[3px] border-amber-400 px-3 py-1.5 text-center font-mono text-amber-400" aria-hidden>
+          <span className="block text-[9px] uppercase tracking-[0.2em]">Status</span>
+          <span className="block text-sm font-bold uppercase tracking-[0.12em]">Pending KYC</span>
+        </div>
+      </div>
+
+      <StubSteps steps={JOURNEY} current={step} className="mt-10 hidden sm:block lg:mt-auto lg:pt-10" />
+    </>
+  );
 
   return (
-    <div>
+    <Pass stub={stub}>
       <Heading title="List your showroom" sub="Three short steps. After sign-up you upload your KYC documents, and our team verifies them before your cars go live." />
 
-      {/* stepper */}
-      <ol className="mt-8 grid grid-cols-3 gap-2" aria-label="Progress">
-        {STEPS.map((s, i) => (
-          <li key={s.title} aria-current={i === step ? "step" : undefined}>
-            <span className={cn("block h-1 rounded-full transition-colors", i <= step ? "bg-foreground" : "bg-foreground/10")} />
-            <span className={cn("mt-2 flex items-center gap-1.5 text-xs", i === step ? "font-medium text-foreground" : "text-muted")}>
-              {i < step ? <Check className="h-3.5 w-3.5" aria-hidden /> : <span className="tabular-nums">{i + 1}.</span>} {s.title}
-            </span>
-          </li>
-        ))}
-      </ol>
+      <div className="mt-8">
+        <RuledTabs role="progress" label="Progress" value={step} items={STEPS.map((s, i) => ({ id: i, label: s.short }))} />
+      </div>
 
       <form
         onSubmit={(e) => {
@@ -138,7 +187,7 @@ export function DealerSignup() {
                     Change
                   </button>
                 ) : (
-                  <button type="button" onClick={sendOtp} disabled={sending} className="mr-1 h-10 rounded-xl bg-foreground px-3.5 text-xs font-medium text-white disabled:opacity-60">
+                  <button type="button" onClick={sendOtp} disabled={sending} className="mr-1 h-10 rounded-full bg-accent px-4 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#fff] transition-colors hover:bg-accent-hover disabled:opacity-60">
                     {sending ? "Sending…" : "Send code"}
                   </button>
                 )
@@ -163,13 +212,13 @@ export function DealerSignup() {
             <FloatField label="Showroom / business name" autoComplete="organization" error={err.businessName?.message} {...register("businessName")} autoFocus />
             <FloatField
               label="GSTIN (optional for now)"
-              className="[&_input]:uppercase"
+              className="[&_input]:font-mono [&_input]:uppercase"
               error={err.gstNumber?.message}
               hint="You can add it later with your KYC documents."
               {...register("gstNumber", { setValueAs: (x: string) => x.toUpperCase().trim() })}
             />
             <fieldset>
-              <legend className="mb-2 px-1 text-xs text-muted">City</legend>
+              <legend className={cn(mono, "mb-3 px-1 text-muted")}>City</legend>
               <div className="flex flex-wrap gap-2">
                 {cities.data?.map((c) => (
                   <button
@@ -191,7 +240,8 @@ export function DealerSignup() {
 
         {step === 2 && (
           <>
-            <dl className="divide-y divide-foreground/10 rounded-3xl border border-foreground/10 bg-surface">
+            {/* review as a filed form: ruled rows, mono labels, edit links */}
+            <dl className="border-t-2 border-foreground">
               {[
                 ["Name", v.name, 0],
                 ["Mobile", `+91 ${pretty(v.phone)} · verified`, 0],
@@ -201,40 +251,18 @@ export function DealerSignup() {
                 ["City", city ?? "—", 1],
                 ["Address", v.address || "Not added", 1],
               ].map(([k, val, s]) => (
-                <div key={k as string} className="flex items-center gap-3 px-5 py-3 text-sm">
-                  <dt className="w-24 shrink-0 text-muted">{k}</dt>
-                  <dd className="min-w-0 flex-1 truncate">{val}</dd>
-                  <button type="button" onClick={() => setStep(s as number)} aria-label={`Edit ${k}`} className="grid h-8 w-8 place-items-center rounded-full text-muted hover:bg-background hover:text-foreground">
-                    <PencilLine className="h-3.5 w-3.5" />
+                <div key={k as string} className="grid grid-cols-[6rem_1fr_auto] items-baseline gap-3 border-b border-foreground/15 py-3 text-sm">
+                  <dt className={cn(mono, "text-[10px] text-muted")}>{k}</dt>
+                  <dd className="min-w-0 truncate">{val}</dd>
+                  <button type="button" onClick={() => setStep(s as number)} aria-label={`Edit ${k}`} className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted underline-offset-4 hover:text-accent hover:underline">
+                    Edit
                   </button>
                 </div>
               ))}
             </dl>
 
-            <div className="rounded-3xl bg-foreground/[0.04] p-5">
-              <p className="text-sm font-medium">What happens next</p>
-              <ol className="mt-3 space-y-3 text-sm">
-                {[
-                  [CheckCircle2, "Account created", "You can sign in to your dealer dashboard straight away."],
-                  [FileCheck2, "Upload KYC", "GST certificate, trade licence and ID proof."],
-                  [Rocket, "Go live", "Once verified, add cars and start getting enquiries."],
-                ].map(([Icon, t, d], i) => {
-                  const I = Icon as typeof Rocket;
-                  return (
-                    <li key={i} className="flex gap-3">
-                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-surface"><I className="h-4 w-4" aria-hidden /></span>
-                      <span>
-                        <span className="block font-medium">{t as string}</span>
-                        <span className="block text-xs text-muted">{d as string}</span>
-                      </span>
-                    </li>
-                  );
-                })}
-              </ol>
-            </div>
-
-            <label className="flex cursor-pointer items-start gap-3 px-1 text-sm">
-              <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--foreground)]" />
+            <label className="flex cursor-pointer items-start gap-3 px-1 pt-2 text-sm">
+              <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--accent)]" />
               <span className="text-muted">I confirm these details are correct and agree to the dealer terms and listing policy.</span>
             </label>
           </>
@@ -252,10 +280,13 @@ export function DealerSignup() {
         </div>
       </form>
 
-      <p className="mt-8 text-center text-sm text-muted">
-        Already registered?{" "}
-        <Link href="/login" className="font-medium text-foreground underline underline-offset-4">Log in</Link>
-      </p>
-    </div>
+      <Link href="/login" className="group mt-8 flex items-center justify-between border-y border-foreground/15 py-4 text-sm">
+        <span>
+          <span className={cn(mono, "block font-bold text-accent")}>Already registered?</span>
+          <span className="mt-1 block">Log in to your dealer dashboard</span>
+        </span>
+        <span className="font-mono text-xs uppercase tracking-[0.16em] text-muted transition-colors group-hover:text-foreground">Log in →</span>
+      </Link>
+    </Pass>
   );
 }

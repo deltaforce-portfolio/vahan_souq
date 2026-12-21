@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "./site-header";
 import { BUDGETS } from "@/lib/constants";
+import { CARS, CITIES } from "@/lib/mock/data";
 
 function budgetHref(b: (typeof BUDGETS)[number]) {
   const p = new URLSearchParams();
@@ -11,8 +12,19 @@ function budgetHref(b: (typeof BUDGETS)[number]) {
 
 const COLS = [
   {
+    title: "Services",
+    links: [
+      { href: "/#pdi", label: "260-point PDI" },
+      { href: "/#iq-certified", label: "IQ Certification" },
+      { href: "/#sell", label: "Sell your car" },
+      { href: "/#loans", label: "Car loans" },
+      { href: "/#insurance", label: "Motor insurance" },
+    ],
+  },
+  {
     title: "Buy",
     links: [
+      { href: "/marketplace", label: "Marketplace" },
       { href: "/used-cars", label: "All used cars" },
       { href: "/used-cars?certified=true", label: "Certified cars" },
       { href: "/used-cars?featured=true", label: "Featured cars" },
@@ -31,6 +43,13 @@ const COLS = [
     ],
   },
   {
+    title: "By city",
+    links: CITIES.filter((c) => CARS.some((car) => car.city?.slug === c.slug && (car.status === "LIVE" || car.status === "BOOKED"))).map((c) => ({
+      href: `/used-cars/${c.slug}`,
+      label: `Used cars in ${c.name}`,
+    })),
+  },
+  {
     title: "Dealers",
     links: [
       { href: "/become-dealer", label: "Become a dealer" },
@@ -41,11 +60,11 @@ const COLS = [
 
 export function SiteFooter() {
   return (
-    <footer className="theme-island mx-2 mb-2 mt-10 rounded-[2.25rem] bg-foreground text-white/70 sm:mx-4 sm:mb-4">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 text-sm md:grid-cols-[1.4fr_repeat(4,1fr)]">
+    <footer className="cv-auto theme-island mx-2 mb-2 mt-10 rounded-[2.25rem] bg-foreground text-white/70 sm:mx-4 sm:mb-4">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 text-sm sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-[1.3fr_repeat(6,1fr)]">
         <div>
           <Logo onDark />
-          <p className="mt-4 max-w-xs">Inspected used cars from verified dealers across India.</p>
+          <p className="mt-4 max-w-xs">260-point car inspections, IQ Certified used cars, car loans and motor insurance.</p>
         </div>
         {COLS.map((c) => (
           <div key={c.title}>

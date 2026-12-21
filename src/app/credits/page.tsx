@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PHOTO_CREDITS } from "@/lib/photo-credits";
 import { asset } from "@/lib/asset";
 
-export const metadata: Metadata = { title: "Photo credits", description: "Attribution for the car photos used on Vahan Souq." };
+export const metadata: Metadata = { title: "Photo credits", description: "Attribution for the car photos used on Vahan Souq.", robots: { index: false, follow: true } };
 
 export default function CreditsPage() {
   return (

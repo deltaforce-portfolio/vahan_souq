@@ -133,7 +133,7 @@ export function CarView({ car }: { car: CarDetail }) {
           {car.city && (
             <>
               <ChevronRight className="h-3.5 w-3.5" aria-hidden />
-              <Link href={`/used-cars?citySlug=${car.city.slug}`} className="hover:text-foreground">{car.city.name}</Link>
+              <Link href={`/used-cars/${car.city.slug}`} className="hover:text-foreground">{car.city.name}</Link>
             </>
           )}
           <ChevronRight className="h-3.5 w-3.5" aria-hidden />
@@ -267,7 +267,7 @@ export function CarView({ car }: { car: CarDetail }) {
 
       {/* mobile buy bar, sits above the bottom navigation */}
       <div className="h-20 lg:hidden" aria-hidden />
-      <div className="fixed inset-x-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-30 flex items-center gap-3 rounded-full bg-white/90 p-1.5 pl-5 shadow-[0_12px_30px_rgba(0,0,0,0.18)] backdrop-blur md:bottom-6 lg:hidden">
+      <div className="fixed inset-x-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-30 flex items-center gap-3 rounded-full bg-white p-1.5 pl-5 shadow-[0_12px_30px_rgba(0,0,0,0.18)] md:bottom-6 lg:hidden">
         <div className="min-w-0 flex-1">
           <p className="truncate text-lg font-light leading-tight">{formatPriceShort(car.expectedPrice)}</p>
           {car.expectedPrice && <p className="text-[11px] text-muted">EMI {formatINR(Math.round(emi(car.expectedPrice * 0.8, 10.5, 60)))}/mo</p>}
@@ -455,7 +455,7 @@ function InspectionPanel({ car, spot, onSpot, onReport, onAsk }: { car: CarDetai
             </>
           ) : (
             <div className="mt-3 rounded-2xl bg-white p-4 text-sm">
-              <p className="text-foreground/80">Want certainty before you pay? Ask the dealer to book a 38-point Vahan Souq inspection.</p>
+              <p className="text-foreground/80">Want certainty before you pay? Ask the dealer to book a 260-point Vahan Souq inspection.</p>
               <button onClick={onAsk} className="mt-3 inline-flex items-center gap-1 font-semibold">Ask for an inspection <ArrowUpRight className="h-4 w-4" /></button>
             </div>
           )}

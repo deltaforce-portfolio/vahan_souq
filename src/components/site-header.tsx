@@ -8,9 +8,9 @@ import { api } from "@/lib/api";
 import { ThemeToggle } from "./theme-toggle";
 
 const NAV = [
-  { href: "/used-cars", label: "Buy car" },
-  { href: "/used-cars?certified=true", label: "Certified" },
-  { href: "/used-cars?sort=newest", label: "New arrivals" },
+  { href: "/#book", label: "Book PDI" },
+  { href: "/marketplace", label: "Buy car" },
+  { href: "/#loans", label: "Loans & insurance", wide: true },
   { href: "/become-dealer", label: "For dealers" },
 ];
 
@@ -40,7 +40,8 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-40 bg-background/85 backdrop-blur-md">
+    // Solid, not frosted, on purpose: a backdrop blur on a sticky bar re-blurs the page under it on every scroll frame.
+    <header className="sticky top-0 z-40 bg-background/95">
       <div className="mx-auto grid h-20 max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-4">
         {/* left: search + nav */}
         <div className="flex items-center gap-7">
@@ -49,7 +50,7 @@ export function SiteHeader() {
           </Link>
           <nav className="hidden items-center gap-7 text-sm text-foreground/80 lg:flex">
             {NAV.map((n) => (
-              <Link key={n.href} href={n.href} className="transition-colors hover:text-foreground">
+              <Link key={n.href} href={n.href} className={`whitespace-nowrap transition-colors hover:text-foreground ${"wide" in n ? "hidden xl:inline" : ""}`}>
                 {n.label}
               </Link>
             ))}

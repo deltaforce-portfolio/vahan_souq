@@ -15,7 +15,7 @@ export function CarCard({ car, className }: { car: Car; className?: string }) {
     <Link
       href={carHref(car)}
       className={cn(
-        "group flex flex-col overflow-hidden rounded-[1.75rem] border border-transparent bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-foreground/10 hover:shadow-[0_16px_36px_-16px_rgba(0,0,0,0.28)]",
+        "group flex flex-col overflow-hidden rounded-[1.75rem] border border-transparent bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-foreground/10 hover:shadow-[0_16px_36px_-16px_rgba(0,0,0,0.28)]",
         className,
       )}
     >

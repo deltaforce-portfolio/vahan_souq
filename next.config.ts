@@ -12,6 +12,10 @@ const nextConfig: NextConfig = {
   cacheComponents: !staticExport,
   partialPrefetching: !staticExport,
   ...(staticExport && { output: "export", trailingSlash: true, basePath, images: { unoptimized: true } }),
+  // Static export leaves out app/robots.ts and app/sitemap.ts (the only .ts route files): export needs
+  // `dynamic = "force-static"` on them, which cacheComponents (normal builds) rejects. The export is the noindexed demo
+  // on a GitHub Pages sub-path, where crawlers ignore robots.txt anyway. Any .ts route added later is also skipped here.
+  ...(staticExport && { pageExtensions: ["tsx", "jsx", "js"] }),
   turbopack: {
     rules: {
       "*.css": {

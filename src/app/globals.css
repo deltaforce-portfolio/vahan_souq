@@ -1,12 +1,52 @@
 @import "tailwindcss";
 
+/*
+ * Smooth scrolling and crisp text, also on old/low-end phones and low-DPI monitors.
+ * Scrolling stays native (browser-composited, so it runs at the display's full refresh rate); nothing here
+ * hijacks the wheel or touch, which is what makes JS "smooth scroll" libraries stutter on slow devices.
+ */
+html {
+  -webkit-text-size-adjust: 100%; /* iOS: don't inflate text in landscape */
+  text-size-adjust: 100%;
+  touch-action: manipulation; /* older Android browsers: no 300 ms tap delay */
+  font-synthesis: none; /* never fake bold/italic, which renders smeared */
+  -webkit-tap-highlight-color: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; } /* in-page links (#faq …) glide instead of jumping */
+}
+
+/* Horizontal car rails: momentum scrolling on old iOS, and a swipe at the end doesn't drag the page or trigger back-navigation */
+.no-scrollbar {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
+/* Below-the-fold blocks: the browser skips laying out and painting them until they're near the viewport. */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 640px;
+}
+
+/*
+ * Text clarity. Low-DPI screens (most older laptops and budget phones) can't draw the thin strokes of
+ * light weights or 9–10 px labels sharply, so those get a little more weight and size there only.
+ */
+@media (max-resolution: 1.5dppx) {
+  .font-light { font-weight: 360; }
+}
+.text-\[9px\],
+.text-\[10px\] {
+  font-size: 11px;
+}
+
 /* Vahan Souq design tokens — swap these to retheme the whole app */
 :root {
   --background: #ececec;  /* soft studio grey */
   --surface: #ffffff;
   --panel: #dcdcdc;       /* hero stage grey */
   --foreground: #111111;
-  --muted: #6b6b6b;
+  --muted: #5e5e5e;       /* 5.4:1 on the grey background, so secondary text stays readable on dim screens */
   --border: #dcdcdc;
   --brand: #111111;       /* ink black */
   --brand-soft: #2b2b2b;
@@ -42,7 +82,7 @@
   --surface: #1a1a1d;
   --panel: #232327;
   --foreground: #f1f1f1;
-  --muted: #9c9ca3;
+  --muted: #a9a9b0;
   --border: #2d2d32;
   --brand: #f1f1f1;
   --brand-soft: #d4d4d4;
@@ -214,16 +254,78 @@ body {
 }
 /* short delay so fast loads never flash the loader */
 .animate-loader-in { animation: loader-in 0.4s ease-out 0.15s both; }
-@keyframes shimmer {
-  100% { transform: translateX(100%); }
+/* Skeletons: flat grey blocks, ONE opacity pulse per skeleton (not a shimmer per block: cheap on old phones),
+   and a 150 ms delay so quick loads never flash a skeleton. */
+.skel { background: color-mix(in srgb, var(--foreground) 8%, transparent); }
+@keyframes skel-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
 }
-.shimmer { position: relative; overflow: hidden; background: color-mix(in srgb, var(--foreground) 7%, transparent); }
-.shimmer::after {
-  content: ""; position: absolute; inset: 0; transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--surface) 55%, transparent), transparent);
-  animation: shimmer 1.4s infinite;
+.skeleton-pulse { animation: skel-pulse 1.6s ease-in-out infinite; }
+@keyframes skel-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
+.skeleton-in { animation: skel-in 0.25s ease-out 0.15s both; }
+
+/* Navigation progress (components/nav-progress.tsx) */
+html.nav-busy { cursor: progress; }
+a[aria-busy="true"] { opacity: 0.6; transition: opacity 0.15s; } /* the link that was just tapped */
+@keyframes nav-car-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1px); }
+}
+.nav-car { animation: nav-car-bob 0.3s ease-in-out infinite; }
+.nav-car-off { transform: translateX(40px); opacity: 0; transition: transform 0.35s ease-in, opacity 0.35s ease-in; animation: none; }
+@keyframes nav-dot {
+  0%, 80%, 100% { opacity: 0.25; }
+  40% { opacity: 1; }
+}
+.nav-dots > span { display: block; width: 4px; height: 4px; border-radius: 9999px; background: currentColor; animation: nav-dot 1.2s infinite; }
+.nav-dots > span:nth-child(2) { animation-delay: 0.15s; }
+.nav-dots > span:nth-child(3) { animation-delay: 0.3s; }
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-loader-bar, .animate-loader-ring, .shimmer::after { animation: none; }
-  .animate-loader-in { animation: none; }
+  .animate-loader-bar, .animate-loader-ring, .skeleton-pulse, .nav-car, .nav-dots > span { animation: none; }
+  .animate-loader-in, .skeleton-in { animation: none; }
+}
+
+/* Landing page: "inspection document" details */
+.grid-paper {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--foreground) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--foreground) 6%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+.grid-paper-dark {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+/* torn bottom edge of the receipt */
+.receipt-edge {
+  --tooth: 10px;
+  -webkit-mask: radial-gradient(var(--tooth) at 50% 100%, transparent 98%, #000) 50% 100% / calc(var(--tooth) * 2) 100% repeat-x;
+  mask: radial-gradient(var(--tooth) at 50% 100%, transparent 98%, #000) 50% 100% / calc(var(--tooth) * 2) 100% repeat-x;
+}
+/* rubber-stamp ink: slightly uneven, multiplied onto the paper */
+.stamp {
+  opacity: 0.88;
+  mix-blend-mode: multiply;
+  -webkit-mask: radial-gradient(circle at 30% 40%, #000 60%, rgba(0, 0, 0, 0.75) 100%);
+  mask: radial-gradient(circle at 30% 40%, #000 60%, rgba(0, 0, 0, 0.75) 100%);
+}
+[data-theme="dark"] .stamp {
+  mix-blend-mode: screen;
+}
+
+/* Inputs whose wrapper already shows focus (border/ring via :focus-within) opt out of the global outline,
+   which is unlayered and would otherwise beat Tailwind's outline-none. */
+.no-focus-ring:focus-visible {
+  outline: none;
+}
+/* on dark panels (theme-island) ink has to lighten, not multiply, in either theme */
+.theme-island .stamp {
+  mix-blend-mode: screen;
 }

@@ -44,7 +44,7 @@ export function ListingCard({ car, selected, onPreview }: { car: CarCard; select
         <CarStage car={car} className="aspect-[16/9]" />
         <div className="absolute left-3 top-3 flex gap-1.5">
           {car.isCertified && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/85 px-2 py-0.5 text-[10px] font-semibold backdrop-blur">
+            <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-semibold">
               <BadgeCheck className="h-3 w-3" aria-hidden /> Inspected
             </span>
           )}

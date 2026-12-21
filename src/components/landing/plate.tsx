@@ -1,0 +1,90 @@
+"use client";
+/**
+ * Indian high-security number plate (white plate, blue "IND" strip) used as an input.
+ * The plate keeps its real-world colours in dark mode, so it uses fixed hex values, not theme tokens
+ * (the dark theme remaps Tailwind's white).
+ */
+import { ArrowRight } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { forwardRef, useId, useState, type FormEvent, type InputHTMLAttributes } from "react";
+import { cn } from "@/lib/format";
+import { REG_RE } from "@/lib/service-request";
+
+export const PlateInput = forwardRef<HTMLInputElement, Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & { scale?: "lg" | "md"; invalid?: boolean }>(function PlateInput(
+  { scale = "md", invalid, className, ...props },
+  ref,
+) {
+  return (
+    <div
+      className={cn(
+        "flex items-stretch overflow-hidden rounded-[10px] border-[3px] bg-[#fbfbf8] text-[#111] shadow-[inset_0_0_0_2px_#fbfbf8,inset_0_0_0_3.5px_#111]",
+        invalid ? "border-danger" : "border-[#111]",
+        "focus-within:outline focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-accent",
+        className,
+      )}
+    >
+      <span className={cn("flex shrink-0 flex-col items-center justify-center gap-1 bg-[#1f4ea3] text-white", scale === "lg" ? "w-12" : "w-9")} aria-hidden>
+        <span className={cn("rounded-full border border-white/70 bg-[radial-gradient(circle,#d9dde6_0_35%,#8a93a6_70%)]", scale === "lg" ? "h-5 w-5" : "h-3.5 w-3.5")} />
+        <span className={cn("font-mono font-bold leading-none tracking-wider", scale === "lg" ? "text-[11px]" : "text-[9px]")}>IND</span>
+      </span>
+      <input
+        ref={ref}
+        autoCapitalize="characters"
+        autoComplete="off"
+        spellCheck={false}
+        className={cn(
+          "no-focus-ring w-full min-w-0 bg-transparent px-3 font-mono font-bold uppercase tracking-[0.08em] outline-none placeholder:text-[#111]/25",
+          scale === "lg" ? "h-16 text-[clamp(1.25rem,2.2vw,1.85rem)]" : "h-12 text-xl",
+        )}
+        {...props}
+      />
+    </div>
+  );
+});
+
+/** Hero form: type the plate, choose new or used, and continue to the job card with it filled in. */
+export function PlateStart() {
+  const router = useRouter();
+  const id = useId();
+  const [reg, setReg] = useState("");
+  const [kind, setKind] = useState<"PDI_NEW" | "PDI_USED">("PDI_USED");
+  const [error, setError] = useState<string | null>(null);
+
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    const clean = reg.toUpperCase().replace(/[\s-]/g, "");
+    if (clean && !REG_RE.test(clean)) return setError("That doesn't look like a registration number. Try TN 38 AB 1234, or leave it empty.");
+    setError(null);
+    const q = new URLSearchParams({ service: kind });
+    if (clean) q.set("reg", clean);
+    router.push(`/?${q}#book`, { scroll: false });
+    document.getElementById("book")?.scrollIntoView({ behavior: "smooth" });
+  }
+
+  return (
+    <form onSubmit={submit} noValidate className="w-full">
+      <fieldset className="mb-4 flex gap-1 rounded-full bg-background p-1 text-sm font-medium" aria-label="Car type">
+        {(
+          [
+            ["PDI_USED", "Used car"],
+            ["PDI_NEW", "New car"],
+          ] as const
+        ).map(([value, label]) => (
+          <label key={value} className={cn("flex-1 cursor-pointer rounded-full py-2 text-center transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent", kind === value ? "bg-foreground text-white" : "text-muted hover:text-foreground")}>
+            <input type="radio" name="kind" value={value} checked={kind === value} onChange={() => setKind(value)} className="sr-only" />
+            {label}
+          </label>
+        ))}
+      </fieldset>
+      <label htmlFor={id} className="mb-2 block font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
+        {kind === "PDI_NEW" ? "Registration (if allotted)" : "Registration number"}
+      </label>
+      <PlateInput id={id} scale="lg" value={reg} onChange={(e) => setReg(e.target.value)} placeholder="TN 38 AB 1234" maxLength={14} invalid={!!error} aria-invalid={!!error || undefined} aria-describedby={error ? `${id}-err` : undefined} />
+      {error && <p id={`${id}-err`} className="mt-2 text-xs text-danger">{error}</p>}
+      <button type="submit" className="group mt-4 flex h-14 w-full items-center justify-between rounded-full bg-accent pl-6 pr-1.5 font-semibold text-white transition-colors hover:bg-accent-hover">
+        Book the 260-point check
+        <span className="grid h-11 w-11 place-items-center rounded-full bg-white/15 transition-transform group-hover:translate-x-0.5"><ArrowRight className="h-5 w-5" aria-hidden /></span>
+      </button>
+    </form>
+  );
+}

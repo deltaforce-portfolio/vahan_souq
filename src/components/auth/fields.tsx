@@ -20,7 +20,7 @@ export const FloatField = forwardRef<HTMLInputElement, FieldProps>(function Floa
     <div className={className}>
       <div
         className={cn(
-          "group relative flex h-14 items-stretch rounded-2xl border bg-surface transition-colors focus-within:border-foreground",
+          "group relative flex h-14 items-stretch rounded-2xl border bg-surface transition-colors focus-within:border-foreground focus-within:ring-4 focus-within:ring-foreground/10",
           error ? "border-danger" : "border-foreground/15 hover:border-foreground/35",
           props.disabled && "opacity-60",
         )}
@@ -33,7 +33,7 @@ export const FloatField = forwardRef<HTMLInputElement, FieldProps>(function Floa
             placeholder=" "
             aria-invalid={!!error || undefined}
             aria-describedby={error ? `${fid}-err` : hint ? `${fid}-hint` : undefined}
-            className="peer h-full w-full rounded-2xl bg-transparent px-4 pb-1.5 pt-5 text-[15px] outline-none disabled:cursor-not-allowed"
+            className="peer h-full w-full rounded-2xl bg-transparent px-4 pb-1.5 pt-5 text-[15px] outline-none no-focus-ring disabled:cursor-not-allowed"
             {...props}
           />
           <label

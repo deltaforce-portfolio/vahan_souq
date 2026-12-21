@@ -140,7 +140,7 @@ export function ListingClient() {
 
       {/* title */}
       <div className="mt-6 flex items-center gap-4">
-        <Link href="/" aria-label="Back to home" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/70 hover:bg-white">
+        <Link href="/marketplace" aria-label="Back to marketplace" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/70 hover:bg-white">
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <h1 className="text-3xl font-light tracking-tight sm:text-[2.6rem]">Find your car</h1>
