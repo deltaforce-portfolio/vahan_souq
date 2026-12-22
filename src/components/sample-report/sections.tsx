@@ -193,7 +193,7 @@ export function Checklist() {
                 <div>
                   <h3 className="text-xl font-medium tracking-[-0.02em]">{m.title}</h3>
                   <p className="mt-1 text-sm text-muted">{m.summary}</p>
-                  <p className={cn(mono, "mt-2 text-[10px] text-muted")}>
+                  <p className={cn(mono, "mt-2 text-[11px] text-muted")}>
                     #{String(m.from).padStart(3, "0")}–{String(m.to).padStart(3, "0")} · {t.checked} checked · {t.pass} pass
                     {t.attention > 0 && ` · ${t.attention} worth a look`}
                     {t.fail > 0 && ` · ${t.fail} issue`}
@@ -319,7 +319,7 @@ export function PaintReport() {
             {SAMPLE_PAINT.map((p) => (
               <div key={p.panel} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${p.x}%`, top: `${p.y}%` }} aria-hidden>
                 <div className={cn("whitespace-nowrap rounded-md px-2 py-1 text-center font-mono leading-tight", flagged(p.um) ? "bg-accent text-white" : "bg-white/10 text-white backdrop-blur-sm")}>
-                  <span className="block text-[9px] uppercase tracking-[0.12em] opacity-70">{p.panel}</span>
+                  <span className="block text-[10px] uppercase tracking-[0.12em] opacity-70">{p.panel}</span>
                   <span className="block text-sm font-bold">{p.um} µm{flagged(p.um) && " !"}</span>
                 </div>
               </div>

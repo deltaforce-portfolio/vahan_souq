@@ -156,7 +156,7 @@ export function EnquiryComposer({
             </button>
           </div>
           {error && <p className="px-4 pb-2 text-sm text-danger" role="alert">{error}</p>}
-          <p className="px-4 pb-2 text-[11px] text-muted">We share your number only with this dealer.</p>
+          <p className="px-4 pb-2 text-xs text-muted">We share your number only with this dealer.</p>
         </form>
       )}
     </section>

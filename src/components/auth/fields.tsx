@@ -38,7 +38,7 @@ export const FloatField = forwardRef<HTMLInputElement, FieldProps>(function Floa
           />
           <label
             htmlFor={fid}
-            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[15px] text-muted transition-all peer-focus:top-3.5 peer-focus:text-[11px] peer-[:not(:placeholder-shown)]:top-3.5 peer-[:not(:placeholder-shown)]:text-[11px]"
+            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[15px] text-muted transition-all peer-focus:top-3.5 peer-focus:text-xs peer-[:not(:placeholder-shown)]:top-3.5 peer-[:not(:placeholder-shown)]:text-xs"
           >
             {label}
           </label>
@@ -156,7 +156,7 @@ export function StrengthMeter({ password }: { password: string }) {
           <span key={i} className={cn("h-1 flex-1 rounded-full transition-colors", i < s ? (s <= 1 ? "bg-accent" : s === 2 ? "bg-amber-400" : "bg-ok") : "bg-foreground/10")} />
         ))}
       </div>
-      <span className="w-16 text-right text-[11px] text-muted">{password ? label : ""}</span>
+      <span className="w-16 text-right text-xs text-muted">{password ? label : ""}</span>
     </div>
   );
 }

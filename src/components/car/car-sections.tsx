@@ -108,7 +108,7 @@ export function SpecsCard({ car }: { car: CarDetail }) {
         </ul>
       )}
 
-      <p className="mt-4 text-[11px] text-muted">
+      <p className="mt-4 text-xs text-muted">
         {tab === "documents" ? "As declared by the dealer. Check the originals before you pay." : "Typical figures for this model and trim, not measured on this car. Confirm with the dealer."}
       </p>
     </section>
@@ -138,7 +138,7 @@ function SpecGrid({ car, s }: { car: CarDetail; s: ModelSpecs | null }) {
     <dl className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-[1.4rem] bg-foreground/10 sm:grid-cols-4">
       {rows.map(([k, v]) => (
         <div key={k} className="bg-white p-3.5">
-          <dt className="text-[11px] text-muted">{k}</dt>
+          <dt className="text-xs text-muted">{k}</dt>
           <dd className="mt-0.5 text-sm font-medium">{v}</dd>
         </div>
       ))}
@@ -188,17 +188,17 @@ export function ValueCards({ car }: { car: CarDetail }) {
             <span className="w-[32.5%] bg-foreground/80" />
             <span className="flex-1 bg-amber-400" />
           </div>
-          <span className="absolute -top-6 -translate-x-1/2 whitespace-nowrap rounded-full bg-foreground px-2 py-0.5 text-[10px] text-white" style={{ left: `${pos}%` }}>
+          <span className="absolute -top-6 -translate-x-1/2 whitespace-nowrap rounded-full bg-foreground px-2 py-0.5 text-[11px] text-white" style={{ left: `${pos}%` }}>
             This car
           </span>
           <span className="absolute -top-1 h-4.5 w-1 -translate-x-1/2 rounded-full bg-foreground ring-2 ring-white" style={{ left: `${pos}%` }} aria-hidden />
         </div>
-        <div className="mt-2 flex justify-between text-[11px] text-muted">
+        <div className="mt-2 flex justify-between text-xs text-muted">
           <span>Great</span>
           <span>Fair {formatPriceShort(lo)} – {formatPriceShort(hi)}</span>
           <span>High</span>
         </div>
-        <p className="mt-4 text-[11px] text-muted">Rough estimate from the model’s new price, age, km and owners. Not a valuation.</p>
+        <p className="mt-4 text-xs text-muted">Rough estimate from the model’s new price, age, km and owners. Not a valuation.</p>
       </div>
 
       <div className={card}>
@@ -242,7 +242,7 @@ export function ExchangeCard({ onSend }: { onSend: (text: string) => void }) {
       </div>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[1.4rem] bg-background/70 p-4">
         <div>
-          <p className="text-[11px] text-muted">Likely trade-in value</p>
+          <p className="text-xs text-muted">Likely trade-in value</p>
           <p className="text-2xl font-light tracking-tight">{formatPriceShort(lo)} – {formatPriceShort(hi)}</p>
         </div>
         <Pill
@@ -254,7 +254,7 @@ export function ExchangeCard({ onSend }: { onSend: (text: string) => void }) {
           Ask for an exchange offer
         </Pill>
       </div>
-      <p className="mt-3 text-[11px] text-muted">Indicative only. The dealer quotes the final price after seeing your car.</p>
+      <p className="mt-3 text-xs text-muted">Indicative only. The dealer quotes the final price after seeing your car.</p>
     </section>
   );
 }

@@ -57,7 +57,7 @@ const pretty = (d: string) => d.replace(/(\d{5})(\d{0,5})/, "$1 $2").trim();
 function CardRow({ label, value, placeholder }: { label: string; value?: string; placeholder: string }) {
   return (
     <div className="flex items-baseline gap-3 border-t border-white/10 py-2.5">
-      <dt className={cn(mono, "w-20 shrink-0 text-[10px] text-white/40")}>{label}</dt>
+      <dt className={cn(mono, "w-20 shrink-0 text-[11px] text-white/40")}>{label}</dt>
       <dd className={cn("min-w-0 flex-1 truncate font-mono text-sm", value ? "text-white" : "text-white/25")}>{value || placeholder}</dd>
     </div>
   );
@@ -125,7 +125,6 @@ export function DealerSignup() {
     <>
       <div className={cn(mono, "flex items-center justify-between text-white/50")}>
         <span>Dealer registration</span>
-        <span>Form VS / DLR</span>
       </div>
 
       {/* live registration card */}
@@ -142,7 +141,7 @@ export function DealerSignup() {
         </dl>
         {/* status stamp: every new dealer account starts as PENDING KYC */}
         <div className="stamp pointer-events-none absolute -top-3 right-0 rotate-[8deg] rounded-md border-[3px] border-amber-400 px-3 py-1.5 text-center font-mono text-amber-400" aria-hidden>
-          <span className="block text-[9px] uppercase tracking-[0.2em]">Status</span>
+          <span className="block text-[11px] uppercase tracking-[0.2em]">Status</span>
           <span className="block text-sm font-bold uppercase tracking-[0.12em]">Pending KYC</span>
         </div>
       </div>
@@ -187,7 +186,7 @@ export function DealerSignup() {
                     Change
                   </button>
                 ) : (
-                  <button type="button" onClick={sendOtp} disabled={sending} className="mr-1 h-10 rounded-full bg-accent px-4 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#fff] transition-colors hover:bg-accent-hover disabled:opacity-60">
+                  <button type="button" onClick={sendOtp} disabled={sending} className="mr-1 h-10 rounded-full bg-accent px-4 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#fff] transition-colors hover:bg-accent-hover disabled:opacity-60">
                     {sending ? "Sending…" : "Send code"}
                   </button>
                 )
@@ -252,9 +251,9 @@ export function DealerSignup() {
                 ["Address", v.address || "Not added", 1],
               ].map(([k, val, s]) => (
                 <div key={k as string} className="grid grid-cols-[6rem_1fr_auto] items-baseline gap-3 border-b border-foreground/15 py-3 text-sm">
-                  <dt className={cn(mono, "text-[10px] text-muted")}>{k}</dt>
+                  <dt className={cn(mono, "text-[11px] text-muted")}>{k}</dt>
                   <dd className="min-w-0 truncate">{val}</dd>
-                  <button type="button" onClick={() => setStep(s as number)} aria-label={`Edit ${k}`} className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted underline-offset-4 hover:text-accent hover:underline">
+                  <button type="button" onClick={() => setStep(s as number)} aria-label={`Edit ${k}`} className="font-mono text-xs uppercase tracking-[0.14em] text-muted underline-offset-4 hover:text-accent hover:underline">
                     Edit
                   </button>
                 </div>

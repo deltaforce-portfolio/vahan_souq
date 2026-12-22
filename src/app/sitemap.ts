@@ -34,5 +34,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: absoluteUrl("/guides"), lastModified: GUIDES.reduce((m, g) => (g.updated > m ? g.updated : m), ""), changeFrequency: "monthly", priority: 0.6 },
     ...GUIDES.map((g) => ({ url: absoluteUrl(`/guides/${g.slug}`), lastModified: g.updated, changeFrequency: "monthly" as const, priority: 0.6 })),
     { url: absoluteUrl("/become-dealer"), changeFrequency: "monthly", priority: 0.5 },
+    { url: absoluteUrl("/about"), changeFrequency: "yearly", priority: 0.5 },
+    { url: absoluteUrl("/contact"), changeFrequency: "yearly", priority: 0.5 },
+    // /privacy and /terms join once legal review removes their noindex
   ];
 }

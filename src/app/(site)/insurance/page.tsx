@@ -25,7 +25,7 @@ export default function InsurancePage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqJsonLd(INSURANCE_FAQS)) }} />
       <FinanceHero
-        form="INS"
+        crumb="Insurance"
         strap="Motor insurance · New policy & renewal"
         title={
           <>
@@ -43,7 +43,7 @@ export default function InsurancePage() {
               <span>Start here</span>
             </p>
             <PlateStart kinds={PLATE_KINDS} cta="Get insurance quotes" path="/insurance" />
-            <p className="mt-4 text-[11px] text-muted">No number yet? Leave the plate empty and continue.</p>
+            <p className="mt-4 text-xs text-muted">No number yet? Leave the plate empty and continue.</p>
             {/* rubber stamp, as on the landing page's receipt */}
             <div className="stamp pointer-events-none absolute -right-4 -top-8 hidden h-24 w-24 rotate-[12deg] place-items-center rounded-full border-[3px] border-accent text-center text-accent sm:grid lg:-right-8" aria-hidden>
               <div className="grid h-[76px] w-[76px] place-items-center rounded-full border border-accent">

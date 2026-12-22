@@ -27,7 +27,7 @@ export function ListingCard({ car, selected, onPreview }: { car: CarCard; select
               {car.brand.name.replace("Maruti Suzuki", "Maruti")} {car.model.name} {car.variant?.name}
             </Link>
           </h3>
-          <p className="text-[11px] text-muted">{car.year}{car.city ? ` · ${car.city.name}` : ""}</p>
+          <p className="text-xs text-muted">{car.year}{car.city ? ` · ${car.city.name}` : ""}</p>
         </div>
         <button
           type="button"
@@ -44,12 +44,12 @@ export function ListingCard({ car, selected, onPreview }: { car: CarCard; select
         <CarStage car={car} className="aspect-[16/9]" />
         <div className="absolute left-3 top-3 flex gap-1.5">
           {car.isCertified && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-semibold">
+            <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[11px] font-semibold">
               <BadgeCheck className="h-3 w-3" aria-hidden /> Inspected
             </span>
           )}
-          {car.status === "BOOKED" && <span className="rounded-full bg-foreground px-2 py-0.5 text-[10px] font-semibold text-white">Booked</span>}
-          {car.isFeatured && car.status !== "BOOKED" && <span className="rounded-full bg-accent px-2 py-0.5 text-[10px] font-semibold text-white">Featured</span>}
+          {car.status === "BOOKED" && <span className="rounded-full bg-foreground px-2 py-0.5 text-[11px] font-semibold text-white">Booked</span>}
+          {car.isFeatured && car.status !== "BOOKED" && <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold text-white">Featured</span>}
         </div>
       </div>
 
@@ -62,7 +62,7 @@ export function ListingCard({ car, selected, onPreview }: { car: CarCard; select
             type="button"
             onClick={() => toggleCompare(car.id)}
             aria-pressed={comparing}
-            className={cn("relative z-10 inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[11px] transition-colors", comparing ? "bg-foreground text-white" : "bg-background hover:bg-foreground hover:text-white")}
+            className={cn("relative z-10 inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-xs transition-colors", comparing ? "bg-foreground text-white" : "bg-background hover:bg-foreground hover:text-white")}
           >
             <GitCompareArrows className="h-3.5 w-3.5" aria-hidden /> {comparing ? "Comparing" : "Compare"}
           </button>
@@ -73,7 +73,7 @@ export function ListingCard({ car, selected, onPreview }: { car: CarCard; select
         <div>
           <p className="text-2xl font-light tracking-tight">{formatPriceShort(car.expectedPrice)}</p>
           {car.expectedPrice && car.emiAvailable && (
-            <p className="text-[11px] text-muted">EMI {formatINR(Math.round(emi(car.expectedPrice * 0.8, 10.5, 60)))}/mo</p>
+            <p className="text-xs text-muted">EMI {formatINR(Math.round(emi(car.expectedPrice * 0.8, 10.5, 60)))}/mo</p>
           )}
         </div>
         <span className="grid h-10 w-10 place-items-center rounded-full bg-foreground text-white transition-transform group-hover:rotate-45" aria-hidden>

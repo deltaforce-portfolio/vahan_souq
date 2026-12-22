@@ -9,7 +9,7 @@ import { localDate } from "@/lib/api/extras";
 import { cn } from "@/lib/utils/format";
 
 const HOURS = [10, 11, 12, 14, 15, 16, 17, 18];
-const chip = "shrink-0 rounded-full border px-3 py-1.5 text-xs transition-colors";
+const chip = "inline-flex h-10 shrink-0 items-center rounded-full border px-3.5 text-[13px] transition-colors";
 const on = "border-foreground bg-foreground text-white";
 const off = "border-foreground/15 hover:border-foreground/40";
 

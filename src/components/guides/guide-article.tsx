@@ -109,20 +109,13 @@ export function ActionLink({ link }: { link: GuideLink }) {
 }
 
 export function GuideArticle({ guide }: { guide: Guide }) {
-  const n = guideNumber(guide.slug);
   const related = guide.related.map((s) => GUIDES.find((g) => g.slug === s)).filter((g): g is Guide => !!g);
   const sectionCount = guide.sections.length;
   const pad = (i: number) => String(i).padStart(2, "0");
 
   return (
     <article className="mx-auto max-w-7xl px-4 pb-16 pt-2">
-      <div className={cn(mono, "flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-foreground/15 pb-3 text-muted")}>
-        <span>Form VS / Guide-{n}</span>
-        <span className="hidden sm:inline">Buying a used car</span>
-        <span>Tamil Nadu · India</span>
-      </div>
-
-      <nav aria-label="Breadcrumb" className="mt-6 text-sm text-muted">
+      <nav aria-label="Breadcrumb" className="mt-2 text-sm text-muted">
         <ol className="flex flex-wrap items-center gap-1">
           <li><Link href="/" className="hover:text-foreground">Home</Link> /</li>
           <li><Link href="/guides" className="hover:text-foreground">Guides</Link> /</li>

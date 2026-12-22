@@ -246,7 +246,7 @@ export function Dropdown({
               place.up ? "origin-bottom" : "origin-top",
             )}
           >
-            <div className="flex items-center justify-between gap-3 border-b border-dashed border-foreground/15 px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.2em] text-muted">
+            <div className="flex items-center justify-between gap-3 border-b border-dashed border-foreground/15 px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.2em] text-muted">
               <span className="truncate">{label}</span>
               <span className="shrink-0 tabular-nums">
                 {pad(shown.length)}
@@ -313,7 +313,7 @@ export function Dropdown({
                     >
                       {isSel && <span className="absolute -inset-x-0.5 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-accent" />}
                     </span>
-                    <span className={cn("w-5 shrink-0 font-mono text-[10px] tabular-nums", isAct ? "text-white/55" : "text-muted")}>
+                    <span className={cn("w-5 shrink-0 font-mono text-[11px] tabular-nums", isAct ? "text-white/55" : "text-muted")}>
                       {pad(options.indexOf(o) + 1)}
                     </span>
                     <span className="min-w-0 flex-1 truncate">{o.label}</span>
@@ -322,7 +322,7 @@ export function Dropdown({
                 );
               })}
               {shown.length === 0 && (
-                <li role="presentation" className="px-4 py-6 text-center font-mono text-[10px] uppercase tracking-[0.2em] text-muted">
+                <li role="presentation" className="px-4 py-6 text-center font-mono text-[11px] uppercase tracking-[0.2em] text-muted">
                   No match for “{query.trim()}”
                 </li>
               )}

@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { BellRing, MessageCircle, Phone } from "lucide-react";
+import { ArrowUpRight, BellRing, CarFront, ClipboardCheck, MessageCircle, Phone, Warehouse } from "lucide-react";
 import { api } from "@/lib/api/api";
+import { useGarage, useMyBookings, useSavedSearches } from "@/lib/api/extras";
 import { useCarSearch } from "@/lib/api/queries";
 import { formatRegistration, SERVICES } from "@/lib/schemas/service-request";
 import { useCompare, usePriceAlerts, useSaved } from "@/lib/store/saved";
@@ -50,7 +51,16 @@ export function CustomerOverview() {
   const alerts = usePriceAlerts();
   const enquiries = useEnquiries();
   const callbacks = useCallbacks();
+  const bookings = useMyBookings();
+  const searches = useSavedSearches();
+  const garage = useGarage();
   const active = enquiries.data?.items.filter((e) => !CLOSED.includes(e.status)).length;
+  // the overview shows only what has something in it; a new account gets three ways to start instead
+  const hasBookings = (bookings.data?.length ?? 0) > 0;
+  const hasSearches = (searches.data?.length ?? 0) > 0;
+  const hasEnquiries = (enquiries.data?.total ?? 0) > 0;
+  const loaded = !bookings.isLoading && !enquiries.isLoading && !garage.isLoading;
+  const fresh = loaded && !hasBookings && !hasEnquiries && !hasSearches && !garage.data?.length && saved.length === 0;
   return (
     <div className="space-y-6">
       <Kpis
@@ -63,12 +73,38 @@ export function CustomerOverview() {
           { label: "Call-back requests", value: callbacks.data?.total, href: "/dashboard/requests" },
         ]}
       />
+      {fresh && <QuickStart />}
       <GarageReminders compact />
-      <CustomerBookings limit={3} />
-      <SavedSearches limit={3} />
-      <CustomerEnquiries limit={3} />
-      <CustomerSaved limit={3} />
+      {hasBookings && <CustomerBookings limit={3} />}
+      {hasEnquiries && <CustomerEnquiries limit={3} />}
+      {hasSearches && <SavedSearches limit={3} />}
     </div>
+  );
+}
+
+const STARTS = [
+  { href: "/book", icon: ClipboardCheck, title: "Book a PDI", body: "Pick a date and time for a 260-point inspection." },
+  { href: "/used-cars", icon: CarFront, title: "Find a car", body: "Save cars and searches; they show up here." },
+  { href: "/dashboard/garage", icon: Warehouse, title: "Add your car", body: "Get reminders before insurance, PUC or a service is due." },
+];
+
+/** First visit: three ways to start, instead of a column of empty panels. */
+function QuickStart() {
+  return (
+    <section aria-label="Get started" className="grid gap-3 sm:grid-cols-3">
+      {STARTS.map(({ href, icon: Icon, title, body }) => (
+        <Link key={href} href={href} className="group flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5 transition-shadow hover:shadow-md">
+          <span className="flex items-center justify-between">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-background"><Icon className="h-5 w-5" aria-hidden /></span>
+            <ArrowUpRight className="h-4 w-4 text-muted transition-transform group-hover:translate-x-0.5" aria-hidden />
+          </span>
+          <span>
+            <span className="block font-semibold">{title}</span>
+            <span className="mt-1 block text-sm text-muted">{body}</span>
+          </span>
+        </Link>
+      ))}
+    </section>
   );
 }
 
@@ -154,7 +190,7 @@ export function CustomerSaved({ limit }: { limit?: number }) {
                   <CarCard car={car} />
                   {watched.has(car.id) && (
                     // sits under the card's heart icon (top-3, h-8)
-                    <span className="pointer-events-none absolute right-3 top-[3.25rem] inline-flex items-center gap-1 rounded-full bg-surface px-2 py-0.5 text-[11px] font-semibold shadow">
+                    <span className="pointer-events-none absolute right-3 top-[3.25rem] inline-flex items-center gap-1 rounded-full bg-surface px-2 py-0.5 text-xs font-semibold shadow">
                       <BellRing className="h-3 w-3 text-accent" aria-hidden />Price alert on
                     </span>
                   )}

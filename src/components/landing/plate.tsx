@@ -55,8 +55,8 @@ const PDI_KINDS: readonly PlateKind[] = [
 ];
 
 /**
- * Hero form: type the plate, pick one of two services, and continue to the job card (#book on `path`)
- * with both filled in. Defaults to the landing page's PDI choice.
+ * Hero form: type the plate, pick one of two services, and continue with both filled in. A PDI goes to the
+ * online booking page (/book); other services go to the call-back job card (#book on `path`).
  */
 export function PlateStart({ kinds = PDI_KINDS, cta = "Book the 260-point check", path = "/" }: { kinds?: readonly PlateKind[]; cta?: string; path?: string } = {}) {
   const router = useRouter();
@@ -73,6 +73,7 @@ export function PlateStart({ kinds = PDI_KINDS, cta = "Book the 260-point check"
     setError(null);
     const q = new URLSearchParams({ service: kind });
     if (clean) q.set("reg", clean);
+    if (kind === "PDI_USED" || kind === "PDI_NEW") return router.push(`/book?${q}`);
     router.push(`${path}?${q}#book`, { scroll: false });
     document.getElementById("book")?.scrollIntoView({ behavior: "smooth" });
   }
@@ -87,7 +88,7 @@ export function PlateStart({ kinds = PDI_KINDS, cta = "Book the 260-point check"
           </label>
         ))}
       </fieldset>
-      <label htmlFor={id} className="mb-2 block font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
+      <label htmlFor={id} className="mb-2 block font-mono text-xs uppercase tracking-[0.18em] text-muted">
         {current.plateLabel}
       </label>
       <PlateInput id={id} scale="lg" value={reg} onChange={(e) => setReg(e.target.value)} placeholder="TN 38 AB 1234" maxLength={14} invalid={!!error} aria-invalid={!!error || undefined} aria-describedby={error ? `${id}-err` : undefined} />

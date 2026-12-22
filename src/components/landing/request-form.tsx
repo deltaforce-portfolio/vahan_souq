@@ -12,7 +12,7 @@ import { PlateInput } from "./plate";
 
 const line =
   "h-12 w-full border-0 border-b-2 border-foreground/15 bg-transparent px-0 text-lg outline-none transition-colors placeholder:text-muted/50 focus:border-foreground aria-[invalid=true]:border-danger";
-const tag = "font-mono text-[11px] uppercase tracking-[0.18em] text-muted";
+const tag = "font-mono text-xs uppercase tracking-[0.18em] text-muted";
 
 function Row({ id, label, error, children, className }: { id: string; label: string; error?: string; children: React.ReactNode; className?: string }) {
   return (

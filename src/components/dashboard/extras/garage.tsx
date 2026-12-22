@@ -35,7 +35,7 @@ function DueChip({ label, date }: { label: string; date: string | null }) {
   const state = days == null ? "unset" : days < 0 ? "over" : days <= REMIND_DAYS ? "soon" : "ok";
   return (
     <div className={cn("rounded-lg border px-3 py-2", state === "over" ? "border-red-200 bg-red-50" : state === "soon" ? "border-amber-200 bg-amber-50" : "border-border")}>
-      <p className="text-[11px] text-muted">{label}</p>
+      <p className="text-xs text-muted">{label}</p>
       <p className={cn("text-sm font-medium", state === "over" ? "text-danger" : state === "soon" ? "text-warning" : "")}>
         {days == null ? "Not added" : `${fmtDate(date)} · ${dueText(days)}`}
       </p>

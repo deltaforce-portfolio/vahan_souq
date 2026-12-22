@@ -128,7 +128,7 @@ export function ListingClient() {
               className={cn("inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full pl-4 pr-1.5 text-[13px] transition-colors", s.on ? "bg-white font-medium shadow-sm" : "border border-foreground/15 hover:border-foreground/40")}
             >
               {s.label}
-              <span className={cn("grid h-7 min-w-7 place-items-center rounded-full px-1.5 text-[11px]", s.on ? "bg-foreground text-white" : "bg-white/70")}>{s.n ?? "·"}</span>
+              <span className={cn("grid h-7 min-w-7 place-items-center rounded-full px-1.5 text-xs", s.on ? "bg-foreground text-white" : "bg-white/70")}>{s.n ?? "·"}</span>
             </button>
           ))}
         </div>
@@ -338,11 +338,11 @@ function QuickLook({ car }: { car: CarCard }) {
     <div className="rounded-[2rem] bg-white p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[11px] text-muted">Quick look</p>
+          <p className="text-xs text-muted">Quick look</p>
           <p className="truncate text-xl tracking-tight">
             {car.model.name} {car.variant?.name}
           </p>
-          <p className="text-[11px] text-muted">{car.year} · {car.dealer.businessName}</p>
+          <p className="text-xs text-muted">{car.year} · {car.dealer.businessName}</p>
         </div>
         <button onClick={() => toggleSaved(car.id)} aria-label={saved ? "Remove from shortlist" : "Save to shortlist"} aria-pressed={saved} className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-full", saved ? "bg-accent text-white" : "bg-background hover:bg-foreground hover:text-white")}>
           <Heart className={cn("h-4 w-4", saved && "fill-current")} />
@@ -354,14 +354,14 @@ function QuickLook({ car }: { car: CarCard }) {
       <div className="mt-4 rounded-[1.6rem] bg-background/60 p-4">
         <div className="flex items-center justify-between">
           <p className="text-[15px]">Condition</p>
-          {ins ? <span className="text-[11px] text-muted">#{ins.code.replace("VS-INS-", "")} · {t!.checked} checks</span> : <span className="text-[11px] text-muted">Not inspected</span>}
+          {ins ? <span className="text-xs text-muted">#{ins.code.replace("VS-INS-", "")} · {t!.checked} checks</span> : <span className="text-xs text-muted">Not inspected</span>}
         </div>
         {t ? (
           <div className="mt-3 grid grid-cols-3 gap-2">
             {([["Passed", t.okPct, "ok"], ["Watch", t.attentionPct, "attention"], ["Issues", t.failPct, "issue"]] as const).map(([l, p, tone]) => (
               <div key={l}>
                 <p className="text-sm">{p}%</p>
-                <p className="mb-2 text-[11px] text-muted">{l}</p>
+                <p className="mb-2 text-xs text-muted">{l}</p>
                 <TickBar pct={p} tone={tone} />
               </div>
             ))}
@@ -373,15 +373,15 @@ function QuickLook({ car }: { car: CarCard }) {
 
       <div className="mt-4 flex items-center justify-between gap-3 rounded-[1.6rem] bg-background/60 p-4">
         <div>
-          <p className="text-[11px] text-muted">Asking price</p>
+          <p className="text-xs text-muted">Asking price</p>
           <p className="text-2xl font-light tracking-tight">{formatPriceShort(price)}</p>
-          <p className="mt-1 text-[11px] text-muted">20% down · 10.5% · 5 yrs</p>
+          <p className="mt-1 text-xs text-muted">20% down · 10.5% · 5 yrs</p>
         </div>
         {monthly && (
           <Ring pct={((monthly * 60 - (price ?? 0) * 0.8) / (monthly * 60 + (price ?? 0) * 0.2)) * 100} size={104}>
             <div>
               <p className="text-sm leading-none">{formatINR(monthly)}</p>
-              <p className="mt-0.5 text-[9px] text-muted">per month</p>
+              <p className="mt-0.5 text-[11px] text-muted">per month</p>
             </div>
           </Ring>
         )}

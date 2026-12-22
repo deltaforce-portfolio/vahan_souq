@@ -9,7 +9,7 @@ export function CarImage({ url, alt, brand, colour, className }: { url: string |
   }
   return (
     <div className={cn("relative flex h-full w-full items-center justify-center overflow-hidden bg-gradient-to-b from-[var(--stage-top)] to-[var(--stage-floor)]", className)} role="img" aria-label={alt}>
-      <span className="pointer-events-none absolute inset-x-0 top-3 text-center text-[11px] font-semibold uppercase tracking-[0.3em] text-foreground/20">{brand}</span>
+      <span className="pointer-events-none absolute inset-x-0 top-3 text-center text-xs font-semibold uppercase tracking-[0.3em] text-foreground/20">{brand}</span>
       <CarArt paint={paintHex(colour)} className="w-[86%] translate-y-2" />
     </div>
   );

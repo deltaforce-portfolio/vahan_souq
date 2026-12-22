@@ -35,7 +35,7 @@ interface Draft {
 
 const DRAFT_KEY = "vs-pdi-draft";
 const EMPTY: Draft = { service: "PDI_USED", brandId: "", modelId: "", year: "", registration: "", citySlug: "", pincode: "", locationType: "", address: "", slotDate: "", slotTime: "" };
-const tag = "font-mono text-[11px] uppercase tracking-[0.18em] text-muted";
+const tag = "font-mono text-xs uppercase tracking-[0.18em] text-muted";
 const line =
   "h-12 w-full border-0 border-b-2 border-foreground/15 bg-transparent px-0 text-lg outline-none transition-colors placeholder:text-muted/50 focus:border-foreground aria-[invalid=true]:border-danger";
 const THIS_YEAR = new Date().getFullYear();
@@ -193,7 +193,7 @@ function Flow({ service, reg }: { service: string | null; reg: string | null }) 
               const reached = BOOKING_STEPS.indexOf(done.status as (typeof BOOKING_STEPS)[number]) >= i;
               return (
                 <li key={s} className="relative border-t-2 pt-2 pr-2 text-xs" style={{ borderColor: reached ? "var(--foreground)" : "color-mix(in srgb, var(--foreground) 15%, transparent)" }}>
-                  <span className={cn("font-mono text-[10px] font-bold uppercase tracking-[0.15em]", reached ? "text-foreground" : "text-muted")}>{STEP_LABEL[s]}</span>
+                  <span className={cn("font-mono text-[11px] font-bold uppercase tracking-[0.15em]", reached ? "text-foreground" : "text-muted")}>{STEP_LABEL[s]}</span>
                 </li>
               );
             })}
@@ -210,7 +210,7 @@ function Flow({ service, reg }: { service: string | null; reg: string | null }) 
               >
                 {pay.isPending ? "Paying…" : "Pay now (demo)"}
               </button>
-              <p className="mt-2 text-[11px] text-muted">Demo: no money is taken and no card details are asked for. The live site opens the payment gateway (UPI, cards, netbanking) here.</p>
+              <p className="mt-2 text-xs text-muted">Demo: no money is taken and no card details are asked for. The live site opens the payment gateway (UPI, cards, netbanking) here.</p>
               {pay.error && <p role="alert" className="mt-2 text-sm text-danger">{pay.error}</p>}
             </div>
           ) : (
@@ -294,9 +294,9 @@ function Flow({ service, reg }: { service: string | null; reg: string | null }) 
                   d.slotDate === day.date ? "border-foreground bg-foreground text-white" : "border-foreground/15 hover:border-foreground/40",
                 )}
               >
-                <span className="font-mono text-[10px] uppercase tracking-[0.15em] opacity-70">{day.day}</span>
+                <span className="font-mono text-[11px] uppercase tracking-[0.15em] opacity-70">{day.day}</span>
                 <span className="text-xl font-medium leading-tight">{day.num}</span>
-                <span className="text-[11px] opacity-70">{day.month}</span>
+                <span className="text-xs opacity-70">{day.month}</span>
               </button>
             ))}
           </div>
@@ -353,7 +353,7 @@ function Flow({ service, reg }: { service: string | null; reg: string | null }) 
             </button>
           )}
         </div>
-        {signedOut && <p className="-mt-4 text-right text-[11px] text-muted">Your answers stay filled in while you sign in.</p>}
+        {signedOut && <p className="-mt-4 text-right text-xs text-muted">Your answers stay filled in while you sign in.</p>}
       </div>
     </form>
   );

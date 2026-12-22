@@ -6,7 +6,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils/format";
 
-export const mono = "font-mono text-[11px] uppercase tracking-[0.2em]";
+export const mono = "font-mono text-xs uppercase tracking-[0.2em]";
 
 /** Page frame: grid paper and the monospace document strip used across the site. */
 export function PassPage({ strip, children }: { strip: [string, string, string]; children: ReactNode }) {
@@ -84,7 +84,7 @@ export function RuledTabs<T extends string | number>({
       {items.map((it) => {
         const active = it.id === value;
         const cls = cn(
-          "-mb-px border-b-2 pb-3 text-left font-mono text-[11px] uppercase tracking-[0.16em] transition-colors sm:text-xs",
+          "-mb-px border-b-2 pb-3 text-left font-mono text-xs uppercase tracking-[0.16em] transition-colors sm:text-xs",
           active ? "border-accent text-foreground" : "border-transparent text-muted",
           asTabs && !active && "hover:text-foreground",
         );

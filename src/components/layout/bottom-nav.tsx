@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
-import { CarFront, Headset, Home, LayoutDashboard, Store, UserRound, type LucideIcon } from "lucide-react";
+import { CarFront, ClipboardCheck, Home, IndianRupee, LayoutDashboard, UserRound, type LucideIcon } from "lucide-react";
 import { useAuth } from "@/lib/store/auth-store";
 
 type Item = { href: string; label: string; icon: LucideIcon; match?: (p: string) => boolean };
@@ -11,9 +11,9 @@ function useItems(): Item[] {
   const { user } = useAuth();
   return [
     { href: "/", label: "Home", icon: Home, match: (p) => p === "/" },
-    { href: "/marketplace", label: "Buy car", icon: CarFront, match: (p) => p.startsWith("/used-cars") || p.startsWith("/marketplace") },
-    { href: "/become-dealer", label: "Dealers", icon: Store, match: (p) => p.startsWith("/become-dealer") },
-    { href: "/#faq", label: "Help", icon: Headset },
+    { href: "/marketplace", label: "Buy", icon: CarFront, match: (p) => p.startsWith("/used-cars") || p.startsWith("/marketplace") || p.startsWith("/compare") },
+    { href: "/book", label: "Book PDI", icon: ClipboardCheck, match: (p) => p.startsWith("/book") || p.startsWith("/sample-report") },
+    { href: "/sell", label: "Sell", icon: IndianRupee, match: (p) => p.startsWith("/sell") },
     user
       ? { href: "/dashboard", label: "Account", icon: LayoutDashboard, match: (p) => p.startsWith("/dashboard") }
       : { href: "/login", label: "Log in", icon: UserRound, match: (p) => p.startsWith("/login") },
@@ -35,7 +35,7 @@ function Bar({ pathname }: { pathname: string | null }) {
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`flex h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-medium transition-colors ${
+                className={`flex h-12 flex-col items-center justify-center gap-0.5 rounded-full text-xs font-medium transition-colors ${
                   active ? "bg-accent text-white" : "text-white/65 hover:text-white"
                 }`}
               >

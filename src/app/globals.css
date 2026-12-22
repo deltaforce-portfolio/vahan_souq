@@ -386,3 +386,23 @@ a[aria-busy="true"] { opacity: 0.6; transition: opacity 0.15s; } /* the link tha
 .theme-island .stamp {
   mix-blend-mode: screen;
 }
+
+/* Header: a hairline and soft shadow appear once you scroll (scroll-driven, no JS; older browsers keep the flat bar). */
+@supports (animation-timeline: scroll()) {
+  .header-lift {
+    animation: header-lift linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 96px;
+  }
+}
+@keyframes header-lift {
+  to { box-shadow: 0 1px 0 var(--border), 0 12px 24px -22px rgba(0, 0, 0, 0.4); }
+}
+
+.menu-drop { animation: menu-drop 220ms cubic-bezier(0.2, 0.8, 0.2, 1); transform-origin: top right; }
+@keyframes menu-drop {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-drop { animation: none; }
+}

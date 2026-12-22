@@ -11,7 +11,7 @@ import { EXCHANGE_MODELS, estimateValue } from "@/lib/data/car-specs";
 import { cn, formatPriceShort } from "@/lib/utils/format";
 import { Dropdown, NumberField } from "../common/ui";
 
-const tag = "font-mono text-[11px] uppercase tracking-[0.18em] text-muted";
+const tag = "font-mono text-xs uppercase tracking-[0.18em] text-muted";
 const MODEL_OPTIONS = EXCHANGE_MODELS.map((m) => ({ value: m.key, label: m.label }));
 const YEAR_OPTIONS = Array.from({ length: 15 }, (_, i) => String(2026 - i)).map((y) => ({ value: y, label: y }));
 const OWNERS = [
@@ -100,7 +100,7 @@ export function ValuationSlip() {
           Sell my car
           <span className="grid h-11 w-11 place-items-center rounded-full bg-white/15 transition-transform group-hover:translate-x-0.5"><ArrowRight className="h-5 w-5" aria-hidden /></span>
         </Link>
-        <p className="mt-3 text-[11px] text-muted">
+        <p className="mt-3 text-xs text-muted">
           A rough estimate from the model, year, kilometres and owners, not a valuation or an offer. Condition, variant and service history change the real price.
         </p>
       </div>

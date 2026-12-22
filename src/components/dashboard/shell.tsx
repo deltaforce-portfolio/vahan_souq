@@ -43,7 +43,7 @@ function SideNav({ role, onNavigate }: { role: Role; onNavigate?: () => void }) 
     <nav aria-label="Dashboard" className="space-y-6">
       {groups.map((g) => (
         <div key={g.key}>
-          <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{g.title}</p>
+          <p className="px-3 pb-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted">{g.title}</p>
           <ul className="space-y-0.5">
             {g.items.map((item) => {
               const active = item.href === "/dashboard" ? pathname === "/dashboard" : pathname?.startsWith(item.href);
@@ -63,7 +63,7 @@ function SideNav({ role, onNavigate }: { role: Role; onNavigate?: () => void }) 
                     <Icon className="h-4 w-4 shrink-0" aria-hidden />
                     <span className="flex-1 truncate">{labelFor(item, role)}</span>
                     {!!count && (
-                      <span className={cn("min-w-5 rounded-full px-1.5 text-center text-[11px] font-bold leading-5", active ? "bg-background text-foreground" : "bg-accent text-white")}>
+                      <span className={cn("min-w-5 rounded-full px-1.5 text-center text-xs font-bold leading-5", active ? "bg-background text-foreground" : "bg-accent text-white")}>
                         {count}
                         <span className="sr-only"> waiting</span>
                       </span>

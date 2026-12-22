@@ -22,7 +22,7 @@ export function RangeField({ label, value, min, max, step, display, onChange }: 
   return (
     <div>
       <div className="mb-1.5 flex items-baseline justify-between gap-3">
-        <label htmlFor={id} className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">{label}</label>
+        <label htmlFor={id} className="font-mono text-xs uppercase tracking-[0.18em] text-muted">{label}</label>
         <span className="text-sm font-medium tabular-nums">{display}</span>
       </div>
       <input

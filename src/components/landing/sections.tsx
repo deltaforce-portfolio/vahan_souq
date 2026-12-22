@@ -11,7 +11,7 @@ import { CHECKPOINTS, FAQS, IQ_FEE, MODULES, SAMPLE_FLAGS, SAMPLE_PAINT, SELLER_
 import { PlateStart } from "./plate";
 
 export const display = "text-4xl font-medium leading-[1.02] tracking-[-0.035em] sm:text-5xl lg:text-6xl";
-export const mono = "font-mono text-[11px] uppercase tracking-[0.2em]";
+export const mono = "font-mono text-xs uppercase tracking-[0.2em]";
 
 /** Section opener: a ruled line with a § number on the left rail and the title beside it. */
 export function SectionHead({ n, label, title, children, onDark }: { n: string; label: string; title: React.ReactNode; children?: React.ReactNode; onDark?: boolean }) {
@@ -34,13 +34,6 @@ export function LandingHero() {
   const spots = MODULES.map((m, i) => ({ ...m, n: i + 1 })).filter((m) => m.spot);
   return (
     <section className="mx-auto max-w-7xl px-4 pt-2">
-      {/* document header strip */}
-      <div className={cn(mono, "flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-foreground/15 pb-3 text-muted")}>
-        <span>Form VS / PDI-{CHECKPOINTS}</span>
-        <span className="hidden sm:inline">Pre-Delivery Inspection · New &amp; used cars</span>
-        <span>India</span>
-      </div>
-
       <div className="grid gap-10 pb-10 pt-10 lg:grid-cols-[1.35fr_1fr] lg:items-end lg:gap-16 lg:pt-14">
         <div>
           <h1 className="text-[clamp(3rem,8.2vw,7.4rem)] font-medium leading-[0.92] tracking-[-0.055em]">
@@ -122,7 +115,7 @@ export function CheckpointStrip() {
           <span className="inline-flex items-center gap-2"><span className="h-3 w-1.5 rounded-[1px] bg-foreground/80" />Pass</span>
           <span className="inline-flex items-center gap-2"><span className="h-3 w-1.5 rounded-[1px] bg-amber-400" />Warning</span>
           <span className="inline-flex items-center gap-2"><span className="h-3 w-1.5 rounded-[1px] bg-accent" />Fail</span>
-          <span className="font-mono text-[11px] uppercase tracking-[0.16em]">Sample result, for illustration</span>
+          <span className="font-mono text-xs uppercase tracking-[0.16em]">Sample result, for illustration</span>
         </figcaption>
       </figure>
     </section>
@@ -227,7 +220,7 @@ export function PaintDepth() {
               return (
                 <div key={p.panel} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${p.x}%`, top: `${p.y}%` }}>
                   <div className={cn("whitespace-nowrap rounded-md px-2 py-1 text-center font-mono leading-tight", flagged ? "bg-accent text-white" : "bg-white/10 text-white backdrop-blur-sm")}>
-                    <span className="block text-[9px] uppercase tracking-[0.12em] opacity-70">{p.panel}</span>
+                    <span className="block text-[10px] uppercase tracking-[0.12em] opacity-70">{p.panel}</span>
                     <span className="block text-sm font-bold">{p.um} µm</span>
                   </div>
                 </div>
@@ -255,7 +248,7 @@ export function StatusLine() {
           return (
             <li key={t.code} className="relative border-l border-foreground/20 pb-8 pl-7 lg:border-l-0 lg:border-t lg:pb-0 lg:pl-0 lg:pr-5 lg:pt-8">
               <span className={cn("absolute -left-[7px] top-0 h-3.5 w-3.5 rounded-full lg:-top-[7px] lg:left-0", last ? "bg-accent ring-4 ring-accent/20" : "bg-foreground")} aria-hidden />
-              <p className={cn("font-mono text-[11px] font-bold uppercase tracking-[0.18em]", last ? "text-accent" : "text-foreground")}>{t.code}</p>
+              <p className={cn("font-mono text-xs font-bold uppercase tracking-[0.18em]", last ? "text-accent" : "text-foreground")}>{t.code}</p>
               <p className="mt-2 font-medium">{t.title}</p>
               <p className="mt-1 text-sm text-muted">{t.body}</p>
               {t.whatsapp && (
@@ -295,7 +288,7 @@ export function IqCertified() {
         <div className="relative mx-auto w-full max-w-sm">
           <div className="receipt-edge bg-surface px-6 pb-10 pt-6 font-mono text-[13px] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.35)]">
             <p className="text-center text-xs font-bold uppercase tracking-[0.3em]">Vahan Souq</p>
-            <p className="mt-1 text-center text-[11px] uppercase tracking-[0.2em] text-muted">Certification · per car</p>
+            <p className="mt-1 text-center text-xs uppercase tracking-[0.2em] text-muted">Certification · per car</p>
             <div className="my-4 border-t border-dashed border-foreground/30" />
             <ReceiptLine label="260-point inspection" value="incl." />
             <ReceiptLine label="Photos + walkaround" value="incl." />
@@ -305,7 +298,7 @@ export function IqCertified() {
             <div className="my-4 border-t border-dashed border-foreground/30" />
             <ReceiptLine label="Fee" value={`${IQ_FEE}.00`} strong />
             <ReceiptLine label="GST" value="as applicable" />
-            <p className="mt-4 pr-20 text-[11px] text-muted">Pay by UPI, card or netbanking. Dealers can also pay from wallet credits.</p>
+            <p className="mt-4 pr-20 text-xs text-muted">Pay by UPI, card or netbanking. Dealers can also pay from wallet credits.</p>
           </div>
           {/* rubber stamp */}
           <div className="stamp pointer-events-none absolute -right-6 -bottom-6 grid h-28 w-28 rotate-[-14deg] place-items-center rounded-full border-[3px] border-accent text-center text-accent sm:-right-10" aria-hidden>

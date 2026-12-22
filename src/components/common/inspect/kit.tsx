@@ -62,7 +62,7 @@ export function Pill({ active, className, children, ...props }: React.ButtonHTML
     <button
       type="button"
       className={cn(
-        "inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-full px-4 text-[13px] font-medium transition-colors",
+        "inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full px-4 text-[13px] font-medium transition-colors",
         active ? "bg-foreground text-white" : "border border-foreground/15 bg-transparent text-foreground hover:border-foreground/40",
         className,
       )}
@@ -74,7 +74,7 @@ export function Pill({ active, className, children, ...props }: React.ButtonHTML
 }
 
 export function Chip({ children, className }: { children: ReactNode; className?: string }) {
-  return <span className={cn("inline-flex h-7 items-center whitespace-nowrap rounded-full border border-foreground/10 px-3 text-[11px] text-foreground/80", className)}>{children}</span>;
+  return <span className={cn("inline-flex h-7 items-center whitespace-nowrap rounded-full border border-foreground/10 px-3 text-xs text-foreground/80", className)}>{children}</span>;
 }
 
 export function RoundIcon({ label, active, className, children, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { label: string; active?: boolean }) {
@@ -210,9 +210,9 @@ export function CarStage({
                   </button>
                   {on && (
                     <div className="pointer-events-none absolute bottom-full left-1/2 mb-1 w-44 -translate-x-1/2 rounded-2xl bg-foreground px-3 py-2 text-white shadow-xl">
-                      <p className="text-[11px] text-white/60">{toneLabel[tone]}</p>
+                      <p className="text-xs text-white/60">{toneLabel[tone]}</p>
                       <p className="text-xs font-semibold leading-tight">{s.title}</p>
-                      <p className="mt-1 text-[11px] text-white/70">
+                      <p className="mt-1 text-xs text-white/70">
                         {s.ok}/{total} passed{s.attention ? ` · ${s.attention} to watch` : ""}{s.fail ? ` · ${s.fail} issue` : ""}
                       </p>
                     </div>

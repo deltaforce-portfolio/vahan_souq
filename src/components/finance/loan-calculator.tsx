@@ -12,7 +12,7 @@ import { cn, emi, formatINR, formatPriceShort } from "@/lib/utils/format";
 import { NumberField, RangeField } from "../common/ui";
 
 const TENURES = [1, 2, 3, 4, 5, 6, 7];
-const tag = "font-mono text-[11px] uppercase tracking-[0.18em] text-muted";
+const tag = "font-mono text-xs uppercase tracking-[0.18em] text-muted";
 
 /** Reads ?price= and ?kind= (from a car page's "Get a loan for this car") as the starting values. Needs <Suspense>. */
 export function LoanCalculator() {
@@ -108,15 +108,15 @@ function Calculator({ initialPrice, initialKind }: { initialPrice: number; initi
         </div>
         <dl className="mt-3 grid grid-cols-3 gap-3 text-sm">
           <div>
-            <dt className="flex items-center gap-1.5 text-[11px] text-muted"><span className="h-2 w-2 rounded-full bg-foreground" aria-hidden />Loan amount</dt>
+            <dt className="flex items-center gap-1.5 text-xs text-muted"><span className="h-2 w-2 rounded-full bg-foreground" aria-hidden />Loan amount</dt>
             <dd className="mt-0.5 font-medium tabular-nums">{formatPriceShort(principal)}</dd>
           </div>
           <div>
-            <dt className="flex items-center gap-1.5 text-[11px] text-muted"><span className="h-2 w-2 rounded-full bg-accent" aria-hidden />Interest</dt>
+            <dt className="flex items-center gap-1.5 text-xs text-muted"><span className="h-2 w-2 rounded-full bg-accent" aria-hidden />Interest</dt>
             <dd className="mt-0.5 font-medium tabular-nums">{formatPriceShort(interest)}</dd>
           </div>
           <div>
-            <dt className="text-[11px] text-muted">You pay in all</dt>
+            <dt className="text-xs text-muted">You pay in all</dt>
             <dd className="mt-0.5 font-medium tabular-nums">{formatPriceShort(total)}</dd>
           </div>
         </dl>
@@ -130,7 +130,7 @@ function Calculator({ initialPrice, initialKind }: { initialPrice: number; initi
           Ask for a {kind === "NEW" ? "new" : "used"} car loan
           <span className="grid h-11 w-11 place-items-center rounded-full bg-white/15 transition-transform group-hover:translate-x-0.5"><ArrowRight className="h-5 w-5" aria-hidden /></span>
         </Link>
-        <p className="mt-3 text-[11px] text-muted">An estimate from your own numbers, not an offer. The lender sets the final rate and amount.</p>
+        <p className="mt-3 text-xs text-muted">An estimate from your own numbers, not an offer. The lender sets the final rate and amount.</p>
       </div>
     </div>
   );

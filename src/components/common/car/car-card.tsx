@@ -23,12 +23,12 @@ export function CarCard({ car, className }: { car: Car; className?: string }) {
         <CarImage url={car.coverUrl} alt={car.title} brand={car.brand.name} colour={car.colour} className="transition-transform duration-500 group-hover:scale-105" />
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
           {car.isCertified && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-foreground px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white shadow">
+            <span className="inline-flex items-center gap-1 rounded-full bg-foreground px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-white shadow">
               <BadgeCheck className="h-3.5 w-3.5" aria-hidden /> Certified
             </span>
           )}
-          {car.isFeatured && <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white shadow">Featured</span>}
-          {car.status === "BOOKED" && <span className="rounded-full bg-foreground/80 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white shadow">Booked</span>}
+          {car.isFeatured && <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-white shadow">Featured</span>}
+          {car.status === "BOOKED" && <span className="rounded-full bg-foreground/80 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-white shadow">Booked</span>}
         </div>
         <span className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-white/90 text-muted shadow-sm" aria-hidden>
           <Heart className="h-4 w-4" />
@@ -39,7 +39,7 @@ export function CarCard({ car, className }: { car: Car; className?: string }) {
         <h3 className="line-clamp-1 font-semibold text-foreground">{car.title}</h3>
         <ul className="mb-4 mt-2 flex flex-wrap gap-1.5">
           {specs.map((s) => (
-            <li key={s} className="rounded-md bg-background px-2 py-0.5 text-[11px] font-medium text-muted">{s}</li>
+            <li key={s} className="rounded-md bg-background px-2 py-0.5 text-xs font-medium text-muted">{s}</li>
           ))}
         </ul>
         <div className="mt-auto flex items-end justify-between gap-2 border-t border-dashed border-border pt-3">

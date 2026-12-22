@@ -130,7 +130,6 @@ export function LoginForm() {
       <>
         <div className={cn(mono, "flex items-center justify-between text-white/50")}>
           <span>Access pass</span>
-          <span>Form VS / ID</span>
         </div>
 
         <div className="mt-8 lg:mt-14">
@@ -282,9 +281,9 @@ export function LoginForm() {
                         )}
                       >
                         <span className="absolute left-1/2 top-1.5 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-surface ring-1 ring-black/20" aria-hidden />
-                        <span className="block font-mono text-[10px] uppercase tracking-[0.2em] opacity-70">Demo</span>
+                        <span className="block font-mono text-[11px] uppercase tracking-[0.2em] opacity-70">Demo</span>
                         <span className="mt-0.5 block text-sm font-semibold">{d.role}</span>
-                        <span className="mt-1 block text-[10px] leading-tight opacity-70">{ROLE_NOTE[d.role]}</span>
+                        <span className="mt-1 block text-[11px] leading-tight opacity-70">{ROLE_NOTE[d.role]}</span>
                       </span>
                     </button>
                   ))}
@@ -294,7 +293,7 @@ export function LoginForm() {
 
             <Link href="/become-dealer" className="group mt-8 flex items-center justify-between border-y border-foreground/15 py-4">
               <span>
-                <span className="block font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-accent">For dealers</span>
+                <span className="block font-mono text-xs font-bold uppercase tracking-[0.18em] text-accent">For dealers</span>
                 <span className="mt-1 block text-sm">Register your showroom to start listing</span>
               </span>
               <span className="grid h-9 w-9 place-items-center rounded-full border border-foreground/20 transition-colors group-hover:border-accent group-hover:bg-accent group-hover:text-white">
@@ -302,7 +301,7 @@ export function LoginForm() {
               </span>
             </Link>
 
-            <p className="mt-6 text-[11px] leading-relaxed text-muted">By continuing you agree to our Terms and Privacy Policy.</p>
+            <p className="mt-6 text-xs leading-relaxed text-muted">By continuing you agree to our Terms and Privacy Policy.</p>
           </>
         )}
 

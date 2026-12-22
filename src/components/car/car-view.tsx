@@ -212,7 +212,7 @@ export function CarView({ car }: { car: CarDetail }) {
                 />
               </div>
               {view === "studio" && sections.length > 0 && (
-                <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted">
+                <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
                   <Legend tone="ok" label="Passed" />
                   <Legend tone="attention" label="Worth a look" />
                   <Legend tone="issue" label="Issue" />
@@ -280,7 +280,7 @@ export function CarView({ car }: { car: CarDetail }) {
       <div className="fixed inset-x-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-30 flex items-center gap-3 rounded-full bg-white p-1.5 pl-5 shadow-[0_12px_30px_rgba(0,0,0,0.18)] md:bottom-6 lg:hidden">
         <div className="min-w-0 flex-1">
           <p className="truncate text-lg font-light leading-tight">{formatPriceShort(car.expectedPrice)}</p>
-          {car.expectedPrice && <p className="text-[11px] text-muted">EMI {formatINR(Math.round(emi(car.expectedPrice * 0.8, 10.5, 60)))}/mo</p>}
+          {car.expectedPrice && <p className="text-xs text-muted">EMI {formatINR(Math.round(emi(car.expectedPrice * 0.8, 10.5, 60)))}/mo</p>}
         </div>
         <button onClick={() => compose("TEST_DRIVE_FORM", `I'd like to test drive the ${car.title}.`)} className="h-11 rounded-full border border-foreground/15 px-4 text-sm">Test drive</button>
         <button onClick={() => compose("WEBSITE_FORM", `I'd like to reserve the ${car.title}. Please hold it for me and tell me the next steps.`)} className="h-11 rounded-full bg-foreground px-5 text-sm font-medium text-white">Reserve</button>
@@ -303,7 +303,7 @@ function BuyBox({ car, onReserve, onTestDrive, onToast }: { car: CarDetail; onRe
     <section aria-label="Price and booking" className="rounded-[2rem] bg-white p-5">
       <div className="flex items-end justify-between gap-3">
         <div>
-          <p className="text-[11px] text-muted">{car.isNegotiable ? "Asking price · negotiable" : "Fixed price"}</p>
+          <p className="text-xs text-muted">{car.isNegotiable ? "Asking price · negotiable" : "Fixed price"}</p>
           <p className="text-3xl font-light tracking-tight">{formatPriceShort(car.expectedPrice)}</p>
         </div>
         {monthly && (
@@ -341,7 +341,7 @@ function BuyBox({ car, onReserve, onTestDrive, onToast }: { car: CarDetail; onRe
           {alerted ? <BellRing className="h-4 w-4" aria-hidden /> : <Bell className="h-4 w-4" aria-hidden />} Price alert
         </Pill>
       </div>
-      <p className="mt-3 text-[11px] text-muted">Reserving sends a hold request to the dealer. No payment is taken on Vahan Souq.</p>
+      <p className="mt-3 text-xs text-muted">Reserving sends a hold request to the dealer. No payment is taken on Vahan Souq.</p>
     </section>
   );
 }
@@ -434,7 +434,7 @@ function InspectionPanel({ car, spot, onSpot, onReport, onAsk }: { car: CarDetai
             className={cn("flex items-center gap-2 rounded-t-[1.3rem] px-4 pb-3 pt-3 text-[13px]", filter === x.id ? "bg-white" : "text-foreground/70 hover:text-foreground")}
           >
             {x.label}
-            <span className={cn("grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-[11px]", filter === x.id ? "bg-foreground text-white" : "border border-foreground/15")}>{x.n}</span>
+            <span className={cn("grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-xs", filter === x.id ? "bg-foreground text-white" : "border border-foreground/15")}>{x.n}</span>
           </button>
         ))}
       </div>
@@ -444,9 +444,9 @@ function InspectionPanel({ car, spot, onSpot, onReport, onAsk }: { car: CarDetai
           <div>
             <p className="text-2xl font-medium tracking-tight">
               {ins ? `#${ins.code.replace("VS-INS-", "")}` : "Not inspected"}
-              <sup className="ml-1 align-super text-[11px] font-normal">{ins ? "Report" : ""}</sup>
+              <sup className="ml-1 align-super text-xs font-normal">{ins ? "Report" : ""}</sup>
             </p>
-            <p className="text-[11px] text-muted">{ins ? `${date(ins.reviewedAt)} · Vahan Souq engineer` : "This car has no Vahan Souq inspection yet"}</p>
+            <p className="text-xs text-muted">{ins ? `${date(ins.reviewedAt)} · Vahan Souq engineer` : "This car has no Vahan Souq inspection yet"}</p>
           </div>
           {ins ? (
             <Pill onClick={onReport}>Report</Pill>
@@ -485,10 +485,10 @@ function InspectionPanel({ car, spot, onSpot, onReport, onAsk }: { car: CarDetai
                         onClick={() => onSpot(spot === s.code ? null : s.code)}
                         className={cn("grid w-full grid-cols-[28px_1fr_92px] items-center gap-3 rounded-2xl p-2 text-left transition-colors", spot === s.code ? "bg-white shadow-sm" : "hover:bg-white/70")}
                       >
-                        <span className="grid h-7 w-7 place-items-center rounded-full bg-white text-[11px]">{idx}</span>
+                        <span className="grid h-7 w-7 place-items-center rounded-full bg-white text-xs">{idx}</span>
                         <span className="min-w-0">
                           <span className="block truncate text-sm font-medium">{s.title}</span>
-                          <span className="block text-[11px] text-muted">{s.ok}/{total} passed{s.attention ? ` · ${s.attention} to watch` : ""}{s.fail ? ` · ${s.fail} issue` : ""}</span>
+                          <span className="block text-xs text-muted">{s.ok}/{total} passed{s.attention ? ` · ${s.attention} to watch` : ""}{s.fail ? ` · ${s.fail} issue` : ""}</span>
                         </span>
                         <span>
                           <span className="flex items-baseline justify-end gap-1">
@@ -519,7 +519,7 @@ function InspectionPanel({ car, spot, onSpot, onReport, onAsk }: { car: CarDetai
         <section id="dealer" className="scroll-mt-28 flex items-start gap-3 rounded-[1.6rem] bg-background/60 p-4">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white"><Store className="h-4 w-4" aria-hidden /></span>
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] text-muted">Sold by</p>
+            <p className="text-xs text-muted">Sold by</p>
             <p className="font-medium">{car.dealer.businessName}</p>
             {car.dealer.address && <p className="mt-0.5 text-xs text-muted">{car.dealer.address}{car.dealer.city ? `, ${car.dealer.city.name}` : ""}</p>}
           </div>
@@ -536,7 +536,7 @@ function Split({ pct, label, tone }: { pct: number; label: string; tone: Tone })
   return (
     <div>
       <p className="text-sm">{pct}%</p>
-      <p className="mb-2 text-[11px] text-muted">{label}</p>
+      <p className="mb-2 text-xs text-muted">{label}</p>
       <TickBar pct={pct} tone={tone} />
     </div>
   );
@@ -584,7 +584,7 @@ function CostCard({ car }: { car: CarDetail }) {
         <Ring pct={((payable - price) / payable) * 100} size={140}>
           <div>
             <p className="text-xl font-light leading-none">{formatINR(monthly)}</p>
-            <p className="mt-1 text-[10px] text-muted">per month</p>
+            <p className="mt-1 text-[11px] text-muted">per month</p>
           </div>
         </Ring>
       </div>
@@ -593,7 +593,7 @@ function CostCard({ car }: { car: CarDetail }) {
           <Range label="Down payment" value={down} min={0} max={80} step={5} display={`${down}%`} onChange={setDown} />
           <Range label="Interest" value={rate} min={7} max={18} step={0.25} display={`${rate}% p.a.`} onChange={setRate} />
           <Range label="Tenure" value={months} min={12} max={84} step={12} display={`${months / 12} years`} onChange={setMonths} />
-          <p className="text-[11px] text-muted">Total payable {formatINR(payable)}; the red arc is the interest share. Indicative only: the lender sets the final rate.</p>
+          <p className="text-xs text-muted">Total payable {formatINR(payable)}; the red arc is the interest share. Indicative only: the lender sets the final rate.</p>
         </div>
       )}
     </section>

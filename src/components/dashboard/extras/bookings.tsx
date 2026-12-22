@@ -32,7 +32,7 @@ function StatusLine({ b }: { b: Booking }) {
       {BOOKING_STEPS.map((s, i) => (
         <li key={s} title={STEP_LABEL[s]}>
           <span className={cn("block h-1.5 rounded-full", i <= at ? (i === BOOKING_STEPS.length - 1 ? "bg-success" : "bg-foreground") : "bg-foreground/10")} />
-          <span className={cn("mt-1 hidden truncate text-[10px] sm:block", i === at ? "font-semibold text-foreground" : "text-muted")}>{STEP_LABEL[s]}</span>
+          <span className={cn("mt-1 hidden truncate text-[11px] sm:block", i === at ? "font-semibold text-foreground" : "text-muted")}>{STEP_LABEL[s]}</span>
         </li>
       ))}
     </ol>
@@ -79,7 +79,7 @@ export function CustomerBookings({ limit }: { limit?: number }) {
                   </button>
                 )}
                 {b.status === "RELEASED" && <Link href="/sample-report" className={buttonClass("secondary", "sm")}>Open report</Link>}
-                {b.status === "BOOKED" && <span className="text-[11px] text-muted">Demo payment: nothing is charged.</span>}
+                {b.status === "BOOKED" && <span className="text-xs text-muted">Demo payment: nothing is charged.</span>}
               </div>
             </li>
           ))}

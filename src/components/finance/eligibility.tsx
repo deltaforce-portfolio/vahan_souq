@@ -10,7 +10,7 @@ import { useState } from "react";
 import { emi, formatINR, formatPriceShort } from "@/lib/utils/format";
 import { NumberField, RangeField } from "../common/ui";
 
-const tag = "font-mono text-[11px] uppercase tracking-[0.18em] text-muted";
+const tag = "font-mono text-xs uppercase tracking-[0.18em] text-muted";
 
 /** Loan amount whose EMI equals `monthly` at `rate`% a year over `months` (inverse of emi()). */
 export function principalFor(monthly: number, rate: number, months: number) {
@@ -53,11 +53,11 @@ export function EligibilityChecker() {
           <p className="mt-1 font-mono text-[clamp(2.2rem,5vw,3rem)] font-bold leading-none tracking-[-0.05em]">{loan > 0 ? formatPriceShort(loan) : "—"}</p>
           <dl className="mt-5 grid grid-cols-2 gap-3 text-sm">
             <div>
-              <dt className="text-[11px] text-muted">Room for a new EMI</dt>
+              <dt className="text-xs text-muted">Room for a new EMI</dt>
               <dd className="mt-0.5 font-medium tabular-nums">{room > 0 ? `${formatINR(room)}/mo` : "None"}</dd>
             </div>
             <div>
-              <dt className="text-[11px] text-muted">Car budget with 20% down</dt>
+              <dt className="text-xs text-muted">Car budget with 20% down</dt>
               <dd className="mt-0.5 font-medium tabular-nums">{carBudget > 0 ? formatPriceShort(carBudget) : "—"}</dd>
             </div>
           </dl>
@@ -70,7 +70,7 @@ export function EligibilityChecker() {
               <span className="grid h-9 w-9 place-items-center rounded-full bg-white/15 transition-transform group-hover:translate-x-0.5"><ArrowUpRight className="h-4 w-4" aria-hidden /></span>
             </Link>
           )}
-          <p className="mt-3 text-[11px] text-muted">A rough guide from your own numbers. Each lender sets its own limit after checking your income, credit history and documents.</p>
+          <p className="mt-3 text-xs text-muted">A rough guide from your own numbers. Each lender sets its own limit after checking your income, credit history and documents.</p>
         </div>
       </div>
     </div>

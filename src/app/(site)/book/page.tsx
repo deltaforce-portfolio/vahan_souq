@@ -17,7 +17,7 @@ export default function BookPage() {
   return (
     <>
       <FinanceHero
-        form={`PDI-${CHECKPOINTS}`}
+        crumb="Book a PDI"
         strap="Book online · New & used cars"
         title={
           <>
@@ -30,7 +30,7 @@ export default function BookPage() {
         points={["New car at the showroom or stockyard", "Used car wherever the seller has it", "Free cancellation until an engineer is assigned", "Report on your dashboard after quality review"]}
         aside={
           <div className="rounded-[1.75rem] bg-surface p-6">
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">Not sure what you get?</p>
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted">Not sure what you get?</p>
             <p className="mt-3 text-lg font-medium">See a full sample report before you book.</p>
             <Link href="/sample-report" className="mt-4 inline-flex h-11 items-center rounded-full border border-foreground/20 px-5 text-sm font-semibold transition-colors hover:border-foreground">
               Open the sample report

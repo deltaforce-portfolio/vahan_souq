@@ -3,21 +3,25 @@
  * style: a form header strip, § section rails, a status line, a document checklist and numbered notes.
  * Server components; the interactive parts (calculator, plate start, job card) are passed in.
  */
-import { Check, X } from "lucide-react";
+import Link from "next/link";
+import { Check, ChevronRight, X } from "lucide-react";
 import { cn } from "@/lib/utils/format";
 import { SectionHead, mono } from "../landing/sections";
 import { COVER_ROWS, COVER_TYPES, type DocGroup, type Faq, type Step } from "./content";
 
 export { SectionHead };
 
-export function FinanceHero({ form, strap, title, lede, points, aside }: { form: string; strap: string; title: React.ReactNode; lede: string; points: string[]; aside: React.ReactNode }) {
+export function FinanceHero({ crumb, strap, title, lede, points, aside }: { crumb: string; strap: string; title: React.ReactNode; lede: string; points: string[]; aside: React.ReactNode }) {
   return (
     <section className="mx-auto max-w-7xl px-4 pt-2">
-      <div className={cn(mono, "flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-foreground/15 pb-3 text-muted")}>
-        <span>Form VS / {form}</span>
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-foreground/10 pb-3 text-sm text-muted">
+        <ol className="flex items-center gap-1.5">
+          <li><Link href="/" className="hover:text-foreground">Home</Link></li>
+          <li aria-hidden><ChevronRight className="h-3.5 w-3.5" /></li>
+          <li aria-current="page" className="font-medium text-foreground">{crumb}</li>
+        </ol>
         <span className="hidden sm:inline">{strap}</span>
-        <span>India</span>
-      </div>
+      </nav>
       <div className="grid gap-10 pb-6 pt-10 lg:grid-cols-[1.25fr_1fr] lg:items-start lg:gap-16 lg:pt-14">
         <div className="lg:pt-6">
           <h1 className="text-[clamp(2.8rem,7vw,6.2rem)] font-medium leading-[0.94] tracking-[-0.055em]">{title}</h1>
@@ -56,7 +60,7 @@ export function StepLine({ steps }: { steps: Step[] }) {
         return (
           <li key={t.code} className="relative border-l border-foreground/20 pb-8 pl-7 lg:border-l-0 lg:border-t lg:pb-0 lg:pl-0 lg:pr-6 lg:pt-8">
             <span className={cn("absolute -left-[7px] top-0 h-3.5 w-3.5 rounded-full lg:-top-[7px] lg:left-0", last ? "bg-accent ring-4 ring-accent/20" : "bg-foreground")} aria-hidden />
-            <p className={cn("font-mono text-[11px] font-bold uppercase tracking-[0.18em]", last ? "text-accent" : "text-foreground")}>{t.code}</p>
+            <p className={cn("font-mono text-xs font-bold uppercase tracking-[0.18em]", last ? "text-accent" : "text-foreground")}>{t.code}</p>
             <p className="mt-2 font-medium">{t.title}</p>
             <p className="mt-1 text-sm text-muted">{t.body}</p>
           </li>
@@ -75,7 +79,7 @@ export function DocChecklist({ groups, footnote }: { groups: DocGroup[]; footnot
           <div key={g.title} className="bg-surface p-6">
             <p className="flex items-baseline justify-between gap-3">
               <span className="text-lg font-medium tracking-[-0.01em]">{g.title}</span>
-              <span className="font-mono text-[11px] text-muted">{String.fromCharCode(65 + gi)}</span>
+              <span className="font-mono text-xs text-muted">{String.fromCharCode(65 + gi)}</span>
             </p>
             {g.note && <p className="mt-1 text-xs text-muted">{g.note}</p>}
             <ul className="mt-5 space-y-3">
@@ -122,7 +126,7 @@ export function CoverMatrix() {
             <th scope="col" className={cn(mono, "px-6 py-4 font-normal text-muted")}>Pays for</th>
             {COVER_TYPES.map((t) => (
               <th key={t.key} scope="col" className={cn("w-[22%] px-4 py-4 align-bottom font-normal", t.key === "comp" && "bg-foreground/[0.04]")}>
-                <span className="block font-mono text-[11px] font-bold tracking-[0.18em] text-accent">{t.code}</span>
+                <span className="block font-mono text-xs font-bold tracking-[0.18em] text-accent">{t.code}</span>
                 <span className="mt-1 block text-base font-medium">{t.title}</span>
               </th>
             ))}

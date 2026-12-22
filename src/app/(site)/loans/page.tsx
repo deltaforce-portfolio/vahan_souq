@@ -22,7 +22,7 @@ export default function LoansPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqJsonLd(LOAN_FAQS)) }} />
       <FinanceHero
-        form="LOAN"
+        crumb="Loans"
         strap="Car loans · New & used cars"
         title={
           <>

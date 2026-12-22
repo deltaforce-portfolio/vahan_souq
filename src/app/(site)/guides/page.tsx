@@ -31,7 +31,7 @@ export default function GuidesIndexPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(list) }} />
       <FinanceHero
-        form="GUIDES"
+        crumb="Guides"
         strap="Buying a used car · Tamil Nadu"
         title={
           <>
@@ -44,7 +44,7 @@ export default function GuidesIndexPage() {
         points={GUIDES.map((g) => g.short)}
         aside={
           <div className="rounded-[1.75rem] bg-surface p-6">
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">Before you start</p>
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted">Before you start</p>
             <p className="mt-4 text-sm text-muted">
               Written by the Vahan Souq team. Rules, forms and fees are set by each state and RTO and can change, so every guide points you to the official source to confirm.
             </p>
@@ -65,7 +65,7 @@ export default function GuidesIndexPage() {
                 <span>
                   <span className="block text-xl font-medium tracking-[-0.02em] transition-colors group-hover:text-accent">{g.title}</span>
                   <span className="mt-2 block max-w-2xl text-sm text-muted">{g.description}</span>
-                  <span className="mt-2 block font-mono text-[11px] uppercase tracking-[0.16em] text-muted">Updated {formatGuideDate(g.updated)}</span>
+                  <span className="mt-2 block font-mono text-xs uppercase tracking-[0.16em] text-muted">Updated {formatGuideDate(g.updated)}</span>
                 </span>
                 <span className="grid h-9 w-9 place-items-center rounded-full border border-foreground/20 transition-colors group-hover:border-accent group-hover:bg-accent group-hover:text-white">
                   <ArrowUpRight className="h-4 w-4" aria-hidden />
