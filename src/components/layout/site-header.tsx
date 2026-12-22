@@ -53,7 +53,7 @@ export function SiteHeader() {
   return (
     // Solid, not frosted, on purpose: a backdrop blur on a sticky bar re-blurs the page under it on every scroll frame.
     <header className="header-lift sticky top-0 z-40 bg-background/95">
-      <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center gap-8 px-4">
+      <div className="flex h-[4.5rem] items-center gap-8 px-4 sm:px-6 lg:px-10 2xl:px-16">
         <Logo className="shrink-0" />
 
         <nav aria-label="Main" className="hidden flex-1 items-center justify-center gap-7 lg:flex">

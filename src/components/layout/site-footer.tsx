@@ -80,7 +80,7 @@ export function SiteFooter() {
   return (
     <footer className="cv-auto theme-island mx-2 mb-2 mt-10 overflow-hidden rounded-[2.25rem] bg-foreground text-white/65 sm:mx-4 sm:mb-4">
       {/* call to action */}
-      <div className="mx-auto max-w-7xl px-4 pt-14 sm:px-8">
+      <div className="px-4 pt-14 sm:px-6 lg:px-10 2xl:px-16">
         <div className="flex flex-col gap-6 border-b border-white/10 pb-12 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-white/45">Before you pay</p>
@@ -100,7 +100,7 @@ export function SiteFooter() {
       </div>
 
       {/* brand + links */}
-      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-10 px-4 py-12 text-sm sm:px-8 md:grid-cols-4 lg:grid-cols-[1.6fr_repeat(4,1fr)]">
+      <div className="grid grid-cols-2 gap-x-6 gap-y-10 px-4 py-12 text-sm sm:px-6 lg:px-10 2xl:px-16 md:grid-cols-4 lg:grid-cols-[1.6fr_repeat(4,1fr)]">
         <div className="col-span-2 md:col-span-4 lg:col-span-1">
           <Logo onDark />
           <p className="mt-4 max-w-xs leading-relaxed">Car inspections, IQ Certified used cars, car loans and motor insurance, from one team.</p>
@@ -128,7 +128,7 @@ export function SiteFooter() {
       </div>
 
       {/* browse used cars */}
-      <div className="mx-auto max-w-7xl px-4 sm:px-8">
+      <div className="px-4 sm:px-6 lg:px-10 2xl:px-16">
         <nav aria-label="Browse used cars" className="grid gap-4 rounded-3xl bg-white/[0.04] p-5 sm:p-6">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white">Browse used cars</p>
           {BROWSE.map((g) => (
@@ -149,7 +149,7 @@ export function SiteFooter() {
       </div>
 
       {/* bottom bar */}
-      <div className="mx-auto mt-10 max-w-7xl px-4 sm:px-8">
+      <div className="mt-10 px-4 sm:px-6 lg:px-10 2xl:px-16">
         <div className="flex flex-col gap-4 border-t border-white/10 py-6 text-xs sm:flex-row sm:items-center sm:justify-between">
           <span>© Vahan Souq. All rights reserved.</span>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
