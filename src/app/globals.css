@@ -237,7 +237,7 @@ body {
   .animate-theme-icon { animation: none; }
 }
 
-/* Loading screens (components/page-loader.tsx) */
+/* Loading screens (components/common/feedback/page-loader.tsx) */
 @keyframes loader-bar {
   0% { transform: translateX(-100%); }
   100% { transform: translateX(250%); }
@@ -268,7 +268,64 @@ body {
 }
 .skeleton-in { animation: skel-in 0.25s ease-out 0.15s both; }
 
-/* Navigation progress (components/nav-progress.tsx) */
+/* Dropdown panel (components/common/ui/dropdown.tsx): unfolds from the trigger like a gauge sheet */
+@keyframes dd-in {
+  from { opacity: 0; transform: scaleY(0.92) translateY(-4px); clip-path: inset(0 0 35% 0 round 1.4rem); }
+  to { opacity: 1; transform: none; clip-path: inset(0 0 0 0 round 1.4rem); }
+}
+.dd-panel { animation: dd-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.dd-panel.origin-bottom { animation-name: dd-in-up; }
+@keyframes dd-in-up {
+  from { opacity: 0; transform: scaleY(0.92) translateY(4px); clip-path: inset(35% 0 0 0 round 1.4rem); }
+  to { opacity: 1; transform: none; clip-path: inset(0 0 0 0 round 1.4rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dd-panel, .dd-panel.origin-bottom { animation: none; }
+}
+
+/* Slider (components/common/ui/range-field.tsx): tick-ruler track, ink fill to --pct, thumb with a red centre */
+.vs-range {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 24px;
+  background: transparent;
+  cursor: pointer;
+  --track:
+    linear-gradient(var(--foreground), var(--foreground)) 0 50% / var(--pct, 50%) 6px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--foreground) 8%, transparent), color-mix(in srgb, var(--foreground) 8%, transparent)) 0 50% / 100% 6px no-repeat,
+    repeating-linear-gradient(90deg, var(--tick) 0 1px, transparent 1px 5px);
+  --thumb: radial-gradient(circle, var(--accent) 0 3px, var(--surface) 3.5px);
+}
+.vs-range:focus-visible { outline: none; }
+.vs-range::-webkit-slider-runnable-track { height: 12px; border-radius: 2px; background: var(--track); }
+.vs-range::-moz-range-track { height: 12px; border-radius: 2px; background: var(--track); }
+.vs-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -5px;
+  border-radius: 9999px;
+  border: 2px solid var(--foreground);
+  background: var(--thumb);
+  box-shadow: 0 4px 10px -4px rgba(0, 0, 0, 0.5);
+  transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.vs-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  border: 2px solid var(--foreground);
+  background: var(--thumb);
+  box-shadow: 0 4px 10px -4px rgba(0, 0, 0, 0.5);
+}
+.vs-range:active::-webkit-slider-thumb { transform: scale(1.15); }
+.vs-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 35%, transparent); }
+.vs-range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 35%, transparent); }
+
+/* Navigation progress (components/layout/nav-progress.tsx) */
 html.nav-busy { cursor: progress; }
 a[aria-busy="true"] { opacity: 0.6; transition: opacity 0.15s; } /* the link that was just tapped */
 @keyframes nav-car-bob {

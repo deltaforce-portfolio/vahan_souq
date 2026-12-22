@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
 import { CARS, CITIES } from "@/lib/mock/data";
-import { absoluteAsset, absoluteUrl } from "@/lib/site";
-import { carHref } from "@/lib/format";
+import { absoluteAsset, absoluteUrl } from "@/lib/config/site";
+import { carHref } from "@/lib/utils/format";
+import { GUIDES } from "@/components/guides/content";
 
 /** Indexable pages only: no login, dashboard, compare, or filter (?query) URLs. */
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -25,6 +26,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
       images: c.coverUrl ? [absoluteAsset(c.coverUrl)] : undefined,
     })),
+    { url: absoluteUrl("/loans"), changeFrequency: "monthly", priority: 0.7 },
+    { url: absoluteUrl("/insurance"), changeFrequency: "monthly", priority: 0.7 },
+    { url: absoluteUrl("/book"), changeFrequency: "monthly", priority: 0.8 },
+    { url: absoluteUrl("/sell"), changeFrequency: "monthly", priority: 0.7 },
+    { url: absoluteUrl("/sample-report"), changeFrequency: "yearly", priority: 0.6 },
+    { url: absoluteUrl("/guides"), lastModified: GUIDES.reduce((m, g) => (g.updated > m ? g.updated : m), ""), changeFrequency: "monthly", priority: 0.6 },
+    ...GUIDES.map((g) => ({ url: absoluteUrl(`/guides/${g.slug}`), lastModified: g.updated, changeFrequency: "monthly" as const, priority: 0.6 })),
     { url: absoluteUrl("/become-dealer"), changeFrequency: "monthly", priority: 0.5 },
   ];
 }

@@ -4,9 +4,9 @@ import { ArrowRight } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { api, ApiError } from "@/lib/api";
-import { cn } from "@/lib/format";
-import { SERVICES, formatRegistration, isServiceId, serviceRequestSchema, type ServiceId, type ServiceRequest, type ServiceRequestInput } from "@/lib/service-request";
+import { api, ApiError } from "@/lib/api/api";
+import { cn } from "@/lib/utils/format";
+import { SERVICES, formatRegistration, isServiceId, serviceRequestSchema, type ServiceId, type ServiceRequest, type ServiceRequestInput } from "@/lib/schemas/service-request";
 import { DEFAULT_SERVICE } from "./content";
 import { PlateInput } from "./plate";
 
@@ -38,17 +38,25 @@ function FromUrl({ onService, onReg }: { onService: (s: ServiceId) => void; onRe
   return null;
 }
 
-export function RequestForm() {
+/**
+ * The "job card" call-back form. Pass `services` to offer only some services (the loan and insurance pages
+ * show only theirs); `title` names the card in its header strip.
+ */
+export function RequestForm({ services, title = "Job card" }: { services?: readonly ServiceId[]; title?: string } = {}) {
+  const options = services ? SERVICES.filter((s) => services.includes(s.id)) : SERVICES;
+  const firstService = services ? options[0].id : DEFAULT_SERVICE;
   const [done, setDone] = useState<{ phone: string; duplicate: boolean; service: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { register, handleSubmit, setValue, reset, control, formState } = useForm<ServiceRequestInput, unknown, ServiceRequest>({
     resolver: zodResolver(serviceRequestSchema),
-    defaultValues: { service: DEFAULT_SERVICE, name: "", phone: "", pincode: "", registration: "" },
+    defaultValues: { service: firstService, name: "", phone: "", pincode: "", registration: "" },
   });
   const { errors, isSubmitting } = formState;
   const service = useWatch({ control, name: "service" });
   // Stable callbacks: the URL only fills a field when the URL changes, never over what the user typed or picked.
-  const pickService = useCallback((s: ServiceId) => setValue("service", s), [setValue]);
+  const pickService = useCallback((s: ServiceId) => {
+    if (!services || services.includes(s)) setValue("service", s);
+  }, [setValue, services]);
   const pickReg = useCallback((r: string) => setValue("registration", r), [setValue]);
 
   async function onSubmit(data: ServiceRequest) {
@@ -66,7 +74,7 @@ export function RequestForm() {
     <div className="relative rounded-[1.75rem] bg-surface">
       {/* card header, like the top strip of a workshop job card */}
       <div className="flex items-center justify-between border-b border-dashed border-foreground/20 px-6 py-4 sm:px-8">
-        <span className="font-mono text-xs font-semibold uppercase tracking-[0.2em]">Job card</span>
+        <span className="font-mono text-xs font-semibold uppercase tracking-[0.2em]">{title}</span>
         <span className={tag}>{done ? "Submitted" : "Draft"}</span>
       </div>
 
@@ -88,7 +96,7 @@ export function RequestForm() {
           <fieldset>
             <legend className={tag}>01 · Service</legend>
             <div className="mt-3 flex flex-wrap gap-2">
-              {SERVICES.map((s) => (
+              {options.map((s) => (
                 <label
                   key={s.id}
                   className={cn(

@@ -3,10 +3,11 @@
 import { useState } from "react";
 import { BadgeCheck, CalendarCheck, Check, ChevronDown, Fuel, Gauge, Minus, Repeat, ShieldCheck, UserRound, Zap } from "lucide-react";
 import type { CarDetail } from "@/lib/types";
-import { estimateValue, EXCHANGE_MODELS, FEATURES, FUEL_PRICE, getSpecs, priceVerdict, type ModelSpecs } from "@/lib/car-specs";
-import { cn, emi, formatINR, formatKm, formatPriceShort, ownerLabel, titleCase } from "@/lib/format";
-import { CarRail } from "../home/car-rail";
-import { Pill } from "../inspect/kit";
+import { estimateValue, EXCHANGE_MODELS, FEATURES, FUEL_PRICE, getSpecs, priceVerdict, type ModelSpecs } from "@/lib/data/car-specs";
+import { cn, emi, formatINR, formatKm, formatPriceShort, ownerLabel, titleCase } from "@/lib/utils/format";
+import { CarRail } from "../common/car/car-rail";
+import { Pill } from "../common/inspect/kit";
+import { Dropdown, NumberField } from "../common/ui";
 
 const card = "rounded-[2rem] bg-white p-5 sm:p-6";
 const fmtMonth = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-IN", { month: "short", year: "numeric" }) : "—");
@@ -223,11 +224,10 @@ export function ValueCards({ car }: { car: CarDetail }) {
 export function ExchangeCard({ onSend }: { onSend: (text: string) => void }) {
   const [model, setModel] = useState(EXCHANGE_MODELS[0].key);
   const [year, setYear] = useState(2018);
-  const [km, setKm] = useState(60000);
+  const [km, setKm] = useState<number | null>(60000);
   const m = EXCHANGE_MODELS.find((x) => x.key === model)!;
-  const retail = estimateValue(m.newPrice, year, km);
+  const retail = estimateValue(m.newPrice, year, km ?? 0);
   const lo = Math.round((retail * 0.8) / 1000) * 1000, hi = Math.round((retail * 0.9) / 1000) * 1000;
-  const field = "h-10 w-full rounded-full bg-background px-4 text-sm outline-none focus:ring-1 focus:ring-foreground";
 
   return (
     <section className={card} aria-labelledby="exch-h">
@@ -236,22 +236,21 @@ export function ExchangeCard({ onSend }: { onSend: (text: string) => void }) {
         <p className="text-xs text-muted">Get a rough trade-in value, then ask the dealer</p>
       </div>
       <div className="mt-4 grid gap-2 sm:grid-cols-3">
-        <select aria-label="Your car's model" value={model} onChange={(e) => setModel(e.target.value)} className={field}>
-          {EXCHANGE_MODELS.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}
-        </select>
-        <select aria-label="Year" value={year} onChange={(e) => setYear(Number(e.target.value))} className={field}>
-          {Array.from({ length: 13 }, (_, i) => 2025 - i).map((y) => <option key={y} value={y}>{y}</option>)}
-        </select>
-        <select aria-label="Kilometres driven" value={km} onChange={(e) => setKm(Number(e.target.value))} className={field}>
-          {[20000, 40000, 60000, 80000, 100000, 130000].map((k) => <option key={k} value={k}>{(k / 1000).toFixed(0)}k km</option>)}
-        </select>
+        <Dropdown label="Your car's model" value={model} onChange={setModel} options={EXCHANGE_MODELS.map((x) => ({ value: x.key, label: x.label }))} />
+        <Dropdown label="Year" value={String(year)} onChange={(v) => setYear(Number(v))} options={Array.from({ length: 13 }, (_, i) => String(2025 - i)).map((y) => ({ value: y, label: y }))} searchable={false} />
+        <NumberField label="Kilometres driven" unit="km" value={km} onChange={setKm} min={0} max={999999} step={5000} placeholder="Kilometres driven" />
       </div>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[1.4rem] bg-background/70 p-4">
         <div>
           <p className="text-[11px] text-muted">Likely trade-in value</p>
           <p className="text-2xl font-light tracking-tight">{formatPriceShort(lo)} – {formatPriceShort(hi)}</p>
         </div>
-        <Pill active onClick={() => onSend(`I'd like to exchange my ${year} ${m.label} (${km.toLocaleString("en-IN")} km) against this car. What can you offer?`)}>
+        <Pill
+          active
+          disabled={km == null}
+          className="disabled:cursor-not-allowed disabled:opacity-40"
+          onClick={() => km != null && onSend(`I'd like to exchange my ${year} ${m.label} (${km.toLocaleString("en-IN")} km) against this car. What can you offer?`)}
+        >
           Ask for an exchange offer
         </Pill>
       </div>

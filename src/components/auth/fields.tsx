@@ -2,7 +2,7 @@
 /** Form pieces for the auth pages: floating-label fields, OTP boxes, password strength, buttons. */
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { forwardRef, useId, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
-import { cn } from "@/lib/format";
+import { cn } from "@/lib/utils/format";
 
 type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string;

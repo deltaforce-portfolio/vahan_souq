@@ -3,12 +3,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowUpRight, BadgeCheck, MapPin, Plus, Search, Star, Zap } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { useCarSearch, useCities, useTestimonials } from "@/lib/queries";
-import { BUDGETS } from "@/lib/constants";
-import { qs } from "@/lib/api";
+import { useCarSearch, useCities, useTestimonials } from "@/lib/api/queries";
+import { BUDGETS } from "@/lib/config/constants";
+import { qs } from "@/lib/api/api";
 import type { CarCard } from "@/lib/types";
-import { carHref, cn, formatKm, formatPriceShort, ownerLabel, titleCase } from "@/lib/format";
-import { CarArt, paintHex } from "../car-art";
+import { carHref, cn, formatKm, formatPriceShort, ownerLabel, titleCase } from "@/lib/utils/format";
+import { CarArt, paintHex } from "../common/car/car-art";
+import { Dropdown } from "../common/ui";
 
 const R = 36; // stage corner radius (px)
 const AVATAR_TONES = ["bg-amber-300", "bg-sky-300", "bg-rose-300", "bg-emerald-300"];
@@ -254,14 +255,17 @@ function HeroSearch() {
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search brand or model, e.g. Creta" className="w-full bg-transparent text-sm outline-none placeholder:text-muted/70" />
         </label>
         <span className="hidden h-6 w-px bg-border sm:block" aria-hidden />
-        <label className="flex h-12 items-center gap-2 rounded-full px-4 sm:w-52">
-          <MapPin className="h-4 w-4 shrink-0 text-muted" aria-hidden />
-          <span className="sr-only">City</span>
-          <select value={citySlug} onChange={(e) => setCitySlug(e.target.value)} className="w-full bg-transparent text-sm outline-none">
-            <option value="">All cities</option>
-            {cities.data?.map((c) => <option key={c.id} value={c.slug}>{c.name}</option>)}
-          </select>
-        </label>
+        <div className="sm:w-56">
+          <Dropdown
+            label="City"
+            variant="ghost"
+            className="h-12 hover:bg-background/60"
+            icon={<MapPin className="h-4 w-4" aria-hidden />}
+            value={citySlug}
+            onChange={setCitySlug}
+            options={[{ value: "", label: "All cities" }, ...(cities.data?.map((c) => ({ value: c.slug, label: c.name })) ?? [])]}
+          />
+        </div>
         <button type="submit" className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-foreground px-7 text-sm font-semibold text-white transition-colors hover:bg-accent">
           Search cars <ArrowUpRight className="h-4 w-4" aria-hidden />
         </button>

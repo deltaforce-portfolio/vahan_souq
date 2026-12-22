@@ -1,8 +1,8 @@
 "use client";
 import { FileText } from "lucide-react";
 import { useState } from "react";
-import { api } from "@/lib/api";
-import { Button } from "../ui";
+import { api } from "@/lib/api/api";
+import { Button } from "../common/ui";
 
 export function ReportButton({ slug }: { slug: string }) {
   const [loading, setLoading] = useState(false);

@@ -1,14 +1,15 @@
 "use client";
 import Link from "next/link";
 import { useQueries } from "@tanstack/react-query";
-import { ArrowLeft, ArrowUpRight, Check, Minus, Plus, X } from "lucide-react";
-import { api } from "@/lib/api";
-import { getSpecs, FEATURES, estimateValue, priceVerdict } from "@/lib/car-specs";
-import { carHref, cn, emi, formatINR, formatKm, formatPriceShort, ownerLabel, titleCase } from "@/lib/format";
-import { useCarSearch } from "@/lib/queries";
-import { COMPARE_MAX, removeCompare, useCompare } from "@/lib/saved";
+import { ArrowLeft, ArrowUpRight, Check, MessageCircle, Minus, Plus, X } from "lucide-react";
+import { api } from "@/lib/api/api";
+import { absoluteUrl } from "@/lib/config/site";
+import { getSpecs, FEATURES, estimateValue, priceVerdict } from "@/lib/data/car-specs";
+import { carHref, cn, emi, formatINR, formatKm, formatPriceShort, ownerLabel, titleCase } from "@/lib/utils/format";
+import { useCarSearch } from "@/lib/api/queries";
+import { COMPARE_MAX, removeCompare, useCompare } from "@/lib/store/saved";
 import type { CarDetail } from "@/lib/types";
-import { CarStage, inspectionTotals } from "../inspect/kit";
+import { CarStage, inspectionTotals } from "../common/inspect/kit";
 
 type Row = { label: string; get: (c: CarDetail) => string | number | null; better?: "low" | "high" };
 
@@ -71,6 +72,18 @@ export function CompareClient() {
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <h1 className="text-3xl font-light tracking-tight sm:text-[2.6rem]">Compare cars</h1>
+        {cars.length > 1 && (
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(["Which one should I pick?", ...cars.map((c) => `• ${c.title}, ${formatPriceShort(c.expectedPrice)}: ${absoluteUrl(carHref(c))}`)].join("\n"))}`}
+            target="_blank"
+            rel="noopener"
+            className="ml-auto inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-white/70 px-4 text-sm transition-colors hover:bg-[#25D366] hover:text-white"
+          >
+            <MessageCircle className="h-4 w-4" aria-hidden />
+            <span className="hidden sm:inline">Ask on WhatsApp</span>
+            <span className="sr-only sm:hidden">Share on WhatsApp</span>
+          </a>
+        )}
       </div>
 
       {ids.length === 0 ? (

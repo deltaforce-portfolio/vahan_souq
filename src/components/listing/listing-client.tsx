@@ -3,17 +3,19 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Heart, RotateCw, SlidersHorizontal, Sparkles, X } from "lucide-react";
-import { OhNoo, SketchButton } from "../oh-noo";
+import { OhNoo, SketchButton } from "../common/feedback/oh-noo";
 import { useState } from "react";
-import { api } from "@/lib/api";
-import { useBodyTypes, useBrands, useCarSearch, useCities, useModels } from "@/lib/queries";
-import { FUELS, SORTS, TRANSMISSIONS } from "@/lib/constants";
-import { carHref, cn, emi, formatINR, formatPriceShort, titleCase } from "@/lib/format";
-import { parseQuery } from "@/lib/smart-search";
-import { toggleSaved, useSaved } from "@/lib/saved";
+import { api } from "@/lib/api/api";
+import { useBodyTypes, useBrands, useCarSearch, useCities, useModels } from "@/lib/api/queries";
+import { FUELS, SORTS, TRANSMISSIONS } from "@/lib/config/constants";
+import { carHref, cn, emi, formatINR, formatPriceShort, titleCase } from "@/lib/utils/format";
+import { parseQuery } from "@/lib/utils/smart-search";
+import { toggleSaved, useSaved } from "@/lib/store/saved";
 import type { CarCard, CarDetail } from "@/lib/types";
-import { CarStage, inspectionTotals, Pill, Ring, TickBar } from "../inspect/kit";
+import { CarStage, inspectionTotals, Pill, Ring, TickBar } from "../common/inspect/kit";
+import { Dropdown } from "../common/ui";
 import { ListingCard, ListingCardSkeleton } from "./listing-card";
+import { SaveSearchButton } from "./save-search";
 
 const PAGE_SIZE = 12;
 const YEARS = Array.from({ length: 16 }, (_, i) => 2026 - i);
@@ -130,12 +132,17 @@ export function ListingClient() {
             </button>
           ))}
         </div>
-        <label className="hidden shrink-0 items-center gap-2 rounded-full bg-white/70 py-1 pl-4 pr-2 text-[13px] md:flex">
-          <span className="text-muted">Sort</span>
-          <select className="h-8 rounded-full bg-transparent pr-1 font-medium outline-none" value={get("sort") || "newest"} onChange={(e) => update({ sort: e.target.value === "newest" ? null : e.target.value })}>
-            {SORTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-          </select>
-        </label>
+        <div className="hidden shrink-0 md:block">
+          <Dropdown
+            label="Sort"
+            variant="ghost"
+            className="h-10 w-auto bg-white/70 text-[13px] font-medium hover:bg-white"
+            icon={<span className="font-normal">Sort</span>}
+            value={get("sort") || "newest"}
+            onChange={(v) => update({ sort: v === "newest" ? null : v })}
+            options={SORTS.map((s) => ({ value: s.value, label: s.label }))}
+          />
+        </div>
       </div>
 
       {/* title */}
@@ -189,6 +196,9 @@ export function ListingClient() {
                   </button>
                 ))}
           </div>
+          {applied.length > 0 && !savedOnly && (
+            <SaveSearchButton label={applied.map((a) => a.label).join(" · ")} query={sp.toString()} />
+          )}
           <Pill onClick={() => setShowFilters(true)} className="shrink-0 border-transparent bg-white">
             <SlidersHorizontal className="h-4 w-4" aria-hidden /> <span className="hidden sm:inline">All filters</span>
           </Pill>
@@ -243,12 +253,12 @@ export function ListingClient() {
             </div>
             <div className="flex-1 space-y-3 overflow-y-auto px-5 pb-5">
               <Group title="Sort">
-                <PillSelect value={get("sort") || "newest"} onChange={(v) => update({ sort: v === "newest" ? null : v })} options={SORTS.map((s) => [s.value, s.label])} />
+                <PillSelect label="Sort" value={get("sort") || "newest"} onChange={(v) => update({ sort: v === "newest" ? null : v })} options={SORTS.map((s) => [s.value, s.label])} />
               </Group>
               <Group title="Brand">
-                <PillSelect value={selectedBrand ?? ""} onChange={(v) => update({ brandIds: v || null, modelId: null })} options={[["", "All brands"], ...(brands.data?.map((b) => [b.id, b.name] as [string, string]) ?? [])]} />
+                <PillSelect label="Brand" value={selectedBrand ?? ""} onChange={(v) => update({ brandIds: v || null, modelId: null })} options={[["", "All brands"], ...(brands.data?.map((b) => [b.id, b.name] as [string, string]) ?? [])]} />
                 {selectedBrand && (
-                  <PillSelect value={get("modelId")} onChange={(v) => update({ modelId: v || null })} options={[["", "All models"], ...(models.data?.map((m) => [m.id, m.name] as [string, string]) ?? [])]} />
+                  <PillSelect label="Model" value={get("modelId")} onChange={(v) => update({ modelId: v || null })} options={[["", "All models"], ...(models.data?.map((m) => [m.id, m.name] as [string, string]) ?? [])]} />
                 )}
               </Group>
               <Group title="City">
@@ -310,12 +320,8 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
   );
 }
 
-function PillSelect({ value, onChange, options, label }: { value: string; onChange: (v: string) => void; options: [string, string][]; label?: string }) {
-  return (
-    <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className="h-10 w-full rounded-full bg-background px-4 text-sm outline-none focus:ring-1 focus:ring-foreground">
-      {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-    </select>
-  );
+function PillSelect({ value, onChange, options, label }: { value: string; onChange: (v: string) => void; options: [string, string][]; label: string }) {
+  return <Dropdown label={label} value={value} onChange={onChange} options={options.map(([v, l]) => ({ value: v, label: l }))} />;
 }
 
 /** Right-hand preview of the hovered car, in the same style as the car page's inspection panel. */

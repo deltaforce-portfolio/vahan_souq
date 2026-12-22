@@ -1,16 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { Providers } from "@/components/providers";
-import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
-import { BottomNav } from "@/components/bottom-nav";
-import { CompareTray } from "@/components/compare-tray";
-import { ConnectionStatus } from "@/components/connection-status";
-import { NavProgress } from "@/components/nav-progress";
-import { themeInitScript } from "@/components/theme-toggle";
-import { asset } from "@/lib/asset";
-import { INDEXABLE, SITE_DESCRIPTION, SITE_NAME, SITE_URL, absoluteAsset, absoluteUrl, jsonLd } from "@/lib/site";
+import { Providers } from "@/components/layout/providers";
+import { ConnectionStatus } from "@/components/layout/connection-status";
+import { NavProgress } from "@/components/layout/nav-progress";
+import { themeInitScript } from "@/components/layout/theme-toggle";
+import { asset } from "@/lib/utils/asset";
+import { INDEXABLE, SITE_DESCRIPTION, SITE_NAME, SITE_URL, absoluteAsset, absoluteUrl, jsonLd } from "@/lib/config/site";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -20,7 +16,7 @@ export const metadata: Metadata = {
   title: { default: `Inspected Used Cars for Sale in India | ${SITE_NAME}`, template: `%s | ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  // Demo/staging builds are never indexed; see src/lib/site.ts.
+  // Demo/staging builds are never indexed; see src/lib/config/site.ts.
   robots: INDEXABLE ? { index: true, follow: true, googleBot: { "max-image-preview": "large", "max-snippet": -1 } } : { index: false, follow: false },
   openGraph: { type: "website", siteName: SITE_NAME, locale: "en_IN", images: [{ url: absoluteAsset(asset("/cars/xuv700.jpg")), alt: "Used Mahindra XUV700 on Vahan Souq" }] },
   twitter: { card: "summary_large_image" },
@@ -47,20 +43,17 @@ const SITE_JSON_LD = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-IN" suppressHydrationWarning>
+    <html lang="en-IN" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(SITE_JSON_LD) }} />
       </head>
-      <body className={`${geistSans.variable} ${geistMono.variable} flex min-h-screen flex-col pb-24 antialiased md:pb-0`}>
+      <body className={`${geistSans.variable} ${geistMono.variable} flex min-h-screen flex-col antialiased`}>
         <Providers>
           <NavProgress />
-          <SiteHeader />
-          <main className="flex-1">{children}</main>
-          <SiteFooter />
-          <CompareTray />
+          {/* Page chrome lives in the route groups: (site)/layout.tsx for the public site, dashboard/layout.tsx for the signed-in area. */}
+          {children}
           <ConnectionStatus />
-          <BottomNav />
         </Providers>
       </body>
     </html>

@@ -1,8 +1,8 @@
 "use client";
 import { useState } from "react";
 import type { CarDetail } from "@/lib/types";
-import { CarImage } from "../car-image";
-import { cn } from "@/lib/format";
+import { CarImage } from "../common/car/car-image";
+import { cn } from "@/lib/utils/format";
 
 export function Gallery({ car }: { car: CarDetail }) {
   const [active, setActive] = useState(0);

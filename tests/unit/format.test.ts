@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { carHref, emi, formatKm, formatPriceShort, ownerLabel, titleCase } from "@/lib/format";
+import { carHref, emi, formatKm, formatPriceShort, ownerLabel, titleCase } from "@/lib/utils/format";
 
 describe("formatPriceShort", () => {
   it("shows lakh and crore in Indian units, trimming trailing zeros", () => {

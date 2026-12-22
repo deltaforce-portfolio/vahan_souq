@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
-import { emi, formatINR } from "@/lib/format";
-import { Card } from "../ui";
+import { emi, formatINR } from "@/lib/utils/format";
+import { Card } from "../common/ui";
 
 export function EmiCalculator({ price }: { price: number }) {
   const [downPct, setDownPct] = useState(20);

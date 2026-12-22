@@ -4,7 +4,8 @@
  * Safe to import on the server and in the browser: no runtime-dependent values (no Date.now()).
  */
 import type { BodyType, Brand, CarDetail, City, Model, Role, Testimonial } from "../types";
-import { asset } from "@/lib/asset";
+import { asset } from "@/lib/utils/asset";
+import type { ServiceRequest } from "../schemas/service-request";
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -44,7 +45,7 @@ const CATALOGUE: Record<string, [string, string, [string, Fuel, Trans][]][]> = {
 
 export const BRANDS: Brand[] = [];
 export const MODELS: (Model & { bodyTypeId: string })[] = [];
-const VARIANTS: { id: string; name: string; modelId: string; fuelType: Fuel; transmission: Trans }[] = [];
+export const VARIANTS: { id: string; name: string; modelId: string; fuelType: Fuel; transmission: Trans }[] = [];
 Object.entries(CATALOGUE).forEach(([brandName, models], bi) => {
   const brand = { id: `b${bi + 1}`, name: brandName, slug: slug(brandName) };
   BRANDS.push(brand);
@@ -69,7 +70,7 @@ export const PLANS = [
 // ── Users & dealers ──────────────────────────────────────────────────────
 export interface MockUser { id: string; name: string; phone: string; email: string | null; role: Role; password?: string; dealerId?: string }
 export interface MockDealer {
-  id: string; businessName: string; slug: string; status: "ACTIVE" | "PENDING_KYC" | "REJECTED"; gstNumber: string | null;
+  id: string; businessName: string; slug: string; status: "ACTIVE" | "PENDING_KYC" | "REJECTED" | "SUSPENDED"; gstNumber: string | null;
   cityId: string; address: string; contactPhone: string; whatsappPhone: string; userId: string; createdAt: string; planId: string | null;
 }
 
@@ -78,12 +79,14 @@ export const DEMO_LOGINS = [
   { role: "Admin", identifier: "+919999999999", password: "Admin123" },
   { role: "Dealer", identifier: "+919000000100", password: "Dealer123" },
   { role: "Engineer", identifier: "+919000000200", password: "Engineer123" },
+  { role: "Customer", identifier: "+919000000300", password: "Customer123" },
 ];
 
 export const USERS: MockUser[] = [
   { id: "u-admin", name: "Super Admin", phone: "+919999999999", email: "admin@vahansouq.test", role: "SUPER_ADMIN", password: "Admin123" },
   { id: "u-dealer", name: "Demo Dealer", phone: "+919000000100", email: "demo-dealer@example.test", role: "DEALER", password: "Dealer123", dealerId: "d1" },
   { id: "u-eng", name: "Ravi Engineer", phone: "+919000000200", email: "engineer@vahansouq.test", role: "ENGINEER", password: "Engineer123" },
+  { id: "u-cust", name: "Priya S.", phone: "+919000000300", email: "customer@vahansouq.test", role: "CUSTOMER", password: "Customer123" },
   { id: "u-d2", name: "Karthik M.", phone: "+919000000101", email: null, role: "DEALER", password: "Dealer123", dealerId: "d2" },
   { id: "u-d3", name: "Sneha P.", phone: "+919000000102", email: null, role: "DEALER", password: "Dealer123", dealerId: "d3" },
   { id: "u-d4", name: "Imran S.", phone: "+919000000103", email: null, role: "DEALER", password: "Dealer123", dealerId: "d4" },
@@ -97,7 +100,11 @@ export const DEALERS: MockDealer[] = [
 ];
 
 // ── Vehicles ─────────────────────────────────────────────────────────────
-export type MockCar = CarDetail & { dealerId: string; submittedAt: string | null; rejectionReason: string | null };
+/**
+ * `registration` is set on cars added or edited through the wizard; it is internal and never sent to buyers.
+ * `previousRejection` is the reason a resubmitted car was sent back last time, shown to admins in the queue.
+ */
+export type MockCar = CarDetail & { dealerId: string; submittedAt: string | null; rejectionReason: string | null; registration?: string; previousRejection?: string | null };
 
 type Seed = { model: string; variant: string; year: number; km: number; owners: number; price: number; city: string; colour: string; dealer?: string; featured?: boolean; certified?: boolean; status?: string; rating?: number };
 const SEEDS: Seed[] = [
@@ -210,6 +217,19 @@ export const LEADS: MockLead[] = [
   { id: "l3", vehicleId: "v6", dealerId: "d1", name: "Faisal A.", phone: "+919666012345", status: "TEST_DRIVE_SCHEDULED", source: "TEST_DRIVE_FORM", message: null, createdAt: "2026-12-17T09:40:00.000Z" },
   { id: "l4", vehicleId: "v8", dealerId: "d1", name: "Deepa K.", phone: "+919884012345", status: "NEGOTIATION", source: "CALL_BUTTON", message: null, createdAt: "2026-12-15T18:30:00.000Z" },
   { id: "l5", vehicleId: "v3", dealerId: "d2", name: "Rahul V.", phone: "+919500012345", status: "NEW", source: "WEBSITE_FORM", message: null, createdAt: "2026-12-19T08:10:00.000Z" },
+  // the demo customer's own enquiries (matched to the customer by phone)
+  { id: "l6", vehicleId: "v4", dealerId: "d1", name: "Priya S.", phone: "+919000000300", status: "NEW", source: "WEBSITE_FORM", message: "Is the service history available?", createdAt: "2026-12-20T10:15:00.000Z" },
+  { id: "l7", vehicleId: "v3", dealerId: "d2", name: "Priya S.", phone: "+919000000300", status: "TEST_DRIVE_SCHEDULED", source: "TEST_DRIVE_FORM", message: null, createdAt: "2026-12-16T12:00:00.000Z" },
+  { id: "l8", vehicleId: "v2", dealerId: "d1", name: "Priya S.", phone: "+919000000300", status: "CONTACTED", source: "WHATSAPP_BUTTON", message: null, createdAt: "2026-12-12T17:45:00.000Z" },
+];
+
+/** Landing-page call-back requests (PDI, certification, loans, insurance...). */
+export const SERVICE_REQUEST_STATUSES = ["NEW", "CONTACTED", "CLOSED"] as const;
+export interface MockServiceRequest extends ServiceRequest { id: string; status: (typeof SERVICE_REQUEST_STATUSES)[number]; createdAt: string }
+export const SERVICE_REQUESTS: MockServiceRequest[] = [
+  { id: "sr1", service: "INSURANCE_RENEWAL", name: "Priya S.", phone: "+919000000300", pincode: "641004", registration: "TN38AB1234", status: "NEW", createdAt: "2026-12-14T09:30:00.000Z" },
+  { id: "sr2", service: "PDI_USED", name: "Arjun K.", phone: "+919845098765", pincode: "600041", registration: "", status: "NEW", createdAt: "2026-12-19T16:20:00.000Z" },
+  { id: "sr3", service: "SELL_CAR", name: "Meena R.", phone: "+919443012345", pincode: "641018", registration: "TN66Z4321", status: "CONTACTED", createdAt: "2026-12-11T11:05:00.000Z" },
 ];
 
 export interface MockJob { id: string; code: string; type: string; status: string; scheduledAt: string | null; vehicleId: string; dealerId: string; cityId: string; address: string }

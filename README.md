@@ -36,9 +36,13 @@ cookie therefore stays first-party. The access token lives in memory only, and t
 | Area | Screens |
 |---|---|
 | Landing (`/`) | Marketing page for the whole platform: 260-point PDI, IQ Certified marketplace, loans and insurance, sellers and dealers, FAQ, and a "request a call back" form (`POST /public/service-requests`). Copy lives in `src/components/landing/content.ts` |
+| Loans & insurance | `/loans`: EMI "loan slip" calculator, process, documents, checks before signing, loan-only job card, FAQ · `/insurance`: number-plate start, cover matrix (third-party / comprehensive / own damage), add-ons, process, documents, insurance-only job card, FAQ. Copy lives in `src/components/finance/content.ts` |
 | Public | Marketplace home at `/marketplace` (search, featured, certified, brands, testimonials) · Car listing (filters kept in the URL, sort, pagination, mobile filter drawer) · Car detail (server-rendered with SEO metadata and JSON-LD, gallery, specs, inspection summary and PDF, EMI calculator, enquiry / call / WhatsApp / test drive) |
+| PDI and selling | `/book`: online PDI booking (car, location, date and a live slot from `GET /pdi/slots`), then a demo payment step and a status line (booked → paid → engineer assigned → on site → QC → report released) · `/sample-report`: a watermarked example of the 260-point report · `/sell`: valuation estimate, then sell with IQ Certification or list it yourself |
+| Guides | `/guides` and five `/guides/[slug]` articles (documents checklist, RC transfer in Tamil Nadu, insurance transfer, test drive checklist, accident history). Copy lives in `src/components/guides/content.ts` |
 | Common | Login (mobile OTP or password, admin 2FA step) · Dealer sign-up with OTP |
-| Dashboard | Admin: KPIs, dealer KYC approvals with plan, car approval queue · Dealer: KPIs, plan usage, lead inbox (masked phone with View, status moves), inventory · Engineer: KPIs, jobs with accept/decline and navigation |
+| Dashboard | Admin: KPIs, dealer KYC approvals with plan, car approval queue, PDI bookings with status moves, featured-placement requests · Dealer: KPIs, plan usage, lead inbox (masked phone with View, status moves, "waiting" flag on new leads over an hour old), inventory, per-car views and enquiries with "Ask to feature" · Engineer: KPIs, jobs with accept/decline and navigation · Customer: PDI bookings, my garage (insurance / PUC / service due-date reminders), saved searches with new-match counts |
+| Buyer extras | Recently viewed cars (this browser), test-drive day and time picker, WhatsApp share on car and compare pages, "Get a loan for this car" (opens `/loans` with the price filled in), loan eligibility checker on `/loans`. The demo endpoints for these live in `src/lib/mock/extras.ts` |
 
 ## Next build steps
 
@@ -88,4 +92,5 @@ The deployed site is a demo with no backend. Treat it that way:
 
 - No end-to-end (browser) tests yet. Playwright is the planned next step: login per role, listing filters, enquiry.
 - No error monitoring service is connected.
+- Demo-only parts: the PDI payment step takes no money and asks for no card details; saved-search alerts show on the dashboard only (WhatsApp or email alerts need the live backend); listing view counts are per browser.
 - Changes made in the demo exist only in that browser's localStorage. Server-rendered car pages don't see them.

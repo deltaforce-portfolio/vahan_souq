@@ -4,7 +4,7 @@
  * The only fixed price in the requirements is the IQ Certification fee; PDI prices vary by vehicle segment.
  * Anything illustrative (sample readings, sample checkpoint results) is labelled "sample" where it is shown.
  */
-import type { ServiceId } from "@/lib/service-request";
+import type { ServiceId } from "@/lib/schemas/service-request";
 
 export const IQ_FEE = "₹1,299";
 export const CHECKPOINTS = 260;
@@ -17,7 +17,7 @@ export const SERVICES_INDEX: { code: string; id: string; title: string; who: str
     title: "New car PDI",
     who: "Buying a new car",
     get: "260-point check at the showroom or stockyard, before you take delivery",
-    cta: { label: "Book", href: "/?service=PDI_NEW#book" },
+    cta: { label: "Book", href: "/book?service=PDI_NEW" },
   },
   {
     code: "PDI-U",
@@ -25,7 +25,7 @@ export const SERVICES_INDEX: { code: string; id: string; title: string; who: str
     title: "Used car PDI",
     who: "Buying a used car",
     get: "260-point check at the seller's or dealer's location, before you pay",
-    cta: { label: "Book", href: "/?service=PDI_USED#book" },
+    cta: { label: "Book", href: "/book?service=PDI_USED" },
   },
   {
     code: "MKT",
@@ -41,7 +41,7 @@ export const SERVICES_INDEX: { code: string; id: string; title: string; who: str
     title: "Car loans",
     who: "Financing a new or used car",
     get: "Eligibility check, one-time document upload, live application status",
-    cta: { label: "Ask", href: "/?service=LOAN_USED#book" },
+    cta: { label: "Ask", href: "/loans" },
   },
   {
     code: "INS",
@@ -49,7 +49,7 @@ export const SERVICES_INDEX: { code: string; id: string; title: string; who: str
     title: "Motor insurance",
     who: "New policy or renewal",
     get: "Quotes and payment links delivered to your dashboard",
-    cta: { label: "Quote", href: "/?service=INSURANCE_RENEWAL#book" },
+    cta: { label: "Quote", href: "/insurance" },
   },
 ];
 

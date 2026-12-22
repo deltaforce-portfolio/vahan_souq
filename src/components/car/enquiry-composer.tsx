@@ -2,12 +2,12 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CalendarClock, CheckCircle2, MessageCircle, Phone, Send } from "lucide-react";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
-import { api, ApiError } from "@/lib/api";
-import { useAuth } from "@/lib/auth-store";
-import { cn } from "@/lib/format";
-import { Pill } from "../inspect/kit";
+import { api, ApiError } from "@/lib/api/api";
+import { useAuth } from "@/lib/store/auth-store";
+import { Pill } from "../common/inspect/kit";
+import { TestDriveSlots } from "./test-drive-slots";
 
 export type Source = "WEBSITE_FORM" | "CALL_BUTTON" | "WHATSAPP_BUTTON" | "TEST_DRIVE_FORM";
 
@@ -55,16 +55,17 @@ export function EnquiryComposer({
   const [done, setDone] = useState<Source | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const { register, handleSubmit, formState } = useForm<Form>({
+  const { register, handleSubmit, formState, setValue, control } = useForm<Form>({
     resolver: zodResolver(schema),
     values: { name: user?.name && user.name !== "Customer" ? user.name : "", phone: user?.phone?.replace(/^\+91/, "") ?? "" },
     resetOptions: { keepDirtyValues: true },
   });
+  const preferredAt = useWatch({ control, name: "preferredAt" });
 
   async function onSubmit(values: Form) {
     setError(null);
     if (mode === "TEST_DRIVE_FORM" && !values.preferredAt) {
-      setError("Pick a preferred date and time for the test drive");
+      setError("Pick a day and a time for the test drive");
       return;
     }
     setPending(true);
@@ -138,7 +139,7 @@ export function EnquiryComposer({
               {formState.errors.phone && <p className="mt-1 px-4 text-xs text-danger">{formState.errors.phone.message}</p>}
             </div>
             {mode === "TEST_DRIVE_FORM" && (
-              <input aria-label="Preferred date and time" type="datetime-local" className={cn(field, "sm:col-span-2")} {...register("preferredAt")} />
+              <TestDriveSlots value={preferredAt} onChange={(v) => setValue("preferredAt", v, { shouldDirty: true })} />
             )}
           </div>
 

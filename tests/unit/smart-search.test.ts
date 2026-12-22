@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseQuery } from "@/lib/smart-search";
+import { parseQuery } from "@/lib/utils/smart-search";
 import { BODY_TYPES, BRANDS, CITIES } from "@/lib/mock/data";
 
 const ctx = { brands: BRANDS, cities: CITIES, bodyTypes: BODY_TYPES };

@@ -33,7 +33,7 @@ None of these were given in the brief. Change any that are wrong and the plan st
 ### Critical (do first)
 | # | Action | Status |
 |---|---|---|
-| C1 | Site URL, `metadataBase`, canonical tags, Open Graph and Twitter tags | ✅ `src/lib/site.ts`, `src/app/layout.tsx` |
+| C1 | Site URL, `metadataBase`, canonical tags, Open Graph and Twitter tags | ✅ `src/lib/config/site.ts`, `src/app/layout.tsx` |
 | C2 | robots.txt and an XML sitemap (with image entries) | ✅ `src/app/robots.ts`, `src/app/sitemap.ts` |
 | C3 | `noindex` on login, dashboard, compare and photo credits; whole-site `noindex` for the demo | ✅ |
 | C4 | Server-rendered city landing pages `/used-cars/[city]`, linked from the home page, footer and car breadcrumbs | ✅ |

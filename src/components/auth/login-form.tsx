@@ -8,11 +8,11 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { api, ApiError } from "@/lib/api";
-import { useAuth } from "@/lib/auth-store";
+import { api, ApiError } from "@/lib/api/api";
+import { useAuth } from "@/lib/store/auth-store";
 import type { SessionUser } from "@/lib/types";
 import { DEMO_LOGINS } from "@/lib/mock/data";
-import { cn } from "@/lib/format";
+import { cn } from "@/lib/utils/format";
 import { FloatField, FormError, OtpInput, PasswordField, PrimaryButton } from "./fields";
 import { Pass, RuledTabs, StubSteps, mono } from "./pass";
 
@@ -20,14 +20,15 @@ type LoginResult =
   | { mfaRequired: true; mfaToken: string }
   | { mfaRequired: false; mfaSetupRequired: boolean; accessToken: string; user: SessionUser };
 
-const ROLE_NOTE: Record<string, string> = { Admin: "Operations", Dealer: "Listings & leads", Engineer: "Inspection jobs" };
+const ROLE_NOTE: Record<string, string> = { Admin: "Operations", Dealer: "Listings & leads", Engineer: "Inspection jobs", Customer: "Enquiries & saved cars" };
 /** Key-tag colours: fixed so the tags read as physical objects in both themes. */
 const TAG_STYLE: Record<string, string> = {
   Admin: "bg-[#d6402f] text-[#fafafa]",
   Dealer: "bg-[#1b1b1d] text-[#fafafa] ring-1 ring-[#fafafa]/15",
   Engineer: "bg-[#c3ea2a] text-[#111]",
+  Customer: "bg-[#f4f1ea] text-[#111] ring-1 ring-black/15",
 };
-const TAG_TILT = ["-rotate-3", "rotate-2", "-rotate-1"];
+const TAG_TILT = ["-rotate-3", "rotate-2", "-rotate-1", "rotate-3"];
 const RESEND_AFTER = 30;
 
 /** "98765 43210" → "+919876543210"; anything already international is left alone. */
@@ -257,7 +258,7 @@ export function LoginForm() {
               <p className={cn(mono, "text-muted")}>Demo keys · tap one to fill the form</p>
               <div className="relative mt-5">
                 <span className="absolute inset-x-0 top-0 h-1.5 rounded-full bg-foreground/15" aria-hidden />
-                <div className="grid grid-cols-3 gap-3 px-2">
+                <div className="grid grid-cols-4 gap-2 px-1 sm:gap-3 sm:px-2">
                   {DEMO_LOGINS.map((d, i) => (
                     <button
                       key={d.role}

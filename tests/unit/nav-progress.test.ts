@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { finishProgress, getProgress, pageLabel, registerSkeleton, startProgress } from "@/lib/nav-progress";
+import { finishProgress, getProgress, pageLabel, registerSkeleton, startProgress } from "@/lib/utils/nav-progress";
 
 describe("pageLabel", () => {
   it("names the main pages", () => {

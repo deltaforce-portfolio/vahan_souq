@@ -5,8 +5,8 @@
  */
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, MessageCircle } from "lucide-react";
-import { asset } from "@/lib/asset";
-import { cn } from "@/lib/format";
+import { asset } from "@/lib/utils/asset";
+import { cn } from "@/lib/utils/format";
 import { CHECKPOINTS, FAQS, IQ_FEE, MODULES, SAMPLE_FLAGS, SAMPLE_PAINT, SELLER_ROWS, SERVICES_INDEX, TRACK } from "./content";
 import { PlateStart } from "./plate";
 
@@ -367,7 +367,7 @@ export function Sellers() {
             <tr>
               <td />
               <td className="pr-4 pt-6">
-                <Link href="/?service=SELL_CAR#book" className="inline-flex items-center gap-2 font-semibold hover:text-accent">Sell my car <ArrowUpRight className="h-4 w-4" aria-hidden /></Link>
+                <Link href="/sell" className="inline-flex items-center gap-2 font-semibold hover:text-accent">Sell my car <ArrowUpRight className="h-4 w-4" aria-hidden /></Link>
               </td>
               <td className="pt-6">
                 <Link href="/become-dealer" className="inline-flex items-center gap-2 font-semibold hover:text-accent">Become a dealer <ArrowUpRight className="h-4 w-4" aria-hidden /></Link>

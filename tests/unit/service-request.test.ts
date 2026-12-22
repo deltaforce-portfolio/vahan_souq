@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatRegistration, isServiceId, serviceRequestSchema } from "@/lib/service-request";
+import { formatRegistration, isServiceId, serviceRequestSchema } from "@/lib/schemas/service-request";
 
 const valid = { service: "PDI_NEW", name: "Priya", phone: "98765 43210", pincode: "641004" };
 

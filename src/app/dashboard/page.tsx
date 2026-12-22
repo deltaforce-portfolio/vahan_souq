@@ -1,8 +1,5 @@
-import type { Metadata } from "next";
-import { DashboardClient } from "@/components/dashboard/dashboard-client";
-
-export const metadata: Metadata = { title: "Dashboard", robots: { index: false, follow: false } };
+import { OverviewSection } from "@/components/dashboard/sections";
 
 export default function DashboardPage() {
-  return <DashboardClient />;
+  return <OverviewSection />;
 }

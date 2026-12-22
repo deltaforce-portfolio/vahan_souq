@@ -4,7 +4,7 @@
  * On phones the stub sits on top and the tear line runs across.
  */
 import type { ReactNode } from "react";
-import { cn } from "@/lib/format";
+import { cn } from "@/lib/utils/format";
 
 export const mono = "font-mono text-[11px] uppercase tracking-[0.2em]";
 

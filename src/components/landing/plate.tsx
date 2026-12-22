@@ -7,8 +7,8 @@
 import { ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { forwardRef, useId, useState, type FormEvent, type InputHTMLAttributes } from "react";
-import { cn } from "@/lib/format";
-import { REG_RE } from "@/lib/service-request";
+import { cn } from "@/lib/utils/format";
+import { REG_RE, type ServiceId } from "@/lib/schemas/service-request";
 
 export const PlateInput = forwardRef<HTMLInputElement, Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & { scale?: "lg" | "md"; invalid?: boolean }>(function PlateInput(
   { scale = "md", invalid, className, ...props },
@@ -42,13 +42,29 @@ export const PlateInput = forwardRef<HTMLInputElement, Omit<InputHTMLAttributes<
   );
 });
 
-/** Hero form: type the plate, choose new or used, and continue to the job card with it filled in. */
-export function PlateStart() {
+export interface PlateKind {
+  service: ServiceId;
+  label: string;
+  /** Caption above the plate for this choice. */
+  plateLabel: string;
+}
+
+const PDI_KINDS: readonly PlateKind[] = [
+  { service: "PDI_USED", label: "Used car", plateLabel: "Registration number" },
+  { service: "PDI_NEW", label: "New car", plateLabel: "Registration (if allotted)" },
+];
+
+/**
+ * Hero form: type the plate, pick one of two services, and continue to the job card (#book on `path`)
+ * with both filled in. Defaults to the landing page's PDI choice.
+ */
+export function PlateStart({ kinds = PDI_KINDS, cta = "Book the 260-point check", path = "/" }: { kinds?: readonly PlateKind[]; cta?: string; path?: string } = {}) {
   const router = useRouter();
   const id = useId();
   const [reg, setReg] = useState("");
-  const [kind, setKind] = useState<"PDI_NEW" | "PDI_USED">("PDI_USED");
+  const [kind, setKind] = useState<ServiceId>(kinds[0].service);
   const [error, setError] = useState<string | null>(null);
+  const current = kinds.find((k) => k.service === kind) ?? kinds[0];
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -57,19 +73,14 @@ export function PlateStart() {
     setError(null);
     const q = new URLSearchParams({ service: kind });
     if (clean) q.set("reg", clean);
-    router.push(`/?${q}#book`, { scroll: false });
+    router.push(`${path}?${q}#book`, { scroll: false });
     document.getElementById("book")?.scrollIntoView({ behavior: "smooth" });
   }
 
   return (
     <form onSubmit={submit} noValidate className="w-full">
       <fieldset className="mb-4 flex gap-1 rounded-full bg-background p-1 text-sm font-medium" aria-label="Car type">
-        {(
-          [
-            ["PDI_USED", "Used car"],
-            ["PDI_NEW", "New car"],
-          ] as const
-        ).map(([value, label]) => (
+        {kinds.map(({ service: value, label }) => (
           <label key={value} className={cn("flex-1 cursor-pointer rounded-full py-2 text-center transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent", kind === value ? "bg-foreground text-white" : "text-muted hover:text-foreground")}>
             <input type="radio" name="kind" value={value} checked={kind === value} onChange={() => setKind(value)} className="sr-only" />
             {label}
@@ -77,12 +88,12 @@ export function PlateStart() {
         ))}
       </fieldset>
       <label htmlFor={id} className="mb-2 block font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
-        {kind === "PDI_NEW" ? "Registration (if allotted)" : "Registration number"}
+        {current.plateLabel}
       </label>
       <PlateInput id={id} scale="lg" value={reg} onChange={(e) => setReg(e.target.value)} placeholder="TN 38 AB 1234" maxLength={14} invalid={!!error} aria-invalid={!!error || undefined} aria-describedby={error ? `${id}-err` : undefined} />
       {error && <p id={`${id}-err`} className="mt-2 text-xs text-danger">{error}</p>}
       <button type="submit" className="group mt-4 flex h-14 w-full items-center justify-between rounded-full bg-accent pl-6 pr-1.5 font-semibold text-white transition-colors hover:bg-accent-hover">
-        Book the 260-point check
+        {cta}
         <span className="grid h-11 w-11 place-items-center rounded-full bg-white/15 transition-transform group-hover:translate-x-0.5"><ArrowRight className="h-5 w-5" aria-hidden /></span>
       </button>
     </form>

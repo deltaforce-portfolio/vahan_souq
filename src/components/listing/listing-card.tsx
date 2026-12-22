@@ -2,9 +2,9 @@
 import Link from "next/link";
 import { ArrowUpRight, BadgeCheck, GitCompareArrows, Heart } from "lucide-react";
 import type { CarCard } from "@/lib/types";
-import { carHref, cn, emi, formatINR, formatKm, formatPriceShort, titleCase } from "@/lib/format";
-import { toggleCompare, toggleSaved, useCompare, useSaved } from "@/lib/saved";
-import { CarStage, Chip } from "../inspect/kit";
+import { carHref, cn, emi, formatINR, formatKm, formatPriceShort, titleCase } from "@/lib/utils/format";
+import { toggleCompare, toggleSaved, useCompare, useSaved } from "@/lib/store/saved";
+import { CarStage, Chip } from "../common/inspect/kit";
 
 /** Card for the Buy car page: car on a grey studio stage, like a page from an inspection file. */
 export function ListingCard({ car, selected, onPreview }: { car: CarCard; selected?: boolean; onPreview?: () => void }) {

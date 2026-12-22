@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { INDEXABLE, SITE_URL } from "@/lib/site";
+import { INDEXABLE, SITE_URL } from "@/lib/config/site";
 
 /**
  * Crawlers only read robots.txt at the root of a host. On a GitHub Pages project site (/<repo>/robots.txt)

@@ -4,12 +4,14 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowUpRight, Bell, BellRing, Camera, ChevronRight, FileText, GitCompareArrows, Heart, MessageCircle, Search, Share2, Sparkles, Store, X } from "lucide-react";
 import Link from "next/link";
 import type { CarDetail } from "@/lib/types";
-import { api } from "@/lib/api";
-import { cn, emi, formatINR, formatKm, formatPriceShort, ownerLabel, titleCase } from "@/lib/format";
-import { COMPARE_MAX, toggleCompare, togglePriceAlert, toggleSaved, useCompare, usePriceAlerts, useSaved } from "@/lib/saved";
+import { api } from "@/lib/api/api";
+import { cn, emi, formatINR, formatKm, formatPriceShort, ownerLabel, titleCase } from "@/lib/utils/format";
+import { COMPARE_MAX, toggleCompare, togglePriceAlert, toggleSaved, useCompare, usePriceAlerts, useSaved } from "@/lib/store/saved";
 import { CarFaq, ExchangeCard, Highlights, SimilarCars, SpecsCard, ValueCards } from "./car-sections";
-import { CarStage, Chip, inspectionTotals, Pill, Ring, RoundIcon, sectionTone, TickBar, toneBg, type Tone } from "../inspect/kit";
+import { CarStage, Chip, inspectionTotals, Pill, Ring, RoundIcon, sectionTone, TickBar, toneBg, type Tone } from "../common/inspect/kit";
 import { EnquiryComposer, type Source } from "./enquiry-composer";
+import { recordRecent } from "@/lib/store/recent";
+import { RecentRail } from "../common/car/recent-rail";
 
 const TABS = [
   { id: "overview", label: "Overview" },
@@ -41,7 +43,7 @@ const date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en
 export function CarView({ car }: { car: CarDetail }) {
   const router = useRouter();
   const saved = useSaved().includes(car.id);
-  const [view, setView] = useState<"studio" | "photo">(car.cutoutUrl ? "studio" : "photo");
+  const [view, setView] = useState<View>(car.cutoutUrl ? "studio" : "photo");
   const [spot, setSpot] = useState<string | null>(null);
   const [mode, setMode] = useState<Source>("WEBSITE_FORM");
   const [message, setMessage] = useState(`Hi, is the ${car.title} still available? I'd like to know the best price.`);
@@ -49,6 +51,12 @@ export function CarView({ car }: { car: CarDetail }) {
   const tab = useScrollSpy(TABS.map((t) => t.id));
   const ins = car.inspection;
   const sections = ins?.sections ?? [];
+
+  // recently viewed (this browser) and the dealer's view count
+  useEffect(() => {
+    recordRecent(car.id);
+    void api(`/public/vehicles/${car.id}/view`, { method: "POST" }).catch(() => {});
+  }, [car.id]);
 
   useEffect(() => {
     if (!toast) return;
@@ -115,11 +123,25 @@ export function CarView({ car }: { car: CarDetail }) {
             </a>
           ))}
         </nav>
-        <div className="hidden shrink-0 gap-2 sm:flex">
+        <div className="flex shrink-0 gap-2">
           <RoundIcon label={saved ? "Remove from shortlist" : "Save to shortlist"} active={saved} onClick={() => toggleSaved(car.id)}>
             <Heart className={cn("h-4 w-4", saved && "fill-current")} />
           </RoundIcon>
           <RoundIcon label="Share" onClick={share}><Share2 className="h-4 w-4" /></RoundIcon>
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(`${car.title} for ${formatPriceShort(car.expectedPrice)} on Vahan Souq: `)}`}
+            onClick={(e) => {
+              // add the page address at click time (the server render doesn't know the full URL)
+              e.currentTarget.href = `https://wa.me/?text=${encodeURIComponent(`${car.title} for ${formatPriceShort(car.expectedPrice)} on Vahan Souq: ${window.location.href}`)}`;
+            }}
+            target="_blank"
+            rel="noopener"
+            aria-label="Share on WhatsApp"
+            title="Share on WhatsApp"
+            className="grid h-9 w-9 place-items-center rounded-full bg-white text-foreground shadow-sm transition-colors hover:bg-[#25D366] hover:text-white"
+          >
+            <MessageCircle className="h-4 w-4" />
+          </a>
         </div>
       </div>
 
@@ -183,24 +205,11 @@ export function CarView({ car }: { car: CarDetail }) {
                   priority
                   className="aspect-[4/3] sm:aspect-[16/8.5]"
                 />
-                <div className="mt-3 flex justify-center gap-2 sm:absolute sm:right-3 sm:top-1/2 sm:mt-0 sm:-translate-y-1/2 sm:flex-col sm:rounded-full sm:bg-white/50 sm:p-1">
-                  <RoundIcon label={saved ? "Remove from shortlist" : "Save to shortlist"} onClick={() => toggleSaved(car.id)}>
-                    <Heart className={cn("h-4 w-4", saved && "fill-accent text-accent")} />
-                  </RoundIcon>
-                  {car.cutoutUrl && (
-                    <RoundIcon label="Studio view with inspection points" active={view === "studio"} onClick={() => setView("studio")}>
-                      <Sparkles className="h-4 w-4" />
-                    </RoundIcon>
-                  )}
-                  {car.coverUrl && (
-                    <RoundIcon label="Real photo" active={view === "photo"} onClick={() => setView("photo")}>
-                      <Camera className="h-4 w-4" />
-                    </RoundIcon>
-                  )}
-                  {ins && <RoundIcon label="Inspection report (PDF)" onClick={report}><FileText className="h-4 w-4" /></RoundIcon>}
-                  <RoundIcon label="Ask the dealer" onClick={() => compose("WEBSITE_FORM")}><MessageCircle className="h-4 w-4" /></RoundIcon>
-                  <RoundIcon label="Share" onClick={share}><Share2 className="h-4 w-4" /></RoundIcon>
-                </div>
+                <StageToolbar
+                  view={view}
+                  onView={car.cutoutUrl && car.coverUrl ? setView : undefined}
+                  onReport={ins ? report : undefined}
+                />
               </div>
               {view === "studio" && sections.length > 0 && (
                 <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted">
@@ -264,6 +273,7 @@ export function CarView({ car }: { car: CarDetail }) {
       </div>
 
       <SimilarCars car={car} />
+      <RecentRail exclude={car.id} />
 
       {/* mobile buy bar, sits above the bottom navigation */}
       <div className="h-20 lg:hidden" aria-hidden />
@@ -297,9 +307,10 @@ function BuyBox({ car, onReserve, onTestDrive, onToast }: { car: CarDetail; onRe
           <p className="text-3xl font-light tracking-tight">{formatPriceShort(car.expectedPrice)}</p>
         </div>
         {monthly && (
-          <a href="#cost" className="text-right text-xs text-muted hover:text-foreground">
+          <Link href={`/loans?price=${car.expectedPrice}&kind=USED`} className="text-right text-xs text-muted hover:text-foreground">
             EMI from<br /><span className="text-sm font-medium text-foreground">{formatINR(monthly)}/mo</span>
-          </a>
+            <span className="mt-0.5 block font-medium text-accent-hover underline underline-offset-2">Get a loan for this car</span>
+          </Link>
         )}
       </div>
       <div className="mt-4 grid grid-cols-2 gap-2">
@@ -332,6 +343,50 @@ function BuyBox({ car, onReserve, onTestDrive, onToast }: { car: CarDetail; onRe
       </div>
       <p className="mt-3 text-[11px] text-muted">Reserving sends a hold request to the dealer. No payment is taken on Vahan Souq.</p>
     </section>
+  );
+}
+
+type View = "studio" | "photo";
+
+const VIEWS: { id: View; label: string; hint: string; icon: typeof Sparkles }[] = [
+  { id: "studio", label: "Studio", hint: "Studio view with inspection points", icon: Sparkles },
+  { id: "photo", label: "Photo", hint: "Real photo", icon: Camera },
+];
+
+/** Controls that act on the picture itself: switch studio/photo and open the inspection report. */
+function StageToolbar({ view, onView, onReport }: { view: View; onView?: (v: View) => void; onReport?: () => void }) {
+  if (!onView && !onReport) return null;
+  const item = "flex h-9 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors sm:w-9 sm:px-0";
+  return (
+    <div className="mt-3 flex justify-center gap-2 sm:absolute sm:right-3 sm:top-1/2 sm:mt-0 sm:-translate-y-1/2 sm:flex-col">
+      {onView && (
+        <div role="radiogroup" aria-label="Picture" className="flex gap-1 rounded-full bg-white/80 p-1 shadow-sm ring-1 ring-black/5 backdrop-blur sm:flex-col">
+          {VIEWS.map(({ id, label, hint, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              role="radio"
+              aria-checked={view === id}
+              aria-label={hint}
+              title={hint}
+              onClick={() => onView(id)}
+              className={cn(item, view === id ? "bg-foreground text-white shadow" : "text-foreground/70 hover:bg-foreground/5 hover:text-foreground")}
+            >
+              <Icon className="h-4 w-4" aria-hidden />
+              <span className="sm:sr-only">{label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      {onReport && (
+        <div className="flex rounded-full bg-white/80 p-1 shadow-sm ring-1 ring-black/5 backdrop-blur">
+          <button type="button" onClick={onReport} title="Inspection report (PDF)" className={cn(item, "text-foreground/70 hover:bg-foreground/5 hover:text-foreground")}>
+            <FileText className="h-4 w-4" aria-hidden />
+            <span className="sm:sr-only">Report</span>
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 

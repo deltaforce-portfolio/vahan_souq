@@ -2,12 +2,12 @@
 import Link from "next/link";
 import { ArrowUpRight, Star } from "lucide-react";
 import { useState } from "react";
-import { useBodyTypes, useBrands, useTestimonials } from "@/lib/queries";
-import { BUDGETS } from "@/lib/constants";
-import { qs } from "@/lib/api";
-import { cn, emi, formatINR, formatPriceShort } from "@/lib/format";
-import { CarArt } from "../car-art";
-import { asset } from "@/lib/asset";
+import { useBodyTypes, useBrands, useTestimonials } from "@/lib/api/queries";
+import { BUDGETS } from "@/lib/config/constants";
+import { qs } from "@/lib/api/api";
+import { cn, emi, formatINR, formatPriceShort } from "@/lib/utils/format";
+import { CarArt } from "../common/car/car-art";
+import { asset } from "@/lib/utils/asset";
 
 const display = "text-4xl font-medium leading-tight tracking-[-0.03em] sm:text-5xl";
 /** A representative cut-out per body type (photos in /public/cars/cutout). */

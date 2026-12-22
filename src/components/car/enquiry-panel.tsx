@@ -4,10 +4,10 @@ import { CalendarClock, CheckCircle2, MessageCircle, Phone } from "lucide-react"
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { api, ApiError } from "@/lib/api";
-import { useAuth } from "@/lib/auth-store";
-import { formatPriceShort } from "@/lib/format";
-import { Alert, Button, Card, FieldError, Input, Label } from "../ui";
+import { api, ApiError } from "@/lib/api/api";
+import { useAuth } from "@/lib/store/auth-store";
+import { formatPriceShort } from "@/lib/utils/format";
+import { Alert, Button, Card, FieldError, Input, Label } from "../common/ui";
 
 type Source = "WEBSITE_FORM" | "CALL_BUTTON" | "WHATSAPP_BUTTON" | "TEST_DRIVE_FORM";
 

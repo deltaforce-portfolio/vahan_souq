@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { Star } from "lucide-react";
-import { useBrands, useTestimonials } from "@/lib/queries";
+import { useBrands, useTestimonials } from "@/lib/api/queries";
 
 export function BrandGrid() {
   const brands = useBrands();

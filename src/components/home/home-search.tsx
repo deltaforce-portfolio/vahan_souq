@@ -2,10 +2,10 @@
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { useBrands, useCities } from "@/lib/queries";
-import { BUDGETS } from "@/lib/constants";
-import { qs } from "@/lib/api";
-import { Button, Select } from "../ui";
+import { useBrands, useCities } from "@/lib/api/queries";
+import { BUDGETS } from "@/lib/config/constants";
+import { qs } from "@/lib/api/api";
+import { Button, Dropdown } from "../common/ui";
 
 export function HomeSearch() {
   const router = useRouter();
@@ -23,18 +23,9 @@ export function HomeSearch() {
 
   return (
     <form onSubmit={submit} className="grid gap-3 rounded-2xl bg-white p-4 shadow-xl sm:grid-cols-[1fr_1fr_1fr_auto]">
-      <Select aria-label="Brand" value={brandId} onChange={(e) => setBrandId(e.target.value)}>
-        <option value="">Any brand</option>
-        {brands.data?.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-      </Select>
-      <Select aria-label="Budget" value={budget} onChange={(e) => setBudget(e.target.value)}>
-        <option value="">Any budget</option>
-        {BUDGETS.map((b, i) => <option key={b.label} value={i}>{b.label}</option>)}
-      </Select>
-      <Select aria-label="City" value={citySlug} onChange={(e) => setCitySlug(e.target.value)}>
-        <option value="">All cities</option>
-        {cities.data?.map((c) => <option key={c.id} value={c.slug}>{c.name}</option>)}
-      </Select>
+      <Dropdown label="Brand" value={brandId} onChange={setBrandId} options={[{ value: "", label: "Any brand" }, ...(brands.data?.map((b) => ({ value: b.id, label: b.name })) ?? [])]} />
+      <Dropdown label="Budget" value={budget} onChange={setBudget} options={[{ value: "", label: "Any budget" }, ...BUDGETS.map((b, i) => ({ value: String(i), label: b.label }))]} />
+      <Dropdown label="City" value={citySlug} onChange={setCitySlug} options={[{ value: "", label: "All cities" }, ...(cities.data?.map((c) => ({ value: c.slug, label: c.name })) ?? [])]} />
       <Button type="submit" size="lg" className="h-10">
         <Search className="h-4 w-4" aria-hidden /> Search cars
       </Button>
