@@ -1,0 +1,36 @@
+# Version control & local AI/editor state
+.git
+.gitignore
+.vscode
+.cursor
+.claude
+
+# Secrets & env
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__
+*.py[cod]
+.venv
+.pytest_cache
+.mypy_cache
+.ruff_cache
+htmlcov
+.coverage
+
+# Node / Next.js
+node_modules
+.next
+out
+.pnpm-store
+dist
+coverage
+playwright-report
+test-results
+
+# OS / Misc
+.DS_Store
+Thumbs.db
+*.log

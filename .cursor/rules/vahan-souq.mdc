@@ -1,0 +1,12 @@
+---
+description: Vahan Souq mandatory engineering rules, modular monolith architecture, database standards, and pre-implementation system design verification gate.
+alwaysApply: true
+---
+
+Follow the repository root `AGENTS.md` and `.github/copilot-instructions.md` on every task.
+
+Before implementing any feature, module, endpoint, schema change, UI flow, or refactor:
+1. Read `AGENTS.md` and activate `skills/vahan-system-design-gate/SKILL.md`.
+2. Output a concise **System Design Verification Gate** confirming bounded context, layer direction (`presentation -> application -> domain`, `infrastructure` implements ports), chosen DDD/GoF patterns and why they are necessary, normalized DB design / targeted indexing / query optimization / transaction / concurrency strategy, async/idempotency, security, UI/UX/accessibility/performance checks, observability, required tests, and ADR impact.
+3. Follow the monorepo layout in `docs/engineering/FILE_STRUCTURE.md`. Keep shared rules portal-agnostic and business-agnostic — portals and product workflows evolve as requirements are confirmed.
+4. Do not invent unconfirmed functionality, dependencies, lockfiles, or test results.

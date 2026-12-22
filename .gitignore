@@ -1,0 +1,9 @@
+# Local MCP configs may contain local paths or credentials
+.vscode/mcp.json
+.cursor/mcp.json
+.mcp.json
+
+# Local secrets
+.env
+.env.*
+!.env.example

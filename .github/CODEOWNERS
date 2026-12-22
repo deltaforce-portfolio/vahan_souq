@@ -1,0 +1,16 @@
+# Replace placeholder handles with real GitHub teams/usernames before enabling branch protection.
+
+# Default owners
+# * @vahan-souq/maintainers
+
+# Frozen AI governance & rules
+# /AGENTS.md @vahan-souq/architecture
+# /skills/ @vahan-souq/architecture
+# /.agents/ @vahan-souq/architecture
+# /.github/agents/ @vahan-souq/architecture
+# /.github/instructions/ @vahan-souq/architecture
+
+# Architecture & database
+# /docs/architecture/ @vahan-souq/architecture
+# /apps/api/migrations/ @vahan-souq/backend @vahan-souq/database
+# /infrastructure/ @vahan-souq/platform
