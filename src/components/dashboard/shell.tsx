@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight, LogOut, Menu, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { api } from "@/lib/api/api";
+import { signOut } from "@/lib/api/auth";
 import { useAuth } from "@/lib/store/auth-store";
 import type { Role } from "@/lib/types";
 import { cn } from "@/lib/utils/format";
@@ -107,7 +108,7 @@ function UserBlock({ onLogout }: { onLogout: () => void }) {
 
 /** Signed-in area: sidebar menu for the user's role on the left, the section on the right. */
 export function DashboardShell({ children }: { children: ReactNode }) {
-  const { user, ready, clear } = useAuth();
+  const { user, ready } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -125,8 +126,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   }, [open]);
 
   async function logout() {
-    await api("/auth/logout", { method: "POST" });
-    clear();
+    await signOut();
     router.push("/");
   }
 

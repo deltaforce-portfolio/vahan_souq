@@ -38,7 +38,7 @@ const COLS: { title: string; links: FooterLink[] }[] = [
     links: [
       { href: "/sell", label: "Sell your car" },
       { href: "/become-dealer", label: "Become a dealer" },
-      { href: "/login", label: "Dealer login" },
+      { href: "/login?as=staff", label: "Dealer login" },
     ],
   },
   {

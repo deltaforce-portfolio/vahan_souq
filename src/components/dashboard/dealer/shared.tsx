@@ -8,7 +8,7 @@ import { pretty } from "../common";
 export interface DealerMe { dealer: { id: string; businessName: string; status: string } | null }
 export interface Subscription { listingsUsed: number; listingLimit: number; subscription: { endsAt: string; plan: { name: string } } | null }
 
-export const useDealerMe = () => useQuery({ queryKey: ["me"], queryFn: () => api<DealerMe>("/auth/me") });
+export const useDealerMe = () => useQuery({ queryKey: ["me"], queryFn: () => api<DealerMe>("/me") });
 export const useSubscription = () => useQuery({ queryKey: ["dealer", "subscription"], queryFn: () => api<Subscription>("/dealers/me/subscription") });
 
 /** A dealer action (POST); refreshes the dealer's lists and the dashboard counts on success. */

@@ -20,6 +20,7 @@ import { DealerPlan } from "./dealer/plan";
 import { EngineerJobs, EngineerOverview } from "./engineer";
 import { ADMINS, roleLabel } from "./nav";
 import { DashboardPage } from "./page-frame";
+import { AccountSecurity } from "./account/security";
 
 const isAdmin = (role: string) => (ADMINS as string[]).includes(role);
 
@@ -134,19 +135,20 @@ export function PlanSection() {
 export function AccountSection() {
   const user = useAuth((s) => s.user);
   return (
-    <DashboardPage href="/dashboard/account" description="The details you sign in with.">
+    <DashboardPage href="/dashboard/account" description="The details you sign in with, and your sessions.">
       {() =>
         user && (
-          <Panel title="Profile">
-            <dl className="divide-y divide-border text-sm">
-              <div className="flex justify-between gap-4 px-4 py-3"><dt className="text-muted">Name</dt><dd className="font-medium">{user.name}</dd></div>
-              <div className="flex justify-between gap-4 px-4 py-3"><dt className="text-muted">Mobile</dt><dd className="font-mono">{user.phone}</dd></div>
-              <div className="flex justify-between gap-4 px-4 py-3"><dt className="text-muted">Email</dt><dd>{user.email ?? "—"}</dd></div>
-              <div className="flex items-center justify-between gap-4 px-4 py-3"><dt className="text-muted">Account type</dt><dd><Badge>{roleLabel(user.role)}</Badge></dd></div>
-              <div className="flex justify-between gap-4 px-4 py-3"><dt className="text-muted">Two-factor authentication</dt><dd>{user.totpEnabled ? "On" : "Off"}</dd></div>
-            </dl>
-            <p className="border-t border-border px-4 py-2 text-xs text-muted">Editing your profile and changing your password are coming in a later build.</p>
-          </Panel>
+          <div className="space-y-6">
+            <Panel title="Profile">
+              <dl className="divide-y divide-border text-sm">
+                <div className="flex justify-between gap-4 px-4 py-3"><dt className="text-muted">Name</dt><dd className="font-medium">{user.name}</dd></div>
+                <div className="flex justify-between gap-4 px-4 py-3"><dt className="text-muted">Mobile</dt><dd className="font-mono">{user.phone}</dd></div>
+                <div className="flex justify-between gap-4 px-4 py-3"><dt className="text-muted">Email</dt><dd>{user.email ?? "—"}</dd></div>
+                <div className="flex items-center justify-between gap-4 px-4 py-3"><dt className="text-muted">Account type</dt><dd><Badge>{roleLabel(user.role)}</Badge></dd></div>
+              </dl>
+            </Panel>
+            <AccountSecurity />
+          </div>
         )
       }
     </DashboardPage>

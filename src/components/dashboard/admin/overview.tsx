@@ -1,6 +1,5 @@
 "use client";
 import { useAuth } from "@/lib/store/auth-store";
-import { Alert } from "../../common/ui";
 import { Kpis } from "../common";
 import { useReportDash } from "../shell";
 import { AdminDealers } from "./dealers";
@@ -16,7 +15,6 @@ export function AdminOverview() {
   const d = dash.data;
   return (
     <div className="space-y-6">
-      {!user.totpEnabled && <Alert tone="info">Two-factor authentication is required for admins. The set-up screen is coming next (POST /auth/2fa/setup).</Alert>}
       <Kpis
         loading={dash.isLoading}
         items={[

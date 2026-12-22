@@ -4,34 +4,10 @@
  * These tests pin that contract down; the real backend must enforce the same rules server-side.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { MockHttpError, mockRequest, resetDemoData } from "@/lib/mock/api";
+import { resetDemoData } from "@/lib/mock/api";
+import { call, login, otpLogin, status, type Creds } from "./mock-helpers";
 
 type Page<T> = { items: T[]; total: number; page: number; pageSize: number };
-
-// mockRequest waits up to 300 ms to feel like a network; fake timers keep the suite fast.
-async function call<T = unknown>(method: string, path: string, body?: Record<string, unknown>, token: string | null = null): Promise<T> {
-  // Settle into a result object first, so a rejection while timers run is never "unhandled".
-  const p = mockRequest(method, path, body, token).then(
-    (value) => ({ ok: true as const, value }),
-    (error: unknown) => ({ ok: false as const, error }),
-  );
-  await vi.runAllTimersAsync();
-  const r = await p;
-  if (!r.ok) throw r.error;
-  return r.value as T;
-}
-async function status(method: string, path: string, body?: Record<string, unknown>, token: string | null = null): Promise<number> {
-  try {
-    await call(method, path, body, token);
-    return 200;
-  } catch (e) {
-    if (e instanceof MockHttpError) return e.status;
-    throw e;
-  }
-}
-async function login(identifier: string, password: string): Promise<string> {
-  return (await call<{ accessToken: string }>("POST", "/auth/login", { identifier, password })).accessToken;
-}
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -63,32 +39,21 @@ describe("public endpoints", () => {
 });
 
 describe("authentication", () => {
-  it("rejects a wrong password", async () => {
-    expect(await status("POST", "/auth/login", { identifier: "+919999999999", password: "nope" })).toBe(401);
-  });
-
-  it("rejects a wrong OTP", async () => {
-    expect(await status("POST", "/auth/otp/verify", { phone: "9876543210", code: "000000" })).toBe(400);
-  });
-
-  it("signs in a new phone number as a customer", async () => {
-    const res = await call<{ user: { role: string } }>("POST", "/auth/otp/verify", { phone: "9876543210", code: "123456" });
-    expect(res.user.role).toBe("CUSTOMER");
-  });
-
   it("requires a session for protected endpoints", async () => {
-    expect(await status("GET", "/auth/me")).toBe(401);
-    expect(await status("GET", "/auth/me", undefined, "forged-token")).toBe(401);
+    expect(await status("GET", "/me")).toBe(401);
+    expect(await status("GET", "/me", undefined, { at: "forged-token" })).toBe(401);
   });
 
-  it("refuses a dealer sign-up for a phone that already has an account", async () => {
-    expect(await status("POST", "/dealers/register", { phone: "+919000000100", otpCode: "123456", name: "X", businessName: "X", password: "x", cityId: "c1" })).toBe(409);
+  it("refuses a dealer application for an email or mobile that already has an account", async () => {
+    const app = { name: "X Y", phone: "9000000100", email: "new@example.test", businessName: "X Motors", gstNumber: "", cityId: "c1", address: "" };
+    expect(await status("POST", "/dealers/applications", app)).toBe(409);
+    expect(await status("POST", "/dealers/applications", { ...app, phone: "9000000999", email: "demo-dealer@example.test" })).toBe(409);
   });
 });
 
 describe("authorization", () => {
   it("keeps customers and engineers out of admin endpoints", async () => {
-    const customer = (await call<{ accessToken: string }>("POST", "/auth/otp/verify", { phone: "9876543210", code: "123456" })).accessToken;
+    const customer = await otpLogin("9876543210");
     const engineer = await login("+919000000200", "Engineer123");
     for (const token of [customer, engineer]) {
       expect(await status("GET", "/admin/dealers", undefined, token)).toBe(403);
@@ -152,8 +117,6 @@ describe("leads", () => {
 
 describe("customer area", () => {
   type Enquiry = { id: string; vehicle: { id: string } | null; dealer: { phone: string } | null };
-  const otpLogin = async (phone: string) =>
-    (await call<{ accessToken: string }>("POST", "/auth/otp/verify", { phone, code: "123456" })).accessToken;
 
   it("is for customers only", async () => {
     expect(await status("GET", "/me/enquiries")).toBe(401);
@@ -244,7 +207,7 @@ describe("dealer listing status", () => {
 
 describe("add-car wizard API", () => {
   const PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ==";
-  async function validCar(token: string) {
+  async function validCar(token: Creds) {
     const brands = await call<{ id: string; name: string }[]>("GET", "/masters/brands");
     const brand = brands.find((b) => b.name === "Maruti Suzuki")!;
     const model = (await call<{ id: string; name: string }[]>("GET", `/masters/models?brandId=${brand.id}`)).find((m) => m.name === "Swift")!;
@@ -311,7 +274,7 @@ describe("add-car wizard API", () => {
 describe("edit and resubmit", () => {
   type EditCar = { status: string; rejectionReason: string | null; editable: boolean; values: Record<string, unknown> & { photos: string[] } };
   const PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ==";
-  const get = (id: string, token: string) => call<EditCar>("GET", `/vehicles/${id}`, undefined, token);
+  const get = (id: string, token: Creds) => call<EditCar>("GET", `/vehicles/${id}`, undefined, token);
 
   it("resubmits a sent-back car to the approval queue, telling the admin why it was sent back", async () => {
     const dealer = await login("+919000000100", "Dealer123");

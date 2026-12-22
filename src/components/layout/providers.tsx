@@ -1,23 +1,22 @@
 "use client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
-import { api, refreshAccessToken } from "@/lib/api/api";
+import { authApi } from "@/lib/api/auth";
 import { useAuth } from "@/lib/store/auth-store";
-import type { SessionUser } from "@/lib/types";
 
-/** Restores the session from the HttpOnly refresh cookie on first load. */
+/**
+ * Restores the session on first load: GET /me with the session cookies. If the access token has expired,
+ * the API client refreshes it once and retries; if there is no session, the visitor is simply signed out.
+ */
 function AuthBootstrap() {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const token = await refreshAccessToken();
-      if (token && !cancelled) {
-        try {
-          const me = await api<SessionUser>("/auth/me");
-          useAuth.getState().setSession(token, me);
-        } catch {
-          useAuth.getState().clear();
-        }
+      try {
+        const me = await authApi.me();
+        if (!cancelled) useAuth.getState().setUser(me);
+      } catch {
+        if (!cancelled) useAuth.getState().clear();
       }
       if (!cancelled) useAuth.getState().markReady();
     })();

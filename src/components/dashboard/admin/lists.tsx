@@ -8,6 +8,7 @@ import { Alert, Badge, Dropdown } from "../../common/ui";
 import { roleLabel } from "../nav";
 import { Empty, FilterTabs, fmtDate, fmtDateTime, Panel, PanelLink, pretty, statusTone } from "../common";
 import { useAdminAction } from "./shared";
+import { InviteStaff, StaffAccess, StatusBadge, type AccountStatus } from "./staff";
 
 const tabs = (values: string[]) => values.map((s) => ({ value: s, label: s ? pretty(s) : "All" }));
 const th = "px-4 py-2 font-medium";
@@ -139,30 +140,37 @@ export function AdminRequests({ limit }: { limit?: number }) {
 }
 
 // ── Users ──
-interface UserRow { id: string; name: string; phone: string; email: string | null; role: Role; dealer: { businessName: string } | null }
+interface UserRow { id: string; name: string; phone: string; email: string | null; role: Role; status: AccountStatus; self: boolean; activationLink: string | null; dealer: { businessName: string } | null }
 
 export function AdminUsers() {
   const [role, setRole] = useState("");
   const users = useQuery({ queryKey: ["admin", "users", role], queryFn: () => api<Paginated<UserRow>>(`/admin/users${qs({ role, pageSize: 100 })}`), placeholderData: (p) => p });
   return (
-    <Panel title={`Users${users.data ? ` (${users.data.total})` : ""}`}>
-      <div className="border-b border-border px-4 py-3">
-        <FilterTabs value={role} onChange={setRole} options={[{ value: "", label: "All" }, ...(["SUPER_ADMIN", "ADMIN", "DEALER", "ENGINEER", "CUSTOMER"] as Role[]).map((r) => ({ value: r, label: roleLabel(r) }))]} />
-      </div>
-      {users.data?.items.length ? (
-        <Table head={["Name", "Phone", "Email", "Role"]}>
-          {users.data.items.map((u) => (
-            <tr key={u.id}>
-              <td className={td}><p className="font-medium">{u.name}</p>{u.dealer && <p className="text-xs text-muted">{u.dealer.businessName}</p>}</td>
-              <td className={`${td} font-mono text-xs`}>{u.phone}</td>
-              <td className={`${td} text-muted`}>{u.email ?? "—"}</td>
-              <td className={td}><Badge tone={u.role === "SUPER_ADMIN" || u.role === "ADMIN" ? "brand" : "neutral"}>{roleLabel(u.role)}</Badge></td>
-            </tr>
-          ))}
-        </Table>
-      ) : (
-        <Empty>{users.isLoading ? "Loading…" : "No users match."}</Empty>
-      )}
-    </Panel>
+    <div className="space-y-6">
+      <InviteStaff />
+      <Panel title={`Users${users.data ? ` (${users.data.total})` : ""}`}>
+        <div className="border-b border-border px-4 py-3">
+          <FilterTabs value={role} onChange={setRole} options={[{ value: "", label: "All" }, ...(["SUPER_ADMIN", "ADMIN", "DEALER", "ENGINEER", "CUSTOMER"] as Role[]).map((r) => ({ value: r, label: roleLabel(r) }))]} />
+        </div>
+        {users.data?.items.length ? (
+          <Table head={["Name", "Phone", "Email", "Role", "Status", ""]} minWidth={820}>
+            {users.data.items.map((u) => (
+              <tr key={u.id}>
+                <td className={td}><p className="font-medium">{u.name}</p>{u.dealer && <p className="text-xs text-muted">{u.dealer.businessName}</p>}</td>
+                <td className={`${td} font-mono text-xs`}>{u.phone}</td>
+                <td className={`${td} text-muted`}>{u.email ?? "—"}</td>
+                <td className={td}><Badge tone={u.role === "SUPER_ADMIN" || u.role === "ADMIN" ? "brand" : "neutral"}>{roleLabel(u.role)}</Badge></td>
+                <td className={td}><StatusBadge status={u.status} /></td>
+                <td className={`${td} text-right`}>
+                  {u.role === "CUSTOMER" ? null : u.self ? <span className="text-xs text-muted">You</span> : <StaffAccess id={u.id} name={u.name} status={u.status} activationLink={u.activationLink} />}
+                </td>
+              </tr>
+            ))}
+          </Table>
+        ) : (
+          <Empty>{users.isLoading ? "Loading…" : "No users match."}</Empty>
+        )}
+      </Panel>
+    </div>
   );
 }

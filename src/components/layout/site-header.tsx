@@ -8,7 +8,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { ChevronRight, LayoutDashboard, LogOut, Phone, Search, UserRound } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/lib/store/auth-store";
-import { api } from "@/lib/api/api";
+import { signOut } from "@/lib/api/auth";
 import { cn } from "@/lib/utils/format";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -39,14 +39,13 @@ export function Logo({ className = "", onDark = false }: { className?: string; o
 }
 
 export function SiteHeader() {
-  const { user, ready, clear } = useAuth();
+  const { user, ready } = useAuth();
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
 
   async function logout() {
-    await api("/auth/logout", { method: "POST" });
-    clear();
+    await signOut();
     setOpen(false);
     router.push("/");
   }

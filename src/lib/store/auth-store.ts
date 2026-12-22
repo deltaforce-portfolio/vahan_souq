@@ -3,22 +3,19 @@ import { create } from "zustand";
 import type { SessionUser } from "../types";
 
 interface AuthState {
-  /** Access token lives in memory only; the refresh token is an HttpOnly cookie. */
-  accessToken: string | null;
+  /** Who is signed in. Tokens are HttpOnly cookies, so the page only ever holds the user, never a token. */
   user: SessionUser | null;
+  /** False until the first GET /me on page load has answered. */
   ready: boolean;
-  setSession: (token: string, user: SessionUser) => void;
-  setToken: (token: string) => void;
+  setUser: (user: SessionUser) => void;
   clear: () => void;
   markReady: () => void;
 }
 
 export const useAuth = create<AuthState>((set) => ({
-  accessToken: null,
   user: null,
   ready: false,
-  setSession: (accessToken, user) => set({ accessToken, user }),
-  setToken: (accessToken) => set({ accessToken }),
-  clear: () => set({ accessToken: null, user: null }),
+  setUser: (user) => set({ user }),
+  clear: () => set({ user: null }),
   markReady: () => set({ ready: true }),
 }));

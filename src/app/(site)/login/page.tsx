@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Log in", robots: { index: false, fol
 
 export default function LoginPage() {
   return (
-    <PassPage strip={["Form VS / Access", "Customer · Dealer · Engineer · Admin", "OTP secured"]}>
+    <PassPage strip={["Access", "Customer · Dealer · Engineer · Admin", "OTP · two-step sign-in"]}>
       <Suspense fallback={<div className="min-h-[36rem] rounded-[2.25rem] bg-surface" />}>
         <LoginForm />
       </Suspense>

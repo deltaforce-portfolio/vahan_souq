@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function BecomeDealerPage() {
   return (
-    <PassPage strip={["Form VS / Dealer registration", "Bulk listings · IQ Certification · Lead manager", "KYC verified"]}>
+    <PassPage strip={["Dealer registration", "Bulk listings · IQ Certification · Lead manager", "KYC verified"]}>
       <DealerSignup />
     </PassPage>
   );

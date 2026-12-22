@@ -1,28 +1,8 @@
 // @vitest-environment jsdom
 /** Demo endpoints for PDI booking, garage, saved searches and dealer stats: the access rules and limits the UI relies on. */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { MockHttpError, mockRequest, resetDemoData } from "@/lib/mock/api";
-
-async function call<T = unknown>(method: string, path: string, body?: Record<string, unknown>, token: string | null = null): Promise<T> {
-  const p = mockRequest(method, path, body, token).then(
-    (value) => ({ ok: true as const, value }),
-    (error: unknown) => ({ ok: false as const, error }),
-  );
-  await vi.runAllTimersAsync();
-  const r = await p;
-  if (!r.ok) throw r.error;
-  return r.value as T;
-}
-async function status(method: string, path: string, body?: Record<string, unknown>, token: string | null = null) {
-  try {
-    await call(method, path, body, token);
-    return 200;
-  } catch (e) {
-    if (e instanceof MockHttpError) return e.status;
-    throw e;
-  }
-}
-const login = async (identifier: string, password: string) => (await call<{ accessToken: string }>("POST", "/auth/login", { identifier, password })).accessToken;
+import { resetDemoData } from "@/lib/mock/api";
+import { call, login, status } from "./mock-helpers";
 
 type Slot = { time: string; available: boolean };
 type Booking = { id: string; status: string };

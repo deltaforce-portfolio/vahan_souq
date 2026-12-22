@@ -3,24 +3,20 @@
  * demo data from ./data. Changes (leads, approvals, sign-ups) persist in localStorage so the demo
  * survives reloads; clear the "vs-demo-db" key (or call resetDemoData) to start over.
  */
-import type { SessionUser } from "../types";
 import * as seed from "./data";
 import type { MockCar, MockDealer, MockJob, MockLead, MockServiceRequest, MockUser } from "./data";
 import { serviceRequestSchema } from "../schemas/service-request";
 import { MINOR_EDIT_FIELDS, vehicleSchema } from "../schemas/vehicle";
 import { NOT_MINE, extrasPublic, extrasRequest, resetExtras } from "./extras";
+import { AUTH_NOT_MINE, accountStatus, authenticate, authPrivate, authPublic, isStaff, pendingActivationLink, resetAuth, type MockCreds } from "./auth";
+import { MockHttpError } from "./errors";
 
-export class MockHttpError extends Error {
-  constructor(public status: number, message: string) {
-    super(message);
-  }
-}
+export { MockHttpError };
+export type { MockCreds };
 
 type ServiceLead = MockServiceRequest;
 interface Db { users: MockUser[]; dealers: MockDealer[]; cars: MockCar[]; leads: MockLead[]; jobs: MockJob[]; serviceRequests: ServiceLead[] }
-const DB_KEY = "vs-demo-db-v4"; // bump when demo data shape changes (v2: car photos, v3: demo customer, v4: more call-back requests)
-const SESSION_KEY = "vs-demo-session";
-const DEMO_OTP = "123456";
+const DB_KEY = "vs-demo-db-v5"; // bump when demo data shape changes (v2: car photos, v3: demo customer, v4: more call-back requests, v5: staff emails)
 
 let db: Db | null = null;
 function store(): Db {
@@ -48,24 +44,11 @@ export function resetDemoData() {
   db = null;
   localStorage.removeItem(DB_KEY);
   resetExtras();
+  resetAuth();
 }
 
-// ── session helpers ──
-const tokenFor = (u: MockUser) => `demo.${u.id}`;
+// ── session helpers (login, tokens and sessions live in ./auth) ──
 const normPhone = (p: string) => `+91${p.replace(/\D/g, "").slice(-10)}`;
-function sessionUser(u: MockUser): SessionUser {
-  return { id: u.id, name: u.name, phone: u.phone, email: u.email, role: u.role, permissions: [], totpEnabled: false };
-}
-function loginResult(u: MockUser) {
-  localStorage.setItem(SESSION_KEY, u.id);
-  return { mfaRequired: false, mfaSetupRequired: false, accessToken: tokenFor(u), user: sessionUser(u) };
-}
-function currentUser(token: string | null): MockUser {
-  const id = token?.startsWith("demo.") ? token.slice(5) : null;
-  const u = id ? store().users.find((x) => x.id === id) : undefined;
-  if (!u) throw new MockHttpError(401, "Please log in again");
-  return u;
-}
 function dealerOf(u: MockUser): MockDealer {
   const d = store().dealers.find((x) => x.id === u.dealerId);
   if (!d) throw new MockHttpError(403, "Dealer account required");
@@ -186,8 +169,12 @@ const newId = (p: string) => `${p}${Date.now().toString(36)}${Math.random().toSt
 
 type Body = Record<string, unknown>;
 
-/** Routes one request. `path` is the API path after /api/v1, including any query string. */
-export async function mockRequest(method: string, path: string, body: Body | undefined, token: string | null): Promise<unknown> {
+/**
+ * Routes one request. `path` is the API path after /api/v1, including any query string; `creds` is what the
+ * browser would send with it (cookies and auth headers, see MockCreds). Login responses carry the cookies to set
+ * in a `__cookies` field, which the transport strips.
+ */
+export async function mockRequest(method: string, path: string, body: Body | undefined, creds: MockCreds | null = null): Promise<unknown> {
   await new Promise((r) => setTimeout(r, 120 + Math.random() * 180)); // feel like a network
   const url = new URL(path, "http://demo");
   const p = url.pathname;
@@ -245,58 +232,17 @@ export async function mockRequest(method: string, path: string, body: Body | und
     return { requestId: req.id, duplicate: false };
   }
 
-  // ── auth ──
-  if (method === "POST" && p === "/auth/otp/request") return { ok: true, devCode: DEMO_OTP };
-  if (method === "POST" && p === "/auth/otp/verify") {
-    if (String(body?.code) !== DEMO_OTP) throw new MockHttpError(400, `Wrong OTP. In the demo the code is always ${DEMO_OTP}`);
-    const phone = normPhone(String(body?.phone ?? ""));
-    let u = s.users.find((x) => x.phone === phone);
-    if (!u) {
-      u = { id: newId("u"), name: "Customer", phone, email: null, role: "CUSTOMER" };
-      s.users.push(u);
-      save();
-    }
-    return loginResult(u);
-  }
-  if (method === "POST" && p === "/auth/login") {
-    const id = String(body?.identifier ?? "").trim().toLowerCase();
-    const u = s.users.find((x) => x.email?.toLowerCase() === id || (/\d{10}/.test(id.replace(/\D/g, "")) && x.phone === normPhone(id)));
-    if (!u || !u.password || u.password !== body?.password) throw new MockHttpError(401, "Invalid credentials. Try one of the demo logins shown below.");
-    return loginResult(u);
-  }
-  if (method === "POST" && p === "/auth/2fa/verify") throw new MockHttpError(400, "2FA is not used in the demo");
-  if (method === "POST" && p === "/auth/refresh") {
-    const id = localStorage.getItem(SESSION_KEY);
-    const u = id ? s.users.find((x) => x.id === id) : undefined;
-    if (!u) throw new MockHttpError(401, "No session");
-    return { accessToken: tokenFor(u) };
-  }
-  if (method === "POST" && p === "/auth/logout") {
-    localStorage.removeItem(SESSION_KEY);
-    return { ok: true };
-  }
-  if (method === "POST" && p === "/dealers/register") {
-    const phone = normPhone(String(body?.phone ?? ""));
-    if (String(body?.otpCode) !== DEMO_OTP) throw new MockHttpError(400, `Wrong OTP. In the demo the code is always ${DEMO_OTP}`);
-    if (s.users.some((x) => x.phone === phone)) throw new MockHttpError(409, "An account with this phone already exists");
-    const userId = newId("u"), dealerId = newId("d");
-    const u: MockUser = { id: userId, name: String(body?.name), phone, email: (body?.email as string) ?? null, role: "DEALER", password: String(body?.password), dealerId };
-    s.users.push(u);
-    s.dealers.push({ id: dealerId, businessName: String(body?.businessName), slug: String(body?.businessName).toLowerCase().replace(/[^a-z0-9]+/g, "-"), status: "PENDING_KYC", gstNumber: (body?.gstNumber as string) ?? null, cityId: String(body?.cityId), address: (body?.address as string) ?? "", contactPhone: phone, whatsappPhone: phone, userId, createdAt: new Date().toISOString(), planId: null });
-    save();
-    const { accessToken, user } = loginResult(u);
-    return { session: { accessToken, user } };
-  }
+  // ── auth: customer OTP, staff login + MFA, refresh, activation, password reset, dealer applications ──
+  const pubAuth = authPublic(method, p, body, creds, s, save);
+  if (pubAuth !== AUTH_NOT_MINE) return pubAuth;
 
   // ── everything below needs a session ──
-  const me = currentUser(token);
+  const ctx = authenticate(creds, method, s.users);
+  const me = ctx.user;
+  const acct = authPrivate(method, p, body, ctx, s, save);
+  if (acct !== AUTH_NOT_MINE) return acct;
   const ext = extrasRequest(method, p, sp, body, me, s, save);
   if (ext !== NOT_MINE) return ext;
-
-  if (method === "GET" && p === "/auth/me") {
-    const d = me.dealerId ? s.dealers.find((x) => x.id === me.dealerId) : undefined;
-    return { ...sessionUser(me), dealer: d ? { id: d.id, businessName: d.businessName, status: d.status } : null };
-  }
 
   // ── customer: their own enquiries and call-back requests, matched by the phone they signed in with ──
   if (method === "GET" && p === "/me/enquiries") {
@@ -519,7 +465,12 @@ export async function mockRequest(method: string, path: string, body: Body | und
     requireRole(me, "ADMIN", "SUPER_ADMIN");
     const rows = s.users
       .filter((u) => !sp.get("role") || u.role === sp.get("role"))
-      .map((u) => ({ id: u.id, name: u.name, phone: u.phone, email: u.email, role: u.role, dealer: u.dealerId ? { businessName: s.dealers.find((d) => d.id === u.dealerId)?.businessName ?? "" } : null }));
+      .map((u) => ({
+        id: u.id, name: u.name, phone: u.phone, email: u.email, role: u.role, status: accountStatus(u.id), self: u.id === me.id,
+        dealer: u.dealerId ? { businessName: s.dealers.find((d) => d.id === u.dealerId)?.businessName ?? "" } : null,
+        // demo only: stands in for the activation email, so an admin can open the link
+        activationLink: isStaff(u) && accountStatus(u.id) === "INVITED" ? pendingActivationLink(u.id) : null,
+      }));
     return paginate(rows, sp);
   }
   if (method === "GET" && p === "/admin/vehicles/approval-queue") {

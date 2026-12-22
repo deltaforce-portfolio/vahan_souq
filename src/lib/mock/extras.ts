@@ -6,7 +6,7 @@
  * database's shape and key don't change. api.ts calls extrasPublic() before sign-in checks and
  * extrasRequest() after, and treats NOT_MINE as "not one of these routes, keep looking".
  */
-import { MockHttpError } from "./api";
+import { MockHttpError } from "./errors";
 import type { MockCar, MockDealer, MockLead, MockUser } from "./data";
 
 export const NOT_MINE = Symbol("not-mine");

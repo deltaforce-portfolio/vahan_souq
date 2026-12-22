@@ -74,22 +74,22 @@ export interface MockDealer {
   cityId: string; address: string; contactPhone: string; whatsappPhone: string; userId: string; createdAt: string; planId: string | null;
 }
 
-/** Demo logins (shown on the login page). */
+/** Demo logins (shown on the login page). Staff sign in with email + password + SMS code; customers with a mobile OTP. */
 export const DEMO_LOGINS = [
-  { role: "Admin", identifier: "+919999999999", password: "Admin123" },
-  { role: "Dealer", identifier: "+919000000100", password: "Dealer123" },
-  { role: "Engineer", identifier: "+919000000200", password: "Engineer123" },
-  { role: "Customer", identifier: "+919000000300", password: "Customer123" },
-];
+  { role: "Admin", kind: "staff", email: "admin@vahansouq.test", password: "Admin123" },
+  { role: "Dealer", kind: "staff", email: "demo-dealer@example.test", password: "Dealer123" },
+  { role: "Engineer", kind: "staff", email: "engineer@vahansouq.test", password: "Engineer123" },
+  { role: "Customer", kind: "customer", phone: "9000000300" },
+] as const;
 
 export const USERS: MockUser[] = [
   { id: "u-admin", name: "Super Admin", phone: "+919999999999", email: "admin@vahansouq.test", role: "SUPER_ADMIN", password: "Admin123" },
   { id: "u-dealer", name: "Demo Dealer", phone: "+919000000100", email: "demo-dealer@example.test", role: "DEALER", password: "Dealer123", dealerId: "d1" },
   { id: "u-eng", name: "Ravi Engineer", phone: "+919000000200", email: "engineer@vahansouq.test", role: "ENGINEER", password: "Engineer123" },
-  { id: "u-cust", name: "Priya S.", phone: "+919000000300", email: "customer@vahansouq.test", role: "CUSTOMER", password: "Customer123" },
-  { id: "u-d2", name: "Karthik M.", phone: "+919000000101", email: null, role: "DEALER", password: "Dealer123", dealerId: "d2" },
-  { id: "u-d3", name: "Sneha P.", phone: "+919000000102", email: null, role: "DEALER", password: "Dealer123", dealerId: "d3" },
-  { id: "u-d4", name: "Imran S.", phone: "+919000000103", email: null, role: "DEALER", password: "Dealer123", dealerId: "d4" },
+  { id: "u-cust", name: "Priya S.", phone: "+919000000300", email: "customer@vahansouq.test", role: "CUSTOMER" },
+  { id: "u-d2", name: "Karthik M.", phone: "+919000000101", email: "dealer2@example.test", role: "DEALER", password: "Dealer123", dealerId: "d2" },
+  { id: "u-d3", name: "Sneha P.", phone: "+919000000102", email: "dealer3@example.test", role: "DEALER", password: "Dealer123", dealerId: "d3" },
+  { id: "u-d4", name: "Imran S.", phone: "+919000000103", email: "dealer4@example.test", role: "DEALER", password: "Dealer123", dealerId: "d4" },
 ];
 
 export const DEALERS: MockDealer[] = [

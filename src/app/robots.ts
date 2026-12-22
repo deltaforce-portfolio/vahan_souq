@@ -8,7 +8,7 @@ import { INDEXABLE, SITE_URL } from "@/lib/config/site";
 export default function robots(): MetadataRoute.Robots {
   if (!INDEXABLE) return { rules: { userAgent: "*", allow: "/" } }; // pages carry noindex; crawlers must be able to see it
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/dashboard", "/login"] },
+    rules: { userAgent: "*", allow: "/", disallow: ["/dashboard", "/login", "/activate", "/forgot-password", "/reset-password"] },
     sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

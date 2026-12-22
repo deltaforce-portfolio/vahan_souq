@@ -2,39 +2,28 @@
 /**
  * Dealer sign-up, on the same two-part pass as the login page. The stub shows a live registration card
  * that fills in as the dealer types, stamped PENDING KYC (the real status of a new dealer account),
- * and the full journey from sign-up to going live. The sign-up flow itself is unchanged.
+ * and the full journey from sign-up to going live.
+ *
+ * Dealers are staff accounts (docs: vahan-souq-auth, section 5), so this form only applies: it creates an
+ * inactive account and emails an activation link. The dealer sets a password and verifies their mobile there,
+ * then signs in with email + password + SMS code like the rest of the team.
  */
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { z } from "zod";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, MailCheck } from "lucide-react";
 import { api, ApiError } from "@/lib/api/api";
-import { useAuth } from "@/lib/store/auth-store";
 import { useCities } from "@/lib/api/queries";
-import type { SessionUser } from "@/lib/types";
+import { dealerApplicationSchema as schema, type DealerApplication as Form } from "@/lib/schemas/auth";
 import { cn } from "@/lib/utils/format";
-import { FloatField, FormError, OtpInput, PasswordField, PrimaryButton, StrengthMeter } from "./fields";
+import { buttonClass } from "../common/ui";
+import { FloatField, FormError, PrimaryButton } from "./fields";
 import { Heading } from "./login-form";
 import { Pass, RuledTabs, StubSteps, mono } from "./pass";
 
-const schema = z.object({
-  name: z.string().trim().min(2, "Enter your name"),
-  phone: z.string().regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit mobile number"),
-  otpCode: z.string().regex(/^\d{6}$/, "Enter the 6-digit code"),
-  email: z.union([z.literal(""), z.email("Enter a valid email")]),
-  password: z.string().regex(/^(?=.*[A-Za-z])(?=.*\d).{8,72}$/, "At least 8 characters, with letters and numbers"),
-  businessName: z.string().trim().min(2, "Enter your showroom name"),
-  gstNumber: z.union([z.literal(""), z.string().regex(/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/, "Enter a valid 15-character GSTIN")]),
-  cityId: z.string().min(1, "Choose your city"),
-  address: z.string().max(500),
-});
-type Form = z.infer<typeof schema>;
-
 const STEPS = [
-  { title: "Your details", short: "01 · You", fields: ["name", "phone", "otpCode", "email", "password"] as const },
+  { title: "Your details", short: "01 · You", fields: ["name", "phone", "email"] as const },
   { title: "Showroom", short: "02 · Showroom", fields: ["businessName", "gstNumber", "cityId", "address"] as const },
   { title: "Review", short: "03 · Review", fields: [] as const },
 ];
@@ -43,13 +32,13 @@ const STEPS = [
 const JOURNEY = [
   { label: "Your details" },
   { label: "Showroom" },
-  { label: "Review & create account" },
+  { label: "Review & apply" },
+  { label: "Activate your account", note: "From the email: set a password, verify your mobile" },
   { label: "Upload KYC", note: "GST certificate, trade licence, ID proof" },
-  { label: "Verification", note: "Our team checks your documents" },
-  { label: "Go live", note: "Choose a plan, add cars, get enquiries" },
+  { label: "Verification & go live", note: "Our team checks your documents" },
 ];
 
-const EMPTY: Form = { name: "", phone: "", otpCode: "", email: "", password: "", businessName: "", gstNumber: "", address: "", cityId: "" };
+const EMPTY: Form = { name: "", phone: "", email: "", businessName: "", gstNumber: "", address: "", cityId: "" };
 
 const pretty = (d: string) => d.replace(/(\d{5})(\d{0,5})/, "$1 $2").trim();
 
@@ -64,16 +53,12 @@ function CardRow({ label, value, placeholder }: { label: string; value?: string;
 }
 
 export function DealerSignup() {
-  const router = useRouter();
-  const setSession = useAuth((s) => s.setSession);
   const cities = useCities();
   const [step, setStep] = useState(0);
-  const [otpSent, setOtpSent] = useState(false);
-  const [devCode, setDevCode] = useState<string | null>(null);
-  const [sending, setSending] = useState(false);
   const [agree, setAgree] = useState(false);
+  const [done, setDone] = useState<{ email: string; link?: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const { register, handleSubmit, getValues, setValue, control, trigger, formState } = useForm<Form>({
+  const { register, handleSubmit, setValue, control, trigger, formState } = useForm<Form>({
     resolver: zodResolver(schema),
     mode: "onTouched",
     defaultValues: EMPTY,
@@ -81,24 +66,8 @@ export function DealerSignup() {
   const v = { ...EMPTY, ...useWatch({ control }) } as Form;
   const err = formState.errors;
 
-  async function sendOtp() {
-    setError(null);
-    if (!(await trigger("phone"))) return;
-    setSending(true);
-    try {
-      const r = await api<{ devCode?: string }>("/auth/otp/request", { method: "POST", json: { phone: `+91${getValues("phone")}`, purpose: "SIGNUP" } });
-      setOtpSent(true);
-      setDevCode(r.devCode ?? null);
-    } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Could not send the code");
-    } finally {
-      setSending(false);
-    }
-  }
-
   async function nextStep() {
     setError(null);
-    if (step === 0 && !otpSent) return setError("Verify your mobile number first: tap “Send code”.");
     const ok = await trigger([...STEPS[step].fields]);
     if (ok) setStep((s) => s + 1);
   }
@@ -107,19 +76,15 @@ export function DealerSignup() {
     setError(null);
     if (!agree) return setError("Please accept the dealer terms to continue.");
     try {
-      const res = await api<{ session: { accessToken: string; user: SessionUser } }>("/dealers/register", {
-        method: "POST",
-        json: { ...values, phone: `+91${values.phone}`, email: values.email || undefined, gstNumber: values.gstNumber || undefined, address: values.address || undefined },
-      });
-      setSession(res.session.accessToken, res.session.user);
-      router.push("/dashboard");
+      const res = await api<{ demo_activation_link?: string }>("/dealers/applications", { method: "POST", json: values });
+      setDone({ email: values.email, link: res.demo_activation_link });
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Registration failed. Please try again.");
     }
   }
 
   const city = cities.data?.find((c) => c.id === v.cityId)?.name;
-  const mobile = v.phone ? `+91 ${pretty(v.phone)}${otpSent && v.otpCode.length === 6 ? " ✓" : ""}` : "";
+  const mobile = v.phone ? `+91 ${pretty(v.phone)}` : "";
 
   const stub = (
     <>
@@ -146,13 +111,36 @@ export function DealerSignup() {
         </div>
       </div>
 
-      <StubSteps steps={JOURNEY} current={step} className="mt-10 hidden sm:block lg:mt-auto lg:pt-10" />
+      <StubSteps steps={JOURNEY} current={done ? 3 : step} className="mt-10 hidden sm:block lg:mt-auto lg:pt-10" />
     </>
   );
 
+  if (done) {
+    return (
+      <Pass stub={stub}>
+        <MailCheck className="h-10 w-10 text-accent" aria-hidden />
+        <div className="mt-6">
+          <Heading title="Check your email" sub={`We sent an activation link to ${done.email}. Open it within 24 hours to set your password and verify your mobile number.`} />
+        </div>
+        <ol className="mt-8 space-y-3 border-t border-foreground/15 pt-6 text-sm">
+          <li className="flex gap-3"><span className="font-mono text-muted">01</span> Open the link and choose a password.</li>
+          <li className="flex gap-3"><span className="font-mono text-muted">02</span> Enter the code we text to +91 {pretty(v.phone)}.</li>
+          <li className="flex gap-3"><span className="font-mono text-muted">03</span> Your dealer dashboard opens. Upload your KYC documents there.</li>
+        </ol>
+        {done.link && (
+          <div className="mt-8 rounded-2xl border border-dashed border-foreground/25 p-4">
+            <p className={cn(mono, "text-muted")}>Demo inbox</p>
+            <p className="mt-2 text-sm">This demo doesn’t send email. Open the activation link here instead:</p>
+            <Link href={done.link} className={buttonClass("primary", "md", "mt-4")}>Open activation link</Link>
+          </div>
+        )}
+      </Pass>
+    );
+  }
+
   return (
     <Pass stub={stub}>
-      <Heading title="List your showroom" sub="Three short steps. After sign-up you upload your KYC documents, and our team verifies them before your cars go live." />
+      <Heading title="List your showroom" sub="Three short steps. We then email you a link to activate your account. After that you upload your KYC documents, and our team verifies them before your cars go live." />
 
       <div className="mt-8">
         <RuledTabs role="progress" label="Progress" value={step} items={STEPS.map((s, i) => ({ id: i, label: s.short }))} />
@@ -176,33 +164,12 @@ export function DealerSignup() {
               type="tel"
               inputMode="tel"
               autoComplete="tel-national"
-              disabled={otpSent}
               value={pretty(v.phone)}
               onChange={(e) => setValue("phone", e.target.value.replace(/\D/g, "").slice(0, 10), { shouldValidate: formState.isSubmitted })}
               error={err.phone?.message}
-              suffix={
-                otpSent ? (
-                  <button type="button" onClick={() => { setOtpSent(false); setValue("otpCode", ""); }} className="mr-1 h-10 rounded-xl px-3 text-xs font-medium text-muted hover:text-foreground">
-                    Change
-                  </button>
-                ) : (
-                  <button type="button" onClick={sendOtp} disabled={sending} className="mr-1 h-10 rounded-full bg-accent px-4 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#fff] transition-colors hover:bg-accent-hover disabled:opacity-60">
-                    {sending ? "Sending…" : "Send code"}
-                  </button>
-                )
-              }
+              hint="You verify it with a code when you activate your account."
             />
-            {otpSent && (
-              <div>
-                <OtpInput value={v.otpCode} onChange={(c) => setValue("otpCode", c, { shouldValidate: c.length === 6 })} error={err.otpCode?.message} label={`Code sent to +91 ${pretty(v.phone)}`} autoFocus />
-                {devCode && <p className="mt-2 px-1 text-xs text-muted">Demo code <code className="font-mono font-semibold text-foreground">{devCode}</code></p>}
-              </div>
-            )}
-            <FloatField label="Email (optional)" type="email" autoComplete="email" error={err.email?.message} {...register("email")} />
-            <div>
-              <PasswordField label="Create a password" autoComplete="new-password" error={err.password?.message} {...register("password")} />
-              <StrengthMeter password={v.password} />
-            </div>
+            <FloatField label="Work email" type="email" autoComplete="email" error={err.email?.message} hint="We send your activation link here. You sign in with it." {...register("email")} />
           </>
         )}
 
@@ -243,8 +210,8 @@ export function DealerSignup() {
             <dl className="border-t-2 border-foreground">
               {[
                 ["Name", v.name, 0],
-                ["Mobile", `+91 ${pretty(v.phone)} · verified`, 0],
-                ["Email", v.email || "Not added", 0],
+                ["Mobile", `+91 ${pretty(v.phone)}`, 0],
+                ["Email", v.email, 0],
                 ["Showroom", v.businessName, 1],
                 ["GSTIN", v.gstNumber || "Add later", 1],
                 ["City", city ?? "—", 1],
@@ -275,11 +242,11 @@ export function DealerSignup() {
               <ArrowLeft className="h-4 w-4" />
             </button>
           )}
-          <PrimaryButton loading={formState.isSubmitting}>{step < 2 ? "Continue" : "Create dealer account"}</PrimaryButton>
+          <PrimaryButton loading={formState.isSubmitting}>{step < 2 ? "Continue" : "Send application"}</PrimaryButton>
         </div>
       </form>
 
-      <Link href="/login" className="group mt-8 flex items-center justify-between border-y border-foreground/15 py-4 text-sm">
+      <Link href="/login?as=staff" className="group mt-8 flex items-center justify-between border-y border-foreground/15 py-4 text-sm">
         <span>
           <span className={cn(mono, "block font-bold text-accent")}>Already registered?</span>
           <span className="mt-1 block">Log in to your dealer dashboard</span>
