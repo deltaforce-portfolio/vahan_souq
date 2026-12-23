@@ -1,0 +1,78 @@
+# Builds the web app as a static site whenever a branch is created or pushed to. deploy-pages.yml then publishes it: main at
+# the site's root, any other branch under /preview/<branch>/. This workflow can't publish anything itself.
+#
+# A new branch needs no setup, because it gets this file from main. To build a branch by hand: Actions -> Build for GitHub
+# Pages -> Run workflow.
+name: Build for GitHub Pages
+
+on:
+  create:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: read # to look up the site's address
+
+# Creating a branch can send both events, and only the newest build of a branch matters.
+concurrency:
+  group: pages-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/web
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      # base_path is "/<repo-name>", or empty on a custom domain; base_url is the full address.
+      - id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - id: branch
+        name: Work out this branch's address
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          site_path=$(node scripts/pages-site.mjs path "$GITHUB_REF_NAME" "$DEFAULT_BRANCH")
+          echo "path=$site_path" | tee -a "$GITHUB_OUTPUT"
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint, type-check and unit tests
+        run: npm run check
+
+      - name: Build static site
+        run: npm run build
+        env:
+          STATIC_EXPORT: "1"
+          NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}${{ steps.branch.outputs.path }}
+          NEXT_PUBLIC_SITE_URL: ${{ steps.pages.outputs.base_url }}${{ steps.branch.outputs.path }}
+          NEXT_PUBLIC_ALLOW_INDEXING: "0" # keeps the demo out of search results
+
+      - name: Fix prefetch file names for static hosting
+        run: node scripts/flatten-prefetch.mjs out
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pages-site
+          path: apps/web/out
+          if-no-files-found: error
+          retention-days: 90

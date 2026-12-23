@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 import { securityHeaders } from "./src/lib/config/security-headers";
 
 /**
- * GitHub Pages build (STATIC_EXPORT=1, set by .github/workflows/deploy-pages.yml): a plain static
+ * GitHub Pages build (STATIC_EXPORT=1, set by .github/workflows/build-pages.yml): a plain static
  * site in ./out, served under /<repo-name>. Local `npm run dev` / `npm run build` are unchanged.
  */
 const staticExport = process.env.STATIC_EXPORT === "1";

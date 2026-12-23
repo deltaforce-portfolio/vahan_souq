@@ -72,6 +72,18 @@ CI (`.github/workflows/ci.yml`) runs lint, type-check, tests, `npm audit` on pro
 builds (server mode and the GitHub Pages static export) on every pull request and push to `main`. Make the `verify`
 job a required check in branch protection for `main`.
 
+The demo is hosted on GitHub Pages at https://deltaforce-portfolio.github.io/vahan_souq/. Creating or pushing to a branch builds it
+(`.github/workflows/build-pages.yml`) and then publishes it (`deploy-pages.yml`):
+
+- `main` is the site itself.
+- Any other branch gets a public preview at `/preview/<branch>/`. A name with capitals, slashes or other symbols is simplified and
+  gets a short code, such as `feature/login` at `/preview/feature-login-<code>/`. Each "Deploy to GitHub Pages" run lists every
+  address in its summary.
+- Deleting a branch removes its preview. The 20 newest previews are kept, and a build expires after 90 days; to bring one
+  back, use Actions > Build for GitHub Pages > Run workflow.
+- A branch started before these workflows reached `main` gets a preview once `main` is merged into it.
+- All previews share one browser storage with the main site, so a login or change made in one shows up in the others.
+
 ## Environment variables
 
 See `.env.example`. All are optional in demo mode. `NEXT_PUBLIC_*` values are compiled into the browser bundle, so never
