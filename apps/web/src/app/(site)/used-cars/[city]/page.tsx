@@ -8,6 +8,8 @@ import { ListingSkeleton } from "@/components/common/feedback/page-loader";
 import { CARS, CITIES } from "@/lib/mock/data";
 import { carHref, formatPriceShort } from "@/lib/utils/format";
 import { absoluteUrl, jsonLd, openGraph } from "@/lib/config/site";
+import { ALL_SERVICES_LIVE } from "@/lib/config/launch";
+import { comingSoonMetadata, untilLaunch } from "@/components/coming-soon/coming-soon";
 
 /**
  * Server-rendered city landing page (/used-cars/chennai). Unlike /used-cars, whose results load in the browser,
@@ -42,6 +44,7 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  if (!ALL_SERVICES_LIVE) return comingSoonMetadata("buy");
   const { city: slug } = await params;
   const d = cityData(slug);
   if (!d) return { title: "City not found", robots: { index: false } };
@@ -55,7 +58,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default function CityPage({ params }: Props) {
+export default untilLaunch("buy", CityPage);
+
+function CityPage({ params }: Props) {
   return (
     <Suspense fallback={<ListingSkeleton />}>
       <CityContent params={params} />

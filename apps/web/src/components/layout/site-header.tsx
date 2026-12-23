@@ -10,11 +10,13 @@ import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/store/auth-store";
 import { signOut } from "@/lib/api/auth";
 import { cn } from "@/lib/utils/format";
+import { ALL_SERVICES_LIVE } from "@/lib/config/launch";
+import { SoonGroup, SoonMenu } from "./soon-menu";
 import { ThemeToggle } from "./theme-toggle";
 
 type NavItem = { href: string; label: string; match: string[]; wide?: boolean };
 
-const NAV: NavItem[] = [
+const LIVE_NAV: NavItem[] = [
   { href: "/book", label: "Book PDI", match: ["/book", "/sample-report"] },
   { href: "/marketplace", label: "Buy car", match: ["/marketplace", "/used-cars", "/compare"] },
   { href: "/sell", label: "Sell car", match: ["/sell"] },
@@ -23,6 +25,15 @@ const NAV: NavItem[] = [
   { href: "/guides", label: "Guides", match: ["/guides"], wide: true },
   { href: "/become-dealer", label: "For dealers", match: ["/become-dealer"] },
 ];
+
+/** Until every service opens: what visitors can use today. The rest is in ./soon-menu. */
+const LAUNCH_NAV: NavItem[] = [
+  { href: "/book", label: "Book PDI", match: ["/book"] },
+  { href: "/sample-report", label: "Sample report", match: ["/sample-report"] },
+  { href: "/guides", label: "Guides", match: ["/guides"] },
+];
+
+const NAV = ALL_SERVICES_LIVE ? LIVE_NAV : LAUNCH_NAV;
 
 const isActive = (n: NavItem, path: string) => n.match.some((m) => path === m || path.startsWith(`${m}/`));
 
@@ -68,7 +79,7 @@ export function SiteHeader() {
       <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center gap-3 px-4 sm:gap-8">
         <Logo className="shrink-0 max-[359px]:text-lg" />
 
-        <nav aria-label="Main" className="hidden flex-1 items-center justify-center gap-7 lg:flex">
+        <nav aria-label="Main" className={cn("hidden flex-1 items-center justify-center", ALL_SERVICES_LIVE ? "gap-7" : "gap-9", "lg:flex")}>
           {NAV.map((n) => {
             const active = isActive(n, pathname);
             return (
@@ -93,12 +104,15 @@ export function SiteHeader() {
               </Link>
             );
           })}
+          {!ALL_SERVICES_LIVE && <SoonMenu pathname={pathname} />}
         </nav>
 
         <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2 lg:ml-0">
-          <Link href="/used-cars" aria-label="Search cars" className="grid h-10 w-10 place-items-center rounded-full text-foreground/80 transition-colors hover:bg-surface hover:text-foreground">
-            <Search className="h-[18px] w-[18px]" />
-          </Link>
+          {ALL_SERVICES_LIVE && (
+            <Link href="/used-cars" aria-label="Search cars" className="grid h-10 w-10 place-items-center rounded-full text-foreground/80 transition-colors hover:bg-surface hover:text-foreground">
+              <Search className="h-[18px] w-[18px]" />
+            </Link>
+          )}
           <ThemeToggle />
           <Link href="/#faq" className="hidden h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-foreground/80 transition-colors hover:bg-surface hover:text-foreground md:inline-flex lg:hidden xl:inline-flex">
             <Phone className="h-4 w-4" aria-hidden /> Help
@@ -163,6 +177,7 @@ export function SiteHeader() {
                 </Link>
               );
             })}
+            {!ALL_SERVICES_LIVE && <SoonGroup pathname={pathname} onNavigate={() => setOpen(false)} />}
           </nav>
           <div className="mt-1 grid grid-cols-2 gap-2 border-t border-border px-1 pt-3 md:hidden">
             <Link href="/#faq" onClick={() => setOpen(false)} className="flex h-11 items-center justify-center gap-2 rounded-full bg-background text-sm font-medium">

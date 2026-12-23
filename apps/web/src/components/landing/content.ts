@@ -5,6 +5,7 @@
  * Anything illustrative (sample readings, sample checkpoint results) is labelled "sample" where it is shown.
  */
 import type { ServiceId } from "@/lib/schemas/service-request";
+import { ALL_SERVICES_LIVE } from "@/lib/config/launch";
 
 export const IQ_FEE = "₹1,299";
 export const CHECKPOINTS = 260;
@@ -33,7 +34,7 @@ export const SERVICES_INDEX: { code: string; id: string; title: string; who: str
     title: "IQ Certified marketplace",
     who: "Looking for a car",
     get: "Used cars with the 260-point report attached, EMI calculator, OTP-verified enquiries",
-    cta: { label: "Browse", href: "/marketplace" },
+    cta: { label: ALL_SERVICES_LIVE ? "Browse" : "Coming soon", href: "/marketplace" },
   },
   {
     code: "LOAN",
@@ -41,7 +42,7 @@ export const SERVICES_INDEX: { code: string; id: string; title: string; who: str
     title: "Car loans",
     who: "Financing a new or used car",
     get: "Eligibility check, one-time document upload, live application status",
-    cta: { label: "Ask", href: "/loans" },
+    cta: { label: ALL_SERVICES_LIVE ? "Ask" : "Coming soon", href: "/loans" },
   },
   {
     code: "INS",
@@ -49,7 +50,7 @@ export const SERVICES_INDEX: { code: string; id: string; title: string; who: str
     title: "Motor insurance",
     who: "New policy or renewal",
     get: "Quotes and payment links delivered to your dashboard",
-    cta: { label: "Quote", href: "/insurance" },
+    cta: { label: ALL_SERVICES_LIVE ? "Quote" : "Coming soon", href: "/insurance" },
   },
 ];
 
@@ -108,7 +109,11 @@ export const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "What does IQ Certified mean?",
-    a: `The car has passed a 260-point inspection by a Vahan Souq engineer and the report has been approved by our team. Certified cars carry the IQ CERTIFIED badge on the marketplace with the report attached. Certification costs ${IQ_FEE} + GST per car.`,
+    a: `The car has passed a 260-point inspection by a Vahan Souq engineer and the report has been approved by our team. ${
+      ALL_SERVICES_LIVE
+        ? `Certified cars carry the IQ CERTIFIED badge on the marketplace with the report attached. Certification costs ${IQ_FEE} + GST per car.`
+        : `When our marketplace opens after launch, certified cars will carry the IQ CERTIFIED badge with the report attached. Certification will cost ${IQ_FEE} + GST per car.`
+    }`,
   },
   {
     q: "How do I receive the inspection report?",
@@ -118,10 +123,15 @@ export const FAQS: { q: string; a: string }[] = [
     q: "How can I pay?",
     a: "Online with UPI, debit or credit cards, or netbanking. A GST invoice is generated for every payment.",
   },
-  {
-    q: "Do you help with car loans and insurance?",
-    a: "Yes. Request a new or used car loan, or a new or renewal insurance policy. Upload your documents and track the status from your dashboard.",
-  },
+  ALL_SERVICES_LIVE
+    ? {
+        q: "Do you help with car loans and insurance?",
+        a: "Yes. Request a new or used car loan, or a new or renewal insurance policy. Upload your documents and track the status from your dashboard.",
+      }
+    : {
+        q: "Can I buy or sell a car, or get a loan or insurance here?",
+        a: "Not yet. Those open after our launch. Until then you can book an inspection for a car you found anywhere.",
+      },
 ];
 
 export const DEFAULT_SERVICE: ServiceId = "PDI_NEW";

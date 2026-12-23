@@ -44,6 +44,18 @@ cookie therefore stays first-party. The access token lives in memory only, and t
 | Dashboard | Admin: KPIs, dealer KYC approvals with plan, car approval queue, PDI bookings with status moves, featured-placement requests · Dealer: KPIs, plan usage, lead inbox (masked phone with View, status moves, "waiting" flag on new leads over an hour old), inventory, per-car views and enquiries with "Ask to feature" · Engineer: KPIs, jobs with accept/decline and navigation · Customer: PDI bookings, my garage (insurance / PUC / service due-date reminders), saved searches with new-match counts |
 | Buyer extras | Recently viewed cars (this browser), test-drive day and time picker, WhatsApp share on car and compare pages, "Get a loan for this car" (opens `/loans` with the price filled in), loan eligibility checker on `/loans`. The demo endpoints for these live in `src/lib/mock/extras.ts` |
 
+## Services that open after launch
+
+Only inspections are open at launch. Buying (`/marketplace`, `/used-cars/*`, `/compare`), selling (`/sell`), dealer sign-up
+(`/become-dealer`), loans (`/loans`) and insurance (`/insurance`) are built but closed. Until then they show "Coming soon", and
+links, call-back options and customer dashboard items that need them are hidden or labelled. The switch is
+`NEXT_PUBLIC_ALL_SERVICES_LIVE`, read in `src/lib/config/launch.ts`:
+
+- **To open them:** build with `NEXT_PUBLIC_ALL_SERVICES_LIVE=1`. For GitHub Pages, change it in `.github/workflows/build-pages.yml`;
+  on another host, set it as an environment variable and rebuild.
+- **To work on them now:** put it in `.env.local` and restart the dev server.
+- Staff dashboards (admin, dealer, engineer) are not affected.
+
 ## Next build steps
 
 - Dealer: 5-step add-car wizard with direct-to-R2 photo upload, KYC upload, bulk upload, Kanban view, test-drive calendar.

@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import { Block, LinkRow, PageHeader } from "@/components/legal/kit";
 import { CHECKPOINTS, IQ_FEE, MODULES } from "@/components/landing/content";
 import { SITE_NAME, absoluteUrl, jsonLd, openGraph } from "@/lib/config/site";
+import { ALL_SERVICES_LIVE } from "@/lib/config/launch";
 
 export const metadata: Metadata = {
-  title: { absolute: `About ${SITE_NAME}: Car Inspections & Certified Used Cars` },
-  description:
-    "Vahan Souq inspects new and used cars on 260 checkpoints, lists IQ Certified cars from verified dealers, and helps with car loans and motor insurance.",
+  title: { absolute: `About ${SITE_NAME}: Car Inspections${ALL_SERVICES_LIVE ? " & Certified Used Cars" : " Before You Pay"}` },
+  description: ALL_SERVICES_LIVE
+    ? "Vahan Souq inspects new and used cars on 260 checkpoints, lists IQ Certified cars from verified dealers, and helps with car loans and motor insurance."
+    : "Vahan Souq inspects new and used cars on 260 checkpoints, so you know the car before you pay. Buying, selling, car loans and motor insurance are coming soon.",
   alternates: { canonical: "/about" },
   openGraph: openGraph("/about"),
 };
@@ -19,22 +21,22 @@ const SERVICES = [
     cta: "Book an inspection",
   },
   {
-    title: "IQ Certified marketplace",
-    body: `Used cars from dealers and owners. Cars that pass our ${CHECKPOINTS}-point inspection carry the IQ CERTIFIED badge, with the report attached to the listing.`,
+    title: ALL_SERVICES_LIVE ? "IQ Certified marketplace" : "IQ Certified marketplace (coming soon)",
+    body: `${ALL_SERVICES_LIVE ? "" : "Opens after our launch. "}Used cars from dealers and owners. Cars that pass our ${CHECKPOINTS}-point inspection carry the IQ CERTIFIED badge, with the report attached to the listing.`,
     href: "/marketplace",
-    cta: "Browse cars",
+    cta: ALL_SERVICES_LIVE ? "Browse cars" : "What to expect",
   },
   {
-    title: "Car loans",
-    body: "Estimate your EMI, check eligibility before the paperwork, upload documents once and follow the application. The lender makes the decision.",
+    title: ALL_SERVICES_LIVE ? "Car loans" : "Car loans (coming soon)",
+    body: (ALL_SERVICES_LIVE ? "" : "Opens after our launch. ") + "Estimate your EMI, check eligibility before the paperwork, upload documents once and follow the application. The lender makes the decision.",
     href: "/loans",
-    cta: "Ask about a loan",
+    cta: ALL_SERVICES_LIVE ? "Ask about a loan" : "What to expect",
   },
   {
-    title: "Motor insurance",
-    body: "A new policy or a renewal. Quotes and payment links come to your dashboard. The insurer decides the cover and the premium.",
+    title: ALL_SERVICES_LIVE ? "Motor insurance" : "Motor insurance (coming soon)",
+    body: (ALL_SERVICES_LIVE ? "" : "Opens after our launch. ") + "A new policy or a renewal. Quotes and payment links come to your dashboard. The insurer decides the cover and the premium.",
     href: "/insurance",
-    cta: "Get a quote",
+    cta: ALL_SERVICES_LIVE ? "Get a quote" : "What to expect",
   },
 ];
 
@@ -49,24 +51,26 @@ const STEPS = [
 const AUDIENCES = [
   {
     title: "Buying a car",
-    body: "Get a new car checked before you sign for delivery, or a used car checked before you pay. Or pick a car that already has its report on the marketplace.",
+    body: "Get a new car checked before you sign for delivery, or a used car checked before you pay." + (ALL_SERVICES_LIVE ? " Or pick a car that already has its report on the marketplace." : ""),
     links: [
       { href: "/book", label: "Book an inspection" },
-      { href: "/marketplace", label: "Browse the marketplace" },
+      ALL_SERVICES_LIVE ? { href: "/marketplace", label: "Browse the marketplace" } : { href: "/sample-report", label: "See a sample report" },
     ],
   },
   {
-    title: "Selling your own car",
-    body: `List your car on the marketplace. You can add IQ Certification for ${IQ_FEE} + GST, so buyers see an independent report.`,
-    links: [{ href: "/sell", label: "Sell your car" }],
+    title: ALL_SERVICES_LIVE ? "Selling your own car" : "Selling your own car (coming soon)",
+    body: `${ALL_SERVICES_LIVE ? "" : "Opens after our launch. "}List your car on the marketplace. You can add IQ Certification for ${IQ_FEE} + GST, so buyers see an independent report.`,
+    links: [{ href: "/sell", label: ALL_SERVICES_LIVE ? "Sell your car" : "What to expect" }],
   },
   {
-    title: "Running a dealership",
-    body: "List your stock, get OTP-verified enquiries in one inbox, and certify cars one by one. Dealer accounts go live after a KYC check.",
-    links: [
-      { href: "/become-dealer", label: "Become a dealer" },
-      { href: "/login", label: "Dealer sign in" },
-    ],
+    title: ALL_SERVICES_LIVE ? "Running a dealership" : "Running a dealership (coming soon)",
+    body: (ALL_SERVICES_LIVE ? "" : "Opens after our launch. ") + "List your stock, get OTP-verified enquiries in one inbox, and certify cars one by one. Dealer accounts go live after a KYC check.",
+    links: ALL_SERVICES_LIVE
+      ? [
+          { href: "/become-dealer", label: "Become a dealer" },
+          { href: "/login", label: "Dealer sign in" },
+        ]
+      : [{ href: "/become-dealer", label: "What to expect" }],
   },
 ];
 
@@ -91,10 +95,14 @@ export default function AboutPage() {
             <span className="text-accent">before</span> you sign.
           </>
         }
-        lede={`Vahan Souq helps you buy, sell and finance a car with the facts in front of you. Our engineers inspect cars on ${CHECKPOINTS} checkpoints, our marketplace shows that report next to the price, and we help you apply for a loan or an insurance policy. Our listings and guides focus on Chennai and Tamil Nadu.`}
+        lede={
+          ALL_SERVICES_LIVE
+            ? `Vahan Souq helps you buy, sell and finance a car with the facts in front of you. Our engineers inspect cars on ${CHECKPOINTS} checkpoints, our marketplace shows that report next to the price, and we help you apply for a loan or an insurance policy. Our listings and guides focus on Chennai and Tamil Nadu.`
+            : `Vahan Souq helps you pay for a car with the facts in front of you. Our engineers inspect new and used cars on ${CHECKPOINTS} checkpoints and you get the full report. Buying, selling, loans and insurance here are coming soon. Our guides focus on Chennai and Tamil Nadu.`
+        }
       />
 
-      <Block id="what-we-do" title="What we do." intro="Four services that fit together. You can use any one of them on its own.">
+      <Block id="what-we-do" title="What we do." intro={ALL_SERVICES_LIVE ? "Four services that fit together. You can use any one of them on its own." : "Inspections are open today. The other three open after our launch."}>
         <div className="grid gap-px overflow-hidden rounded-[1.75rem] bg-foreground/10 md:grid-cols-2">
           {SERVICES.map((s) => (
             <div key={s.title} className="flex flex-col bg-surface p-6 sm:p-8">
@@ -159,8 +167,8 @@ export default function AboutPage() {
           {[
             "We report what we find, including the faults. A report is released only after our team has reviewed it.",
             "PDI prices depend on the vehicle segment, so we confirm the price for your car instead of publishing one that may not apply.",
-            "Dealers are KYC-verified before their cars go live, and buyers verify their mobile number with an OTP before an enquiry reaches a dealer.",
-            "On loans and insurance, the lender or insurer makes the decision. We help you apply and keep you updated.",
+            ...(ALL_SERVICES_LIVE ? ["Dealers are KYC-verified before their cars go live, and buyers verify their mobile number with an OTP before an enquiry reaches a dealer."] : []),
+            ...(ALL_SERVICES_LIVE ? ["On loans and insurance, the lender or insurer makes the decision. We help you apply and keep you updated."] : []),
           ].map((t) => (
             <li key={t} className="flex gap-3">
               <span className="mt-[0.6rem] h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden />

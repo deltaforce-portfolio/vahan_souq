@@ -7,6 +7,7 @@ import { ArrowRight, Check } from "lucide-react";
 import { Suspense } from "react";
 import type { ServiceId } from "@/lib/schemas/service-request";
 import { cn } from "@/lib/utils/format";
+import { ALL_SERVICES_LIVE, isServiceOpen } from "@/lib/config/launch";
 import { DEFAULT_SERVICE, IQ_FEE } from "./content";
 import { PlateInput } from "./plate";
 import { FromUrl, useServiceRequest } from "./request-form";
@@ -66,8 +67,8 @@ export function CallBackForm() {
 
       <fieldset className="mt-5 min-w-0">
         <legend className="mb-1.5 text-sm font-medium">What do you need?</legend>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {(Object.keys(TILES) as ServiceId[]).map((id) => {
+        <div className={cn("grid grid-cols-2 gap-2", ALL_SERVICES_LIVE && "sm:grid-cols-4")}>
+          {(Object.keys(TILES) as ServiceId[]).filter(isServiceOpen).map((id) => {
             const on = service === id;
             return (
               <label

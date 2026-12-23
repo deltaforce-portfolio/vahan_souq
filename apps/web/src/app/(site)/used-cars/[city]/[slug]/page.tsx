@@ -6,6 +6,8 @@ import { carHref, formatKm, formatPriceShort, ownerLabel, titleCase } from "@/li
 import { absoluteAsset, absoluteUrl, jsonLd, openGraph } from "@/lib/config/site";
 import { CarSkeleton } from "@/components/common/feedback/page-loader";
 import { CarView } from "@/components/car/car-view";
+import { ALL_SERVICES_LIVE } from "@/lib/config/launch";
+import { comingSoonMetadata, untilLaunch } from "@/components/coming-soon/coming-soon";
 
 type Props = { params: Promise<{ city: string; slug: string }> };
 
@@ -15,6 +17,7 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  if (!ALL_SERVICES_LIVE) return comingSoonMetadata("buy");
   const { slug } = await params;
   const car = await getPublicCar(slug);
   if (!car) return { title: "Car not found", robots: { index: false } };
@@ -33,7 +36,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default function CarPage({ params }: Props) {
+export default untilLaunch("buy", CarPage);
+
+function CarPage({ params }: Props) {
   return (
     <Suspense fallback={<CarPageSkeleton />}>
       <CarPageContent params={params} />

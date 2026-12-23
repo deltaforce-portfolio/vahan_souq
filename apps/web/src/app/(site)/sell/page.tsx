@@ -5,16 +5,19 @@ import { SELL_FAQS, SELL_POINTS, SELL_SERVICES } from "@/components/sell/content
 import { SellDocs, SellPaths, SellSteps } from "@/components/sell/sections";
 import { ValuationSlip } from "@/components/sell/valuation-slip";
 import { SITE_NAME, jsonLd, openGraph } from "@/lib/config/site";
+import { launchMetadata, untilLaunch } from "@/components/coming-soon/coming-soon";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = launchMetadata("sell", {
   title: { absolute: `Sell Your Car: Free Price Estimate & IQ Certification | ${SITE_NAME}` },
   description:
     "Get a free rough price for your car in seconds, have it IQ Certified for ₹1,299 + GST, and list it on Vahan Souq for OTP-verified buyers.",
   alternates: { canonical: "/sell" },
   openGraph: openGraph("/sell"),
-};
+});
 
-export default function SellPage() {
+export default untilLaunch("sell", SellPage);
+
+function SellPage() {
   return (
     <div className="max-lg:[&>section[id]]:pt-16 max-lg:[&>section[id]>div:last-child]:mt-7">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqJsonLd(SELL_FAQS)) }} />

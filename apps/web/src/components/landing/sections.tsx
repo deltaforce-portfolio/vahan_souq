@@ -9,6 +9,8 @@ import { ArrowRight, ArrowUpRight, CalendarCheck, Check, ClipboardCheck, FileTex
 import { Photo } from "@/components/common/photo";
 import { cutout, type CutoutKey } from "@/lib/config/cutouts";
 import { cn } from "@/lib/utils/format";
+import { ALL_SERVICES_LIVE } from "@/lib/config/launch";
+import { SoonPill } from "@/components/coming-soon/soon-pill";
 import { CHECKPOINTS, FAQS, IQ_FEE, MODULES, SAMPLE_FLAGS, SAMPLE_PAINT, SELLER_ROWS, SERVICES_INDEX, TRACK } from "./content";
 import { CallBackForm } from "./call-back-form";
 import { PlateStart } from "./plate";
@@ -84,7 +86,7 @@ export function LandingHero() {
           </h1>
           <p className="mt-8 max-w-xl text-lg leading-relaxed text-foreground/70">
             A Vahan Souq engineer inspects the car before you pay for it: new cars at the showroom or stockyard, used cars wherever the seller has them. You get the full
-            report. Then buy, sell, finance and insure here too.
+            report. {ALL_SERVICES_LIVE ? "Then buy, sell, finance and insure here too." : "Buying, selling, loans and insurance are coming soon."}
           </p>
         </div>
         <div className="rounded-[1.75rem] bg-surface p-5 sm:p-6">
@@ -499,9 +501,10 @@ function ReceiptLine({ label, value, strong }: { label: string; value: string; s
 export function IqCertified() {
   return (
     <section id="iq-certified" className="mx-auto max-w-7xl scroll-mt-24 px-4 pt-24">
-      <SectionHead n="05" label="IQ Certified" title="A badge buyers can open and read.">
-        Sellers and dealers can have a car inspected before it is listed. Once our team approves the 260-point report, the car carries the IQ CERTIFIED badge on the
-        marketplace, and the report is one tap away for every buyer.
+      <SectionHead n="05" label={ALL_SERVICES_LIVE ? "IQ Certified" : "Coming soon"} title="A badge buyers can open and read.">
+        {ALL_SERVICES_LIVE
+          ? "Sellers and dealers can have a car inspected before it is listed. Once our team approves the 260-point report, the car carries the IQ CERTIFIED badge on the marketplace, and the report is one tap away for every buyer."
+          : "IQ Certification opens with our marketplace, after launch. Sellers and dealers will have a car inspected before it is listed. Once our team approves the 260-point report, the car carries the IQ CERTIFIED badge and every buyer can read the report."}
       </SectionHead>
 
       <div className="mt-12 grid gap-10 lg:ml-[15rem] lg:grid-cols-[1fr_1fr] lg:items-center">
@@ -538,13 +541,19 @@ export function IqCertified() {
           <p className="font-mono text-[clamp(3.5rem,8vw,6rem)] font-bold leading-none tracking-[-0.06em]">{IQ_FEE}</p>
           <p className="mt-2 text-muted">per car, plus GST</p>
           <div className="mt-8 flex flex-col gap-3 whitespace-nowrap sm:flex-row sm:flex-wrap">
-            <Link href="/?service=IQ_CERTIFICATION#call-back" className="group inline-flex h-14 items-center justify-between gap-6 rounded-full bg-accent pl-6 pr-1.5 font-semibold text-white transition-colors hover:bg-accent-hover">
-              Certify my car
-              <span className="grid h-11 w-11 place-items-center rounded-full bg-white/15"><ArrowRight className="h-5 w-5" aria-hidden /></span>
-            </Link>
-            <Link href="/used-cars?certified=true" className="inline-flex h-14 items-center justify-center rounded-full border border-foreground/20 px-6 font-semibold transition-colors hover:border-foreground">
-              See certified cars
-            </Link>
+            {ALL_SERVICES_LIVE ? (
+              <>
+                <Link href="/?service=IQ_CERTIFICATION#call-back" className="group inline-flex h-14 items-center justify-between gap-6 rounded-full bg-accent pl-6 pr-1.5 font-semibold text-white transition-colors hover:bg-accent-hover">
+                  Certify my car
+                  <span className="grid h-11 w-11 place-items-center rounded-full bg-white/15"><ArrowRight className="h-5 w-5" aria-hidden /></span>
+                </Link>
+                <Link href="/used-cars?certified=true" className="inline-flex h-14 items-center justify-center rounded-full border border-foreground/20 px-6 font-semibold transition-colors hover:border-foreground">
+                  See certified cars
+                </Link>
+              </>
+            ) : (
+              <SoonPill />
+            )}
           </div>
         </div>
       </div>
@@ -599,10 +608,14 @@ function SellerPicker() {
               </div>
             ))}
           </dl>
-          <Link href={k.href} className="mt-2 flex h-14 items-center justify-between rounded-full bg-accent pl-6 pr-1.5 font-semibold text-white transition-colors hover:bg-accent-hover">
-            {k.cta}
-            <span className="grid h-11 w-11 place-items-center rounded-full bg-white/15" aria-hidden><ArrowRight className="h-5 w-5" /></span>
-          </Link>
+          {ALL_SERVICES_LIVE ? (
+            <Link href={k.href} className="mt-2 flex h-14 items-center justify-between rounded-full bg-accent pl-6 pr-1.5 font-semibold text-white transition-colors hover:bg-accent-hover">
+              {k.cta}
+              <span className="grid h-11 w-11 place-items-center rounded-full bg-white/15" aria-hidden><ArrowRight className="h-5 w-5" /></span>
+            </Link>
+          ) : (
+            <SoonPill className="mt-2 w-full" />
+          )}
         </div>
       ))}
     </div>
@@ -612,7 +625,9 @@ function SellerPicker() {
 export function Sellers() {
   return (
     <section id="sell" className="mx-auto max-w-7xl scroll-mt-24 px-4 pt-24">
-      <SectionHead n="06" label="Selling" title="One car or a whole showroom." />
+      <SectionHead n="06" label={ALL_SERVICES_LIVE ? "Selling" : "Coming soon"} title="One car or a whole showroom.">
+        {!ALL_SERVICES_LIVE && "Selling opens after our launch. This is how it will work for owners and dealers."}
+      </SectionHead>
       <SellerPicker />
       <ScrollArea label="Car owner and dealer compared" className="mt-10 hidden sm:block lg:ml-[15rem]">
         <table className="w-full min-w-[36rem] border-collapse text-left text-sm">
@@ -632,17 +647,19 @@ export function Sellers() {
               </tr>
             ))}
           </tbody>
-          <tfoot>
-            <tr>
-              <td />
-              <td className="pr-4 pt-6">
-                <Link href="/sell" className="inline-flex items-center gap-2 font-semibold hover:text-accent pointer-coarse:py-3">Sell my car <ArrowUpRight className="h-4 w-4" aria-hidden /></Link>
-              </td>
-              <td className="pt-6">
-                <Link href="/become-dealer" className="inline-flex items-center gap-2 font-semibold hover:text-accent pointer-coarse:py-3">Become a dealer <ArrowUpRight className="h-4 w-4" aria-hidden /></Link>
-              </td>
-            </tr>
-          </tfoot>
+          {ALL_SERVICES_LIVE && (
+            <tfoot>
+              <tr>
+                <td />
+                <td className="pr-4 pt-6">
+                  <Link href="/sell" className="inline-flex items-center gap-2 font-semibold hover:text-accent pointer-coarse:py-3">Sell my car <ArrowUpRight className="h-4 w-4" aria-hidden /></Link>
+                </td>
+                <td className="pt-6">
+                  <Link href="/become-dealer" className="inline-flex items-center gap-2 font-semibold hover:text-accent pointer-coarse:py-3">Become a dealer <ArrowUpRight className="h-4 w-4" aria-hidden /></Link>
+                </td>
+              </tr>
+            </tfoot>
+          )}
         </table>
       </ScrollArea>
     </section>

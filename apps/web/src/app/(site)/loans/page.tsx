@@ -8,16 +8,19 @@ import { EligibilityChecker } from "@/components/finance/eligibility";
 import { LOAN_CHECKS, LOAN_DOCS, LOAN_FAQS, LOAN_POINTS, LOAN_SERVICES, LOAN_STEPS } from "@/components/finance/content";
 import { RequestForm } from "@/components/landing/request-form";
 import { SITE_NAME, jsonLd, openGraph } from "@/lib/config/site";
+import { launchMetadata, untilLaunch } from "@/components/coming-soon/coming-soon";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = launchMetadata("loans", {
   title: { absolute: `Car Loans for New & Used Cars, EMI Calculator | ${SITE_NAME}` },
   description:
     "Request a new or used car loan: estimate your EMI, check eligibility before the paperwork, upload documents once and track it on your dashboard.",
   alternates: { canonical: "/loans" },
   openGraph: openGraph("/loans"),
-};
+});
 
-export default function LoansPage() {
+export default untilLaunch("loans", LoansPage);
+
+function LoansPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqJsonLd(LOAN_FAQS)) }} />

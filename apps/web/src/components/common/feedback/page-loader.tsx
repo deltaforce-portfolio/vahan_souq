@@ -13,6 +13,7 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils/format";
 import { BASE_PATH } from "@/lib/utils/asset";
+import { ALL_SERVICES_LIVE } from "@/lib/config/launch";
 import { registerSkeleton, useProgress } from "@/lib/utils/nav-progress";
 
 /** Wrapper for every skeleton: delayed fade-in, one shared pulse, screen-reader status, holds the progress bar. */
@@ -260,6 +261,7 @@ export function RouteSkeleton() {
   }
   const path = target.replace(/\/+$/, "") || "/";
   if (path === "/") return <HomeSkeleton />;
+  if (!ALL_SERVICES_LIVE) return <PageLoader />; // the skeletons below are shaped like pages that aren't open yet
   if (path === "/marketplace") return <MarketplaceSkeleton />;
   if (path === "/used-cars") return <ListingSkeleton />;
   if (/^\/used-cars\/[^/]+\/[^/]+$/.test(path)) return <CarSkeleton />;

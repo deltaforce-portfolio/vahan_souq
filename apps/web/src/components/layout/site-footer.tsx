@@ -3,6 +3,7 @@ import { ArrowUp, ArrowUpRight, Check, Plus } from "lucide-react";
 import { Logo } from "./site-header";
 import { BUDGETS } from "@/lib/config/constants";
 import { CARS, CITIES } from "@/lib/mock/data";
+import { ALL_SERVICES_LIVE } from "@/lib/config/launch";
 
 function budgetHref(b: (typeof BUDGETS)[number]) {
   const p = new URLSearchParams();
@@ -12,8 +13,9 @@ function budgetHref(b: (typeof BUDGETS)[number]) {
 }
 
 type FooterLink = { href: string; label: string };
+type FooterGroup = { title: string; links: FooterLink[] };
 
-const COLS: { title: string; links: FooterLink[] }[] = [
+const LIVE_COLS: FooterGroup[] = [
   {
     title: "Services",
     links: [
@@ -53,10 +55,50 @@ const COLS: { title: string; links: FooterLink[] }[] = [
   },
 ];
 
+/** Until every service opens, one group says what is on the way. */
+const SOON_COLS: FooterGroup[] = [
+  {
+    title: "Services",
+    links: [
+      { href: "/book", label: "Book a PDI" },
+      { href: "/sample-report", label: "Sample report" },
+      { href: "/guides", label: "Buying guides" },
+    ],
+  },
+  {
+    title: "Coming soon",
+    links: [
+      { href: "/marketplace", label: "Buy a car" },
+      { href: "/sell", label: "Sell your car" },
+      { href: "/loans", label: "Car loans" },
+      { href: "/insurance", label: "Motor insurance" },
+      { href: "/#iq-certified", label: "IQ Certification" },
+      { href: "/become-dealer", label: "For dealers" },
+    ],
+  },
+  {
+    title: "Account",
+    links: [
+      { href: "/login", label: "Log in" },
+      { href: "/login?as=staff", label: "Staff login" },
+    ],
+  },
+  {
+    title: "Help",
+    links: [
+      { href: "/about", label: "About us" },
+      { href: "/contact", label: "Contact" },
+      { href: "/#faq", label: "FAQ" },
+    ],
+  },
+];
+
+const COLS = ALL_SERVICES_LIVE ? LIVE_COLS : SOON_COLS;
+
 const live = CARS.filter((c) => c.status === "LIVE" || c.status === "BOOKED");
 
 /** Shortcut searches, shown as compact chips rather than long columns. */
-const BROWSE: { title: string; links: FooterLink[] }[] = [
+const LIVE_BROWSE: FooterGroup[] = [
   { title: "Budget", links: BUDGETS.map((b) => ({ href: budgetHref(b), label: b.label })) },
   {
     title: "Fuel & gearbox",
@@ -74,7 +116,11 @@ const BROWSE: { title: string; links: FooterLink[] }[] = [
   },
 ];
 
-const POINTS = ["260-point inspection", "IQ Certified listings", "Loans and insurance in one place"];
+const BROWSE = ALL_SERVICES_LIVE ? LIVE_BROWSE : [];
+
+const POINTS = ALL_SERVICES_LIVE
+  ? ["260-point inspection", "IQ Certified listings", "Loans and insurance in one place"]
+  : ["260-point inspection", "Every report reviewed by our team", "PDF and web link you can share"];
 
 const LEGAL: FooterLink[] = [
   { href: "/privacy", label: "Privacy" },
@@ -116,20 +162,22 @@ function CompactFooter() {
           </ul>
         </FoldGroup>
       ))}
-      <FoldGroup title="Browse used cars">
-        {BROWSE.map((g) => (
-          <div key={g.title} className="pb-2">
-            <p className="text-xs text-white/60">{g.title}</p>
-            <ul className="flex flex-wrap gap-x-5">
-              {g.links.map((l) => (
-                <li key={l.href}>
-                  <Link href={l.href} className="flex min-h-11 items-center hover:text-white">{l.label}</Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </FoldGroup>
+      {BROWSE.length > 0 && (
+        <FoldGroup title="Browse used cars">
+          {BROWSE.map((g) => (
+            <div key={g.title} className="pb-2">
+              <p className="text-xs text-white/60">{g.title}</p>
+              <ul className="flex flex-wrap gap-x-5">
+                {g.links.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} className="flex min-h-11 items-center hover:text-white">{l.label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </FoldGroup>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-x-4 border-t border-white/10 pt-1 text-xs">
         <ul className="flex gap-x-5">
           {LEGAL.map((l) => (
@@ -162,8 +210,8 @@ export function SiteFooter() {
               <Link href="/book" className="inline-flex h-12 items-center gap-2 rounded-full bg-accent px-6 text-sm font-semibold text-white transition-colors hover:bg-accent-hover">
                 Book a PDI <ArrowUpRight className="h-4 w-4" aria-hidden />
               </Link>
-              <Link href="/used-cars" className="inline-flex h-12 items-center rounded-full border border-white/20 px-6 text-sm font-semibold text-white transition-colors hover:border-white/50">
-                Browse cars
+              <Link href={ALL_SERVICES_LIVE ? "/used-cars" : "/sample-report"} className="inline-flex h-12 items-center rounded-full border border-white/20 px-6 text-sm font-semibold text-white transition-colors hover:border-white/50">
+                {ALL_SERVICES_LIVE ? "Browse cars" : "See a sample report"}
               </Link>
             </div>
           </div>
@@ -173,7 +221,7 @@ export function SiteFooter() {
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-10 px-4 py-12 text-sm sm:px-8 md:grid-cols-4 lg:grid-cols-[1.6fr_repeat(4,1fr)]">
           <div className="col-span-2 md:col-span-4 lg:col-span-1">
             <Logo onDark />
-            <p className="mt-4 max-w-xs leading-relaxed">Car inspections, IQ Certified used cars, car loans and motor insurance, from one team.</p>
+            <p className="mt-4 max-w-xs leading-relaxed">{ALL_SERVICES_LIVE ? "Car inspections, IQ Certified used cars, car loans and motor insurance, from one team." : "Car inspections before you pay, for new and used cars."}</p>
             <ul className="mt-5 space-y-2">
               {POINTS.map((p) => (
                 <li key={p} className="flex items-center gap-2.5">
@@ -198,28 +246,30 @@ export function SiteFooter() {
         </div>
 
         {/* browse used cars */}
-        <div className="mx-auto max-w-7xl px-4 sm:px-8">
-          <nav aria-label="Browse used cars" className="grid gap-4 rounded-3xl bg-white/[0.04] p-5 sm:p-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white">Browse used cars</p>
-            {BROWSE.map((g) => (
-              <div key={g.title} className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:gap-5">
-                <span className="w-32 shrink-0 text-xs text-white/60">{g.title}</span>
-                <ul className="flex flex-wrap gap-2">
-                  {g.links.map((l) => (
-                    <li key={l.href}>
-                      <Link href={l.href} className="inline-flex h-10 items-center rounded-full border border-white/10 px-3.5 text-[13px] sm:h-9 pointer-coarse:h-11 transition-colors hover:border-white/40 hover:text-white">
-                        {l.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </nav>
-        </div>
+        {BROWSE.length > 0 && (
+          <div className="mx-auto max-w-7xl px-4 sm:px-8">
+            <nav aria-label="Browse used cars" className="grid gap-4 rounded-3xl bg-white/[0.04] p-5 sm:p-6">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white">Browse used cars</p>
+              {BROWSE.map((g) => (
+                <div key={g.title} className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:gap-5">
+                  <span className="w-32 shrink-0 text-xs text-white/60">{g.title}</span>
+                  <ul className="flex flex-wrap gap-2">
+                    {g.links.map((l) => (
+                      <li key={l.href}>
+                        <Link href={l.href} className="inline-flex h-10 items-center rounded-full border border-white/10 px-3.5 text-[13px] sm:h-9 pointer-coarse:h-11 transition-colors hover:border-white/40 hover:text-white">
+                          {l.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </nav>
+          </div>
+        )}
 
         {/* bottom bar */}
-        <div className="mx-auto mt-10 max-w-7xl px-4 sm:px-8">
+        <div className={`mx-auto ${BROWSE.length > 0 ? "mt-10 " : ""}max-w-7xl px-4 sm:px-8`}>
           <div className="flex flex-col gap-4 border-t border-white/10 py-6 text-xs sm:flex-row sm:items-center sm:justify-between">
             <span>© Vahan Souq. All rights reserved.</span>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-3">

@@ -9,6 +9,7 @@ import { Ring } from "@/components/common/inspect/kit";
 import { Logo } from "@/components/layout/site-header";
 import { asset } from "@/lib/utils/asset";
 import { cn } from "@/lib/utils/format";
+import { ALL_SERVICES_LIVE } from "@/lib/config/launch";
 import { SectionHead, mono } from "../landing/sections";
 import { BRAKES, CHECKPOINTS, FLAGGED, OBD, REPORT_META, REPORT_MODULES, REPORT_PDF, ROAD_TEST, SAMPLE_PAINT, TYRES, countResults, resultOf, type Result } from "./content";
 
@@ -530,7 +531,7 @@ export function RoadTest() {
 export function NextSteps() {
   return (
     <div className="print:hidden">
-    <Section id="next" n="07" label="Next" title="Get this report for your car." intro="Book an engineer before you pay for a car, or browse used cars that already carry their report.">
+    <Section id="next" n="07" label="Next" title="Get this report for your car." intro={ALL_SERVICES_LIVE ? "Book an engineer before you pay for a car, or browse used cars that already carry their report." : "Book an engineer before you pay for a car."}>
       <div className="grid-paper rounded-[1.75rem] bg-surface p-6 sm:p-8">
         <ol className="max-w-xl border-t border-foreground/15">
           {[
@@ -549,9 +550,11 @@ export function NextSteps() {
             Book a PDI
             <span className="grid h-11 w-11 place-items-center rounded-full bg-white/15"><ArrowRight className="h-5 w-5" aria-hidden /></span>
           </Link>
-          <Link href="/used-cars?certified=true" className="inline-flex h-14 items-center justify-center rounded-full border border-foreground/20 px-6 font-semibold transition-colors hover:border-foreground">
-            See IQ Certified cars
-          </Link>
+          {ALL_SERVICES_LIVE && (
+            <Link href="/used-cars?certified=true" className="inline-flex h-14 items-center justify-center rounded-full border border-foreground/20 px-6 font-semibold transition-colors hover:border-foreground">
+              See IQ Certified cars
+            </Link>
+          )}
           <DownloadPdf className="h-14 border border-foreground/20 px-6 hover:border-foreground">Download sample PDF</DownloadPdf>
         </div>
       </div>

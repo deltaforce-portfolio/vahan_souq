@@ -278,7 +278,7 @@ export function CarView({ car }: { car: CarDetail }) {
 
       {/* mobile buy bar, sits above the bottom navigation */}
       <div className="h-20 lg:hidden" aria-hidden />
-      <div className="fixed inset-x-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-30 flex items-center gap-3 rounded-full bg-white p-1.5 pl-5 max-[359px]:gap-1.5 max-[359px]:pl-4 shadow-[0_12px_30px_rgba(0,0,0,0.18)] md:bottom-6 lg:hidden">
+      <div className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 flex items-center gap-3 rounded-full bg-white p-1.5 pl-5 max-[359px]:gap-1.5 max-[359px]:pl-4 shadow-[0_12px_30px_rgba(0,0,0,0.18)] md:bottom-6 lg:hidden">
         <div className="min-w-0 flex-1">
           <p className="truncate text-lg font-light leading-tight max-[359px]:text-base">{formatPriceShort(car.expectedPrice)}</p>
           {car.expectedPrice && <p className="text-xs text-muted">EMI {formatINR(Math.round(emi(car.expectedPrice * 0.8, 10.5, 60)))}/mo</p>}
@@ -288,7 +288,7 @@ export function CarView({ car }: { car: CarDetail }) {
       </div>
 
       {toast && (
-        <p role="status" className="fixed inset-x-4 bottom-[calc(10rem+env(safe-area-inset-bottom))] z-50 mx-auto w-fit rounded-full bg-foreground px-4 py-2 text-center text-sm text-white shadow-lg lg:bottom-8">
+        <p role="status" className="fixed inset-x-4 bottom-[calc(9.25rem+env(safe-area-inset-bottom))] z-50 mx-auto w-fit rounded-full bg-foreground px-4 py-2 text-center text-sm text-white shadow-lg lg:bottom-8">
           {toast}
         </p>
       )}

@@ -5,22 +5,25 @@ import { PlateStart, type PlateKind } from "@/components/landing/plate";
 import { RequestForm } from "@/components/landing/request-form";
 import { mono } from "@/components/landing/sections";
 import { SITE_NAME, jsonLd, openGraph } from "@/lib/config/site";
+import { launchMetadata, untilLaunch } from "@/components/coming-soon/coming-soon";
 import { cn } from "@/lib/utils/format";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = launchMetadata("insurance", {
   title: { absolute: `Car Insurance: New Policy & Renewal Quotes | ${SITE_NAME}` },
   description:
     "Renew your car insurance or buy a new policy. Compare third-party, comprehensive and own-damage cover, choose add-ons and get quotes on your dashboard.",
   alternates: { canonical: "/insurance" },
   openGraph: openGraph("/insurance"),
-};
+});
 
 const PLATE_KINDS: PlateKind[] = [
   { service: "INSURANCE_RENEWAL", label: "Renewal", plateLabel: "Registration number" },
   { service: "INSURANCE_NEW", label: "New policy", plateLabel: "Registration (if allotted)" },
 ];
 
-export default function InsurancePage() {
+export default untilLaunch("insurance", InsurancePage);
+
+function InsurancePage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqJsonLd(INSURANCE_FAQS)) }} />
