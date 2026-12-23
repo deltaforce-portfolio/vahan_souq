@@ -1,0 +1,83 @@
+# Publishes the demo to GitHub Pages: main at the site's root and every other branch under /preview/<branch>/.
+#
+# Runs after "Build for GitHub Pages" succeeds on any branch, and when a branch is deleted, to take its preview down.
+# GitHub always runs main's copy of this file for those events, so a branch can't change how the site is published. It only
+# copies the files a branch built and never runs them.
+#
+# Settings -> Pages -> Source must be "GitHub Actions".
+name: Deploy to GitHub Pages
+
+on:
+  workflow_run:
+    workflows: ["Build for GitHub Pages"]
+    types: [completed]
+  delete:
+  workflow_dispatch:
+
+permissions: {}
+
+# One deployment at a time. A newer one replaces a waiting one, which loses nothing because each publishes every branch. Runs
+# with nothing to publish (a failed build, a fork, a deleted tag) get a group of their own, so they can't replace a waiting one.
+concurrency:
+  group: >-
+    pages-${{ github.event.ref_type != 'tag' && (github.event_name != 'workflow_run' ||
+    (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository))
+    && 'live' || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  assemble:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'delete' && github.event.ref_type == 'branch') ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read # to download the builds
+      pages: read # to look up the site's address
+    outputs:
+      path: ${{ steps.branch.outputs.path }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Collect the newest build of every branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: node apps/web/scripts/pages-site.mjs assemble "$RUNNER_TEMP/site"
+
+      # Shown as the deployment's link: the page of the branch that was just built.
+      - id: branch
+        name: Work out the address to link to
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          BRANCH: ${{ github.event.workflow_run.head_branch || github.event.repository.default_branch }}
+        run: |
+          site_path=$(node apps/web/scripts/pages-site.mjs path "$BRANCH" "$DEFAULT_BRANCH")
+          echo "path=${site_path#/}" | tee -a "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ${{ runner.temp }}/site
+
+  deploy:
+    needs: assemble
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write # proves to Pages which workflow is deploying
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}${{ needs.assemble.outputs.path }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
