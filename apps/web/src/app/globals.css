@@ -404,6 +404,7 @@ a[aria-busy="true"] { opacity: 0.6; transition: opacity 0.15s; } /* the link tha
   mask: radial-gradient(circle at 30% 40%, #000 60%, rgba(0, 0, 0, 0.75) 100%);
 }
 [data-theme="dark"] .stamp {
+  opacity: 0.95; /* keeps the small print readable on dark */
   mix-blend-mode: screen;
 }
 
