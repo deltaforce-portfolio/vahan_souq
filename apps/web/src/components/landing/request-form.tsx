@@ -7,6 +7,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { api, ApiError } from "@/lib/api/api";
 import { cn } from "@/lib/utils/format";
 import { SERVICES, formatRegistration, isServiceId, serviceRequestSchema, type ServiceId, type ServiceRequest, type ServiceRequestInput } from "@/lib/schemas/service-request";
+import { isServiceOpen } from "@/lib/config/launch";
 import { DEFAULT_SERVICE } from "./content";
 import { PlateInput } from "./plate";
 
@@ -52,7 +53,7 @@ export function useServiceRequest(firstService: ServiceId, services?: readonly S
   const service = useWatch({ control, name: "service" });
   // Stable callbacks: the URL only fills a field when the URL changes, never over what the user typed or picked.
   const pickService = useCallback((s: ServiceId) => {
-    if (!services || services.includes(s)) setValue("service", s);
+    if (isServiceOpen(s) && (!services || services.includes(s))) setValue("service", s);
   }, [setValue, services]);
   const pickReg = useCallback((r: string) => setValue("registration", r), [setValue]);
 
@@ -76,7 +77,7 @@ export function useServiceRequest(firstService: ServiceId, services?: readonly S
  * gives it filled fields and full-width service tiles on phones and tablets.
  */
 export function RequestForm({ services, title = "Job card", boxed }: { services?: readonly ServiceId[]; title?: string; boxed?: boolean } = {}) {
-  const options = services ? services.flatMap((id) => SERVICES.filter((s) => s.id === id)) : SERVICES;
+  const options = services ? services.flatMap((id) => SERVICES.filter((s) => s.id === id)) : SERVICES.filter((s) => isServiceOpen(s.id));
   const { register, submit, errors, isSubmitting, service, pickService, pickReg, done, setDone, error } = useServiceRequest(services ? options[0].id : DEFAULT_SERVICE, services);
 
   const field = cn(line, boxed && boxedLine, boxed && "max-lg:mt-2");

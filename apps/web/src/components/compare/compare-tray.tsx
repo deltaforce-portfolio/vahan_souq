@@ -15,7 +15,7 @@ function Tray() {
     <div
       className={cn(
         "theme-island fixed right-3 z-40 flex items-center gap-1 rounded-full bg-foreground p-1.5 pl-4 text-sm text-white shadow-[0_12px_30px_rgba(0,0,0,0.3)] md:bottom-6 md:right-6",
-        "bottom-[calc(5.5rem+env(safe-area-inset-bottom))]",
+        "bottom-[calc(4.75rem+env(safe-area-inset-bottom))]",
         onCarPage && "max-lg:hidden",
       )}
       role="region"

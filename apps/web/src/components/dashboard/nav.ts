@@ -1,5 +1,6 @@
 import { BadgeCheck, BellRing, CalendarCheck, CarFront, ClipboardCheck, Heart, Inbox, LayoutDashboard, MessageSquare, PhoneCall, Store, UserRound, Users, Warehouse, type LucideIcon } from "lucide-react";
 import type { Role } from "@/lib/types";
+import { ALL_SERVICES_LIVE } from "@/lib/config/launch";
 
 export const ADMINS: Role[] = ["SUPER_ADMIN", "ADMIN"];
 export const ALL_ROLES: Role[] = ["SUPER_ADMIN", "ADMIN", "DEALER", "ENGINEER", "CUSTOMER"];
@@ -16,6 +17,8 @@ export interface NavItem {
   label: string | Partial<Record<Role, string>>;
   count?: CountKey;
   group: "main" | "account";
+  /** Only useful with cars to buy, so it joins the menu when buying opens. */
+  needsMarketplace?: boolean;
 }
 
 /**
@@ -31,15 +34,15 @@ export const NAV: NavItem[] = [
   { href: "/dashboard/bookings", label: { SUPER_ADMIN: "PDI bookings", ADMIN: "PDI bookings", CUSTOMER: "My inspections" }, icon: CalendarCheck, roles: [...ADMINS, "CUSTOMER"], group: "main" },
   { href: "/dashboard/requests", label: "Call-back requests", icon: PhoneCall, roles: [...ADMINS, "CUSTOMER"], count: "newRequests", group: "main" },
   { href: "/dashboard/users", label: "Users", icon: Users, roles: ADMINS, group: "main" },
-  { href: "/dashboard/enquiries", label: "My enquiries", icon: MessageSquare, roles: ["CUSTOMER"], group: "main" },
-  { href: "/dashboard/saved", label: "Saved cars", icon: Heart, roles: ["CUSTOMER"], group: "main" },
-  { href: "/dashboard/searches", label: "Saved searches", icon: BellRing, roles: ["CUSTOMER"], group: "main" },
+  { href: "/dashboard/enquiries", label: "My enquiries", icon: MessageSquare, roles: ["CUSTOMER"], group: "main", needsMarketplace: true },
+  { href: "/dashboard/saved", label: "Saved cars", icon: Heart, roles: ["CUSTOMER"], group: "main", needsMarketplace: true },
+  { href: "/dashboard/searches", label: "Saved searches", icon: BellRing, roles: ["CUSTOMER"], group: "main", needsMarketplace: true },
   { href: "/dashboard/garage", label: "My garage", icon: Warehouse, roles: ["CUSTOMER"], group: "main" },
   { href: "/dashboard/plan", label: "Plan & KYC", icon: BadgeCheck, roles: ["DEALER"], group: "account" },
   { href: "/dashboard/account", label: "My account", icon: UserRound, roles: ALL_ROLES, group: "account" },
 ];
 
-export const navFor = (role: Role) => NAV.filter((n) => n.roles.includes(role));
+export const navFor = (role: Role) => NAV.filter((n) => n.roles.includes(role) && (ALL_SERVICES_LIVE || !n.needsMarketplace));
 export const labelFor = (item: NavItem, role: Role) => (typeof item.label === "string" ? item.label : (item.label[role] ?? Object.values(item.label)[0]!));
 export const findNav = (href: string) => NAV.find((n) => n.href === href);
 

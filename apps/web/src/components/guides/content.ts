@@ -6,6 +6,7 @@
  * it was left out or worded generally rather than given a number.
  */
 import type { DocGroup, Faq } from "../finance/content";
+import { ALL_SERVICES_LIVE } from "@/lib/config/launch";
 
 export type Block =
   | { type: "p"; text: string }
@@ -42,9 +43,13 @@ export interface Guide {
 export const GUIDES_UPDATED = "2026-12-22";
 
 const INSPECT: GuideLink = { href: "/book?service=PDI_USED", label: "Book a used-car inspection" };
+const SAMPLE_REPORT: GuideLink = { href: "/sample-report", label: "See a sample inspection report" };
 const CERTIFIED: GuideLink = { href: "/used-cars?certified=true", label: "Browse engineer-certified used cars" };
 const INSURANCE: GuideLink = { href: "/insurance", label: "Get help with car insurance" };
 const LOANS: GuideLink = { href: "/loans", label: "Check a used car loan and EMI" };
+
+/** A guide's next steps. Until every service opens, only the ones a reader can take today. */
+const nextSteps = (...links: GuideLink[]) => (ALL_SERVICES_LIVE ? links : [INSPECT, SAMPLE_REPORT]);
 
 export const GUIDES: Guide[] = [
   /* ───────────────────────── 1. documents ───────────────────────── */
@@ -160,7 +165,7 @@ export const GUIDES: Guide[] = [
       { q: "Is the original purchase invoice compulsory?", a: "Not usually for a used-car transfer, but it is useful proof of the car's history. The documents that matter most for the transfer are the RC, insurance, PUC and Forms 29 and 30." },
       { q: "Do I need the Form 28 NOC for a car registered elsewhere in Tamil Nadu?", a: "Form 28 is the NOC for moving a car to another state. For a car that stays within the same state it is not normally needed, but confirm with your RTO." },
     ],
-    links: [INSPECT, CERTIFIED, LOANS],
+    links: nextSteps(INSPECT, CERTIFIED, LOANS),
     related: ["rc-transfer-tamil-nadu", "check-car-accident-history"],
   },
 
@@ -267,7 +272,7 @@ export const GUIDES: Guide[] = [
       { q: "Who is responsible for the transfer, the buyer or the seller?", a: "Both: the seller signs the forms and reports the sale, and the buyer applies to have the registration moved. Until the RC is in the buyer's name, the seller is still the owner on record, so both of you want it done quickly." },
       { q: "Is there a deadline for the RC transfer?", a: "Yes, the Motor Vehicles Act sets time limits for reporting and applying for the transfer, and late applications can attract a penalty. Apply as soon as the sale is done and check the current limits with your RTO." },
     ],
-    links: [INSPECT, CERTIFIED, LOANS],
+    links: nextSteps(INSPECT, CERTIFIED, LOANS),
     related: ["used-car-documents-checklist", "car-insurance-transfer"],
   },
 
@@ -356,7 +361,7 @@ export const GUIDES: Guide[] = [
       { q: "Do I get the seller's no-claim bonus?", a: "No. The NCB belongs to the seller, who can use it on their next car. The insurer recalculates your premium without it." },
       { q: "Is there a time limit for transferring the insurance?", a: "The law sets a time limit for the new owner to inform the insurer, and insurers have their own rules too. Apply as soon as possible after the sale and ask your insurer for its current requirement." },
     ],
-    links: [INSURANCE, INSPECT, CERTIFIED],
+    links: nextSteps(INSURANCE, INSPECT, CERTIFIED),
     related: ["rc-transfer-tamil-nadu", "used-car-documents-checklist"],
   },
 
@@ -465,7 +470,7 @@ export const GUIDES: Guide[] = [
       { q: "Is a test drive enough to judge a used car?", a: "No. A drive tells you how the car feels, but not about hidden accident repairs, rust, flood damage or the condition of parts you can't see. An inspection on a lift covers those." },
       { q: "Can I take the car to my own mechanic?", a: "Ask the seller. Most genuine sellers allow an independent inspection; a refusal is worth taking into account." },
     ],
-    links: [INSPECT, CERTIFIED, LOANS],
+    links: nextSteps(INSPECT, CERTIFIED, LOANS),
     related: ["check-car-accident-history", "used-car-documents-checklist"],
   },
 
@@ -548,7 +553,7 @@ export const GUIDES: Guide[] = [
       { q: "Does a high no-claim bonus mean the car was never in an accident?", a: "No. It only shows the current owner has had claim-free years, possibly on another car, and repairs paid for in cash never appear as claims." },
       { q: "Should I avoid a car that has been in an accident?", a: "Not necessarily. Minor, well-repaired cosmetic damage is common. Avoid cars with structural damage, flood damage or poor repairs, and pay a price that reflects any history." },
     ],
-    links: [INSPECT, CERTIFIED, INSURANCE],
+    links: nextSteps(INSPECT, CERTIFIED, INSURANCE),
     related: ["test-drive-checklist", "used-car-documents-checklist"],
   },
 ];

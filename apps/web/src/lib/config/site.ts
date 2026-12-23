@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { asset } from "../utils/asset";
+import { ALL_SERVICES_LIVE } from "./launch";
 
 /**
  * Site-wide SEO settings, read at build time.
@@ -11,9 +12,10 @@ import { asset } from "../utils/asset";
  *                           reach Google and can't compete with the real domain later.
  */
 export const SITE_NAME = "Vahan Souq";
-export const SITE_TAGLINE = "Inspected used cars from verified dealers";
-export const SITE_DESCRIPTION =
-  "Buy engineer-inspected used cars from KYC-verified dealers across India. See the inspection report, estimate your EMI and contact the dealer directly.";
+export const SITE_TAGLINE = ALL_SERVICES_LIVE ? "Inspected used cars from verified dealers" : "Car inspections before you pay";
+export const SITE_DESCRIPTION = ALL_SERVICES_LIVE
+  ? "Buy engineer-inspected used cars from KYC-verified dealers across India. See the inspection report, estimate your EMI and contact the dealer directly."
+  : "Book a 260-point inspection before you pay for a new or used car. Buying, selling, car loans and motor insurance are coming soon.";
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
 export const SITE_ORIGIN = new URL(SITE_URL).origin;

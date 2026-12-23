@@ -1,13 +1,14 @@
 "use client";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, BellRing, CarFront, ClipboardCheck, MessageCircle, Phone, Warehouse } from "lucide-react";
+import { ArrowUpRight, BellRing, CarFront, ClipboardCheck, FileText, MessageCircle, Phone, Warehouse } from "lucide-react";
 import { api } from "@/lib/api/api";
 import { useGarage, useMyBookings, useSavedSearches } from "@/lib/api/extras";
 import { useCarSearch } from "@/lib/api/queries";
 import { formatRegistration, SERVICES } from "@/lib/schemas/service-request";
 import { useCompare, usePriceAlerts, useSaved } from "@/lib/store/saved";
 import type { Paginated } from "@/lib/types";
+import { ALL_SERVICES_LIVE } from "@/lib/config/launch";
 import { carHref, formatPriceShort } from "@/lib/utils/format";
 import { CarCard, CarCardSkeleton } from "../common/car/car-card";
 import { CarImage } from "../common/car/car-image";
@@ -57,19 +58,26 @@ export function CustomerOverview() {
   const active = enquiries.data?.items.filter((e) => !CLOSED.includes(e.status)).length;
   // the overview shows only what has something in it; a new account gets three ways to start instead
   const hasBookings = (bookings.data?.length ?? 0) > 0;
-  const hasSearches = (searches.data?.length ?? 0) > 0;
-  const hasEnquiries = (enquiries.data?.total ?? 0) > 0;
+  const hasSearches = ALL_SERVICES_LIVE && (searches.data?.length ?? 0) > 0;
+  const hasEnquiries = ALL_SERVICES_LIVE && (enquiries.data?.total ?? 0) > 0;
   const loaded = !bookings.isLoading && !enquiries.isLoading && !garage.isLoading;
-  const fresh = loaded && !hasBookings && !hasEnquiries && !hasSearches && !garage.data?.length && saved.length === 0;
+  const fresh = loaded && !hasBookings && !hasEnquiries && !hasSearches && !garage.data?.length && (!ALL_SERVICES_LIVE || saved.length === 0);
   return (
     <div className="space-y-6">
       <Kpis
-        loading={enquiries.isLoading}
+        loading={ALL_SERVICES_LIVE ? enquiries.isLoading : bookings.isLoading}
         items={[
-          { label: "Enquiries", value: enquiries.data?.total, href: "/dashboard/enquiries" },
-          { label: "In progress", value: active, href: "/dashboard/enquiries" },
-          { label: "Saved cars", value: saved.length, href: "/dashboard/saved" },
-          { label: "Price alerts", value: alerts.length, href: "/dashboard/saved" },
+          ...(ALL_SERVICES_LIVE
+            ? [
+                { label: "Enquiries", value: enquiries.data?.total, href: "/dashboard/enquiries" },
+                { label: "In progress", value: active, href: "/dashboard/enquiries" },
+                { label: "Saved cars", value: saved.length, href: "/dashboard/saved" },
+                { label: "Price alerts", value: alerts.length, href: "/dashboard/saved" },
+              ]
+            : [
+                { label: "Inspections", value: bookings.data?.length, href: "/dashboard/bookings" },
+                { label: "Cars in my garage", value: garage.data?.length, href: "/dashboard/garage" },
+              ]),
           { label: "Call-back requests", value: callbacks.data?.total, href: "/dashboard/requests" },
         ]}
       />
@@ -84,7 +92,9 @@ export function CustomerOverview() {
 
 const STARTS = [
   { href: "/book", icon: ClipboardCheck, title: "Book a PDI", body: "Pick a date and time for a 260-point inspection." },
-  { href: "/used-cars", icon: CarFront, title: "Find a car", body: "Save cars and searches; they show up here." },
+  ALL_SERVICES_LIVE
+    ? { href: "/used-cars", icon: CarFront, title: "Find a car", body: "Save cars and searches; they show up here." }
+    : { href: "/sample-report", icon: FileText, title: "See a sample report", body: "What you get after a 260-point inspection." },
   { href: "/dashboard/garage", icon: Warehouse, title: "Add your car", body: "Get reminders before insurance, PUC or a service is due." },
 ];
 
@@ -227,7 +237,7 @@ export function CustomerRequests() {
           ))}
         </ul>
       ) : (
-        <Empty>{callbacks.isLoading ? "Loading…" : "No call-back requests. Ask us about inspections, loans or insurance from the home page."}</Empty>
+        <Empty>{callbacks.isLoading ? "Loading…" : `No call-back requests. Ask us about inspections${ALL_SERVICES_LIVE ? ", loans or insurance" : ""} from the home page.`}</Empty>
       )}
     </Panel>
   );

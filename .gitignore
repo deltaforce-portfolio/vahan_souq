@@ -8,3 +8,9 @@
 .env.*
 !.env.example
 node_modules
+
+# Build output, if a build is ever run from the repository root
+/.next/
+/out/
+/next-env.d.ts
+/tsconfig.tsbuildinfo

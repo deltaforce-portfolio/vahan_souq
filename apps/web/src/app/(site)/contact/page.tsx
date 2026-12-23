@@ -3,11 +3,11 @@ import Link from "next/link";
 import { Block, LinkRow, PageHeader } from "@/components/legal/kit";
 import { RequestForm } from "@/components/landing/request-form";
 import { SITE_NAME, absoluteUrl, jsonLd, openGraph } from "@/lib/config/site";
+import { ALL_SERVICES_LIVE } from "@/lib/config/launch";
 
 export const metadata: Metadata = {
   title: { absolute: `Contact Vahan Souq: Request a Call Back | ${SITE_NAME}` },
-  description:
-    "Ask Vahan Souq for a call back about a car inspection, IQ Certification, selling your car, a car loan or motor insurance. Or book an inspection online.",
+  description: `Ask Vahan Souq for a call back about a car inspection${ALL_SERVICES_LIVE ? ", IQ Certification, selling your car, a car loan or motor insurance" : ""}. Or book an inspection online.`,
   alternates: { canonical: "/contact" },
   openGraph: openGraph("/contact"),
 };
@@ -64,21 +64,25 @@ export default function ContactPage() {
                 {ROUTES.map((r) => <LinkRow key={r.href} {...r} />)}
               </div>
             </div>
-            <div>
-              <h2 className="text-xl font-medium">Dealers</h2>
-              <div className="mt-4 border-t border-foreground/15">
-                {DEALER_ROUTES.map((r) => <LinkRow key={r.href} {...r} />)}
+            {ALL_SERVICES_LIVE && (
+              <div>
+                <h2 className="text-xl font-medium">Dealers</h2>
+                <div className="mt-4 border-t border-foreground/15">
+                  {DEALER_ROUTES.map((r) => <LinkRow key={r.href} {...r} />)}
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </section>
 
-      <Block id="about-a-car" title="About a car on the marketplace?" intro="Each listing has its own enquiry box. Use it to message, call or WhatsApp the dealer, or ask for a test drive. Your enquiry goes straight to the dealer who listed the car.">
-        <div className="max-w-xl border-t border-foreground/15">
-          <LinkRow href="/marketplace" label="Find the car" note="Open the listing and use its enquiry box" />
-        </div>
-      </Block>
+      {ALL_SERVICES_LIVE && (
+        <Block id="about-a-car" title="About a car on the marketplace?" intro="Each listing has its own enquiry box. Use it to message, call or WhatsApp the dealer, or ask for a test drive. Your enquiry goes straight to the dealer who listed the car.">
+          <div className="max-w-xl border-t border-foreground/15">
+            <LinkRow href="/marketplace" label="Find the car" note="Open the listing and use its enquiry box" />
+          </div>
+        </Block>
+      )}
 
       <Block id="your-data" title="Questions about your data?" intro="To see, correct or delete the personal data we hold about you, or to raise a complaint, see the grievance section of our privacy policy.">
         <div className="max-w-xl border-t border-foreground/15">

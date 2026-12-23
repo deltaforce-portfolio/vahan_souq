@@ -9,11 +9,12 @@ import { Photo } from "@/components/common/photo";
 import { cutout } from "@/lib/config/cutouts";
 import { CARS, CITIES } from "@/lib/mock/data";
 import { jsonLd, openGraph } from "@/lib/config/site";
+import { launchMetadata, untilLaunch } from "@/components/coming-soon/coming-soon";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = launchMetadata("buy", {
   alternates: { canonical: "/marketplace" },
   openGraph: openGraph("/marketplace"),
-};
+});
 
 /** Cities that currently have live cars, with their counts, for crawlable city links. */
 const CITY_LINKS = CITIES.map((city) => ({
@@ -50,7 +51,9 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function MarketplaceHome() {
+export default untilLaunch("buy", MarketplaceHome);
+
+function MarketplaceHome() {
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",

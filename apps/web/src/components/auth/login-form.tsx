@@ -19,6 +19,7 @@ import type { SessionUser } from "@/lib/types";
 import { DEMO_LOGINS } from "@/lib/mock/data";
 import { mobileSchema, personNameSchema } from "@/lib/schemas/auth";
 import { cn } from "@/lib/utils/format";
+import { ALL_SERVICES_LIVE } from "@/lib/config/launch";
 import { FloatField, FormError, OtpInput, PasswordField, PrimaryButton } from "./fields";
 import { challengeGone, DemoInbox, describeError, fmtWait, useCountdown } from "./flow-kit";
 import { Pass, RuledTabs, StubSteps, mono } from "./pass";
@@ -31,7 +32,7 @@ type Step =
   | { k: "creds" }
   | { k: "mfa"; challenge: MfaChallenge };
 
-const ROLE_NOTE: Record<string, string> = { Admin: "Operations", Dealer: "Listings & leads", Engineer: "Inspection jobs", Customer: "Enquiries & saved cars" };
+const ROLE_NOTE: Record<string, string> = { Admin: "Operations", Dealer: "Listings & leads", Engineer: "Inspection jobs", Customer: ALL_SERVICES_LIVE ? "Enquiries & saved cars" : "Bookings & garage" };
 /** Key-tag colours: fixed so the tags read as physical objects in both themes. */
 const TAG_STYLE: Record<string, string> = {
   Admin: "bg-[#c93a2a] text-[#fafafa]",
@@ -395,7 +396,7 @@ export function LoginForm() {
           <Link href="/become-dealer" className="group mt-8 flex items-center justify-between border-y border-foreground/15 py-4">
             <span>
               <span className="block font-mono text-xs font-bold uppercase tracking-[0.18em] text-accent">For dealers</span>
-              <span className="mt-1 block text-sm">Register your showroom to start listing</span>
+              <span className="mt-1 block text-sm">{ALL_SERVICES_LIVE ? "Register your showroom to start listing" : "Dealer accounts are coming soon"}</span>
             </span>
             <span className="grid h-9 w-9 place-items-center rounded-full border border-foreground/20 transition-colors group-hover:border-accent group-hover:bg-accent group-hover:text-white">
               <ArrowUpRight className="h-4 w-4" aria-hidden />

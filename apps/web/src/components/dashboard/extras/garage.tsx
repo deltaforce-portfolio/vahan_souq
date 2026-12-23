@@ -10,6 +10,7 @@ import { daysUntil, useCustomerAction, useGarage, type GarageCar } from "@/lib/a
 import { useBrands, useModels } from "@/lib/api/queries";
 import { formatRegistration, REG_RE } from "@/lib/schemas/service-request";
 import { cn } from "@/lib/utils/format";
+import { ALL_SERVICES_LIVE } from "@/lib/config/launch";
 import { Alert, buttonClass, Dropdown } from "../../common/ui";
 import { PlateInput } from "../../landing/plate";
 import { Empty, fmtDate, Panel, PanelLink } from "../common";
@@ -165,7 +166,7 @@ export function GarageReminders({ compact }: { compact?: boolean }) {
               <span className="font-medium">{KIND[kind].label}</span> for your {car.brand} {car.model}{" "}
               {days < 0 ? <span className="text-danger">expired {dueText(days)}</span> : <>{KIND[kind].verb} <span className="font-medium">{dueText(days)}</span></>}
             </p>
-            {kind === "insurance" && (
+            {ALL_SERVICES_LIVE && kind === "insurance" && (
               <Link href={`/insurance?service=INSURANCE_RENEWAL${car.registration ? `&reg=${car.registration}` : ""}#book`} className={buttonClass("primary", "sm")}>Get renewal quotes</Link>
             )}
             {kind === "puc" && <span className="text-xs text-muted">Visit any authorised PUC testing centre</span>}

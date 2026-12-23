@@ -5,6 +5,7 @@ import { FinanceHero, Section } from "@/components/finance/sections";
 import { GUIDES } from "@/components/guides/content";
 import { ActionLink, Notice, formatGuideDate } from "@/components/guides/guide-article";
 import { SITE_NAME, absoluteUrl, jsonLd, openGraph } from "@/lib/config/site";
+import { ALL_SERVICES_LIVE } from "@/lib/config/launch";
 
 export const metadata: Metadata = {
   title: { absolute: `Used Car Buying Guides: Documents, RC Transfer, Insurance | ${SITE_NAME}` },
@@ -50,7 +51,7 @@ export default function GuidesIndexPage() {
             </p>
             <div className="mt-4 border-t border-foreground/15">
               <ActionLink link={{ href: "/book?service=PDI_USED", label: "Book a used-car inspection" }} />
-              <ActionLink link={{ href: "/used-cars?certified=true", label: "Browse certified used cars" }} />
+              <ActionLink link={ALL_SERVICES_LIVE ? { href: "/used-cars?certified=true", label: "Browse certified used cars" } : { href: "/sample-report", label: "See a sample inspection report" }} />
             </div>
           </div>
         }

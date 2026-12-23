@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/config/site";
 import { asset } from "@/lib/utils/asset";
+import { ALL_SERVICES_LIVE } from "@/lib/config/launch";
 
 /** Lets people add the site to their home screen and open it like an app. */
 export default function manifest(): MetadataRoute.Manifest {
@@ -22,7 +23,7 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: asset("/icons/icon-maskable-512.png"), sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
-      { name: "Browse used cars", url: asset("/used-cars") },
+      ...(ALL_SERVICES_LIVE ? [{ name: "Browse used cars", url: asset("/used-cars") }] : []),
       { name: "Book an inspection", url: asset("/book") },
     ],
   };

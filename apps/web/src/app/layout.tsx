@@ -7,6 +7,7 @@ import { NavProgress } from "@/components/layout/nav-progress";
 import { themeInitScript } from "@/components/layout/theme-toggle";
 import { ThemeColor } from "@/components/layout/theme-color";
 import { asset } from "@/lib/utils/asset";
+import { ALL_SERVICES_LIVE } from "@/lib/config/launch";
 import { INDEXABLE, SITE_DESCRIPTION, SITE_NAME, SITE_URL, THEME_COLORS, absoluteAsset, absoluteUrl, jsonLd, openGraph } from "@/lib/config/site";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -14,7 +15,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 
 export const metadata: Metadata = {
   metadataBase: new URL(`${SITE_URL}/`),
-  title: { default: `Inspected Used Cars for Sale in India | ${SITE_NAME}`, template: `%s | ${SITE_NAME}` },
+  title: { default: `${ALL_SERVICES_LIVE ? "Inspected Used Cars for Sale in India" : "260-Point Car Inspections in India"} | ${SITE_NAME}`, template: `%s | ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   // Demo/staging builds are never indexed; see src/lib/config/site.ts.

@@ -66,6 +66,7 @@ jobs:
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}${{ steps.branch.outputs.path }}
           NEXT_PUBLIC_SITE_URL: ${{ steps.pages.outputs.base_url }}${{ steps.branch.outputs.path }}
           NEXT_PUBLIC_ALLOW_INDEXING: "0" # keeps the demo out of search results
+          NEXT_PUBLIC_ALL_SERVICES_LIVE: "0" # "1" opens buying, selling, loans and insurance; until then they say "Coming soon"
 
       - name: Fix prefetch file names for static hosting
         run: node scripts/flatten-prefetch.mjs out
