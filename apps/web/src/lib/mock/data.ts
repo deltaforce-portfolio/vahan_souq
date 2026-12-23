@@ -169,7 +169,7 @@ export const CARS: MockCar[] = SEEDS.map((s, i) => {
     isFeatured: !!s.featured,
     isCertified: !!s.certified,
     status: s.status ?? "LIVE",
-    coverUrl: asset(`/cars/${photoKey(model.name, variant.name)}.jpg`),
+    coverUrl: asset(`/cars/${photoKey(model.name, variant.name)}.webp`),
     cutoutUrl: asset(`/cars/cutout/${photoKey(model.name, variant.name)}.webp`),
     city: { name: c.name, slug: c.slug },
     brand,
@@ -180,7 +180,7 @@ export const CARS: MockCar[] = SEEDS.map((s, i) => {
     rtoCode: c.state === "Tamil Nadu" ? `TN${37 + (i % 30)}` : c.state === "Karnataka" ? "KA03" : c.state === "Telangana" ? "TS09" : c.state === "Maharashtra" ? "MH02" : "DL08",
     insuranceValidUntil: `2027-${String(1 + (i % 12)).padStart(2, "0")}-${day}`,
     description: `Well maintained ${model.name} with complete service history. ${s.owners === 1 ? "Single owner" : "Second owner"}, new tyres, no accident history. Available for test drive at our ${c.name} showroom.`,
-    gallery: [{ id: `${id}-p1`, type: "photo" as const, mimeType: "image/jpeg", url: asset(`/cars/${photoKey(model.name, variant.name)}.jpg`) }],
+    gallery: [{ id: `${id}-p1`, type: "photo" as const, mimeType: "image/webp", url: asset(`/cars/${photoKey(model.name, variant.name)}.webp`) }],
     dealer: { id: dealer.id, businessName: dealer.businessName, slug: dealer.slug, contactPhone: dealer.contactPhone, whatsappPhone: dealer.whatsappPhone, address: dealer.address, city: { name: CITIES.find((x) => x.id === dealer.cityId)!.name } },
     inspection: s.certified
       ? {
@@ -238,3 +238,13 @@ export const JOBS: MockJob[] = [
   { id: "j2", code: "VS-JOB-2202", type: "CERTIFICATION", status: "ACCEPTED", scheduledAt: "2026-12-21T09:00:00.000Z", vehicleId: "v9", dealerId: "d1", cityId: "c3", address: "Whitefield Main Road" },
   { id: "j3", code: "VS-JOB-2203", type: "RE_INSPECTION", status: "ASSIGNED", scheduledAt: "2026-12-22T06:00:00.000Z", vehicleId: "v11", dealerId: "d2", cityId: "c6", address: "Sector 18, Noida" },
 ];
+
+/** The fields a car card needs, as GET /public/vehicles returns them. */
+export function toCard(c: MockCar) {
+  return {
+    id: c.id, slug: c.slug, title: c.title, year: c.year, fuelType: c.fuelType, transmission: c.transmission, kmDriven: c.kmDriven, ownerCount: c.ownerCount,
+    expectedPrice: c.expectedPrice, isNegotiable: c.isNegotiable, emiAvailable: c.emiAvailable, isFeatured: c.isFeatured, isCertified: c.isCertified, status: c.status,
+    coverUrl: c.coverUrl, cutoutUrl: c.cutoutUrl, colour: c.colour, city: c.city, brand: c.brand, model: c.model, variant: c.variant, bodyType: c.bodyType,
+    dealer: { id: c.dealer.id, businessName: c.dealer.businessName, slug: c.dealer.slug },
+  };
+}

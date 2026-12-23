@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { CarDetail } from "@/lib/types";
 import { cn } from "@/lib/utils/format";
 import { CarArt, paintHex } from "../car/car-art";
+import { Photo } from "../photo";
 
 export type Section = NonNullable<CarDetail["inspection"]>["sections"][number];
 export type Tone = "ok" | "attention" | "issue";
@@ -84,7 +85,7 @@ export function RoundIcon({ label, active, className, children, ...props }: Reac
       aria-label={label}
       title={label}
       className={cn(
-        "grid h-9 w-9 place-items-center rounded-full transition-colors",
+        "grid h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 place-items-center rounded-full transition-colors",
         active ? "bg-foreground text-white" : "bg-white text-foreground shadow-sm hover:bg-foreground hover:text-white",
         className,
       )}
@@ -134,6 +135,8 @@ export function CarStage({
   className,
   watermark,
   priority,
+  still,
+  sizes = "(min-width: 1024px) 380px, 90vw",
 }: {
   car: { title: string; brand: { name: string }; model: { name: string }; colour?: string | null; cutoutUrl?: string | null; coverUrl?: string | null };
   view?: "studio" | "photo";
@@ -143,22 +146,25 @@ export function CarStage({
   className?: string;
   watermark?: boolean;
   priority?: boolean;
+  /** Skip the slide-in, for cars the server already put on screen. */
+  still?: boolean;
+  /** How wide the stage is on screen, for picking the image file. */
+  sizes?: string;
 }) {
   const [loaded, setLoaded] = useState<{ src: string; w: number; h: number } | null>(null);
   const natural = loaded && loaded.src === car.cutoutUrl ? loaded : null;
   const { box, rect } = useContainedRect(natural);
   /** Also catches images that finished loading before hydration, when onLoad never fires. */
   const measure = (el: HTMLImageElement | null) => {
-    if (el?.complete && el.naturalWidth && loaded?.src !== el.getAttribute("src")) {
-      setLoaded({ src: el.getAttribute("src")!, w: el.naturalWidth, h: el.naturalHeight });
+    if (el?.complete && el.naturalWidth && car.cutoutUrl && loaded?.src !== car.cutoutUrl) {
+      setLoaded({ src: car.cutoutUrl, w: el.naturalWidth, h: el.naturalHeight });
     }
   };
 
   if (view === "photo" && car.coverUrl) {
     return (
       <div className={cn("relative overflow-hidden rounded-[1.6rem] bg-panel", className)}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={car.coverUrl} alt={car.title} className="absolute inset-0 h-full w-full object-cover" />
+        <Photo src={car.coverUrl} alt={car.title} width={1200} height={800} sizes={sizes} className="absolute inset-0 h-full w-full object-cover" />
       </div>
     );
   }
@@ -173,15 +179,18 @@ export function CarStage({
       <div ref={box} className="absolute inset-x-[7%] bottom-[12%] top-[14%]">
         <span className="absolute inset-x-[8%] bottom-[-4%] h-[12%] rounded-[50%] bg-black/35 blur-xl" aria-hidden />
         {car.cutoutUrl ? (
-          /* eslint-disable-next-line @next/next/no-img-element */
-          <img
+          <Photo
             ref={measure}
             key={car.cutoutUrl}
             src={car.cutoutUrl}
             alt={car.title}
+            width={1200}
+            height={700}
+            sizes={sizes}
+            loading={priority ? "eager" : "lazy"}
             fetchPriority={priority ? "high" : undefined}
             onLoad={(e) => measure(e.currentTarget)}
-            className="animate-car-in absolute inset-0 h-full w-full object-contain"
+            className={cn("absolute inset-0 h-full w-full object-contain", !still && "animate-car-in")}
           />
         ) : (
           <CarArt paint={paintHex(car.colour ?? null)} className="absolute inset-0 h-full w-full" title={car.title} />
@@ -203,7 +212,7 @@ export function CarStage({
                     onBlur={() => onActive?.(null)}
                     onClick={() => onActive?.(on ? null : s.code)}
                     aria-label={`${s.title}: ${toneLabel[tone]}, ${s.ok} of ${total} checks passed`}
-                    className="group relative grid h-7 w-7 place-items-center"
+                    className="group relative grid h-7 w-7 place-items-center before:absolute before:-inset-2 before:content-['']"
                   >
                     <span className={cn("absolute h-5 w-5 rounded-full opacity-40", toneBg[tone], tone !== "ok" && "animate-ping")} aria-hidden />
                     <span className={cn("relative h-2.5 w-2.5 rounded-full ring-2 ring-white transition-transform group-hover:scale-125", toneBg[tone], on && "scale-125")} aria-hidden />

@@ -8,6 +8,7 @@ import type { Paginated } from "@/lib/types";
 import { carHref, formatPriceShort } from "@/lib/utils/format";
 import { Alert, Badge, Button, Input } from "../../common/ui";
 import { askReason, Empty, FilterTabs, fmtDate, Panel, PanelLink, pretty, statusTone } from "../common";
+import { Cell, DataTable, Row } from "../data-table";
 import { useAdminAction } from "./shared";
 
 interface QueueRow {
@@ -33,7 +34,7 @@ export function ApprovalQueue({ limit }: { limit?: number }) {
         <ul className="divide-y divide-border">
           {queue.data.items.map((v) => (
             <li key={v.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-60">
                 <p className="truncate font-medium">
                   {v.title}
                   {v.previousRejection && <Badge tone="accent" className="ml-2 align-middle">Resubmitted</Badge>}
@@ -84,40 +85,26 @@ export function AdminListings() {
         </div>
         {error && <div className="p-3"><Alert>{error}</Alert></div>}
         {cars.data?.items.length ? (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-sm">
-              <thead className="bg-background/60 text-left text-xs text-muted">
-                <tr>
-                  <th className="px-4 py-2 font-medium">Car</th>
-                  <th className="px-4 py-2 font-medium">Dealer</th>
-                  <th className="px-4 py-2 font-medium">Price</th>
-                  <th className="px-4 py-2 font-medium">Leads</th>
-                  <th className="px-4 py-2 font-medium">Status</th>
-                  <th className="px-4 py-2"><span className="sr-only">Actions</span></th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
+          <DataTable head={["Car", "Dealer", "Price", "Leads", "Status", ""]}>
                 {cars.data.items.map((c) => (
-                  <tr key={c.id}>
-                    <td className="px-4 py-3">
+                  <Row key={c.id}>
+                    <Cell>
                       {PUBLIC.includes(c.status) && c.city ? <Link href={carHref({ slug: c.slug, city: c.city })} className="font-medium hover:underline">{c.title}</Link> : <span className="font-medium">{c.title}</span>}
                       <p className="text-xs text-muted">{c.city?.name ?? ""}{c.rejectionReason && c.status === "REJECTED" ? ` · ${c.rejectionReason}` : ""}</p>
-                    </td>
-                    <td className="px-4 py-3 text-muted">{c.dealer.businessName}</td>
-                    <td className="px-4 py-3">{formatPriceShort(c.expectedPrice)}</td>
-                    <td className="px-4 py-3">{c.leads}</td>
-                    <td className="px-4 py-3"><Badge tone={statusTone(c.status)}>{pretty(c.status)}</Badge></td>
-                    <td className="px-4 py-3 text-right">
+                    </Cell>
+                    <Cell label="Dealer" className="text-muted">{c.dealer.businessName}</Cell>
+                    <Cell label="Price">{formatPriceShort(c.expectedPrice)}</Cell>
+                    <Cell label="Leads">{c.leads}</Cell>
+                    <Cell label="Status"><Badge tone={statusTone(c.status)}>{pretty(c.status)}</Badge></Cell>
+                    <Cell className="text-right">
                       {c.status === "LIVE" && (
                         <Button size="sm" variant="outline" onClick={() => { const reason = askReason(`Why are you taking down ${c.title}?`); if (reason) takeDown.mutate({ id: c.id, reason }); }}>Take down</Button>
                       )}
                       {c.status === "REJECTED" && <Button size="sm" variant="outline" onClick={() => republish.mutate(c.id)} loading={republish.isPending && republish.variables === c.id}>Publish</Button>}
-                    </td>
-                  </tr>
+                    </Cell>
+                  </Row>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </DataTable>
         ) : (
           <Empty>{cars.isLoading ? "Loading…" : "No listings match."}</Empty>
         )}

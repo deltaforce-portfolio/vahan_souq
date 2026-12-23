@@ -4,6 +4,7 @@ import { CalendarClock, CheckCircle2, MessageCircle, Phone, Send } from "lucide-
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
+import "@/lib/schemas/zod-setup";
 import { api, ApiError } from "@/lib/api/api";
 import { useAuth } from "@/lib/store/auth-store";
 import { Pill } from "../common/inspect/kit";
@@ -122,7 +123,7 @@ export function EnquiryComposer({
             />
             <div className="no-scrollbar -mx-1 mt-2 flex gap-1.5 overflow-x-auto px-1">
               {suggestions.map((s) => (
-                <button key={s} type="button" onClick={() => onMessage(s)} className="whitespace-nowrap rounded-full bg-background px-3 py-1 text-xs text-foreground/80 hover:bg-panel">
+                <button key={s} type="button" onClick={() => onMessage(s)} className="whitespace-nowrap rounded-full bg-background px-3 py-1 text-xs pointer-coarse:py-3 text-foreground/80 hover:bg-panel">
                   {s}
                 </button>
               ))}

@@ -4,15 +4,15 @@ import { ADD_ONS, INSURANCE_DOCS, INSURANCE_FAQS, INSURANCE_POINTS, INSURANCE_SE
 import { PlateStart, type PlateKind } from "@/components/landing/plate";
 import { RequestForm } from "@/components/landing/request-form";
 import { mono } from "@/components/landing/sections";
-import { SITE_NAME, jsonLd } from "@/lib/config/site";
+import { SITE_NAME, jsonLd, openGraph } from "@/lib/config/site";
 import { cn } from "@/lib/utils/format";
 
 export const metadata: Metadata = {
   title: { absolute: `Car Insurance: New Policy & Renewal Quotes | ${SITE_NAME}` },
   description:
-    "Renew your car insurance or buy a new policy with Vahan Souq. Compare third-party, comprehensive and own-damage cover, choose add-ons, and get quotes and a payment link on your dashboard.",
+    "Renew your car insurance or buy a new policy. Compare third-party, comprehensive and own-damage cover, choose add-ons and get quotes on your dashboard.",
   alternates: { canonical: "/insurance" },
-  openGraph: { url: "/insurance" },
+  openGraph: openGraph("/insurance"),
 };
 
 const PLATE_KINDS: PlateKind[] = [
@@ -45,7 +45,7 @@ export default function InsurancePage() {
             <PlateStart kinds={PLATE_KINDS} cta="Get insurance quotes" path="/insurance" />
             <p className="mt-4 text-xs text-muted">No number yet? Leave the plate empty and continue.</p>
             {/* rubber stamp, as on the landing page's receipt */}
-            <div className="stamp pointer-events-none absolute -right-4 -top-8 hidden h-24 w-24 rotate-[12deg] place-items-center rounded-full border-[3px] border-accent text-center text-accent sm:grid lg:-right-8" aria-hidden>
+            <div className="stamp pointer-events-none absolute right-0 -top-8 hidden h-24 w-24 rotate-[12deg] place-items-center rounded-full border-[3px] border-accent text-center text-accent sm:grid xl:-right-8" aria-hidden>
               <div className="grid h-[76px] w-[76px] place-items-center rounded-full border border-accent">
                 <span className="font-mono text-[10px] font-bold uppercase leading-tight tracking-[0.12em]">
                   Quotes

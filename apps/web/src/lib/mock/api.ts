@@ -4,6 +4,7 @@
  * survives reloads; clear the "vs-demo-db" key (or call resetDemoData) to start over.
  */
 import * as seed from "./data";
+import { toCard } from "./data";
 import type { MockCar, MockDealer, MockJob, MockLead, MockServiceRequest, MockUser } from "./data";
 import { serviceRequestSchema } from "../schemas/service-request";
 import { MINOR_EDIT_FIELDS, vehicleSchema } from "../schemas/vehicle";
@@ -16,7 +17,7 @@ export type { MockCreds };
 
 type ServiceLead = MockServiceRequest;
 interface Db { users: MockUser[]; dealers: MockDealer[]; cars: MockCar[]; leads: MockLead[]; jobs: MockJob[]; serviceRequests: ServiceLead[] }
-const DB_KEY = "vs-demo-db-v5"; // bump when demo data shape changes (v2: car photos, v3: demo customer, v4: more call-back requests, v5: staff emails)
+const DB_KEY = "vs-demo-db-v6"; // bump when demo data shape changes (v2: car photos, v3: demo customer, v4: more call-back requests, v5: staff emails, v6: WebP car photos)
 
 let db: Db | null = null;
 function store(): Db {
@@ -62,14 +63,6 @@ function requireRole(u: MockUser, ...roles: string[]) {
 const PUBLIC = ["LIVE", "BOOKED"];
 /** On the public site: a live or booked car whose dealer is active (a suspended dealer's cars are hidden). */
 const isPublic = (c: MockCar) => PUBLIC.includes(c.status) && store().dealers.find((d) => d.id === c.dealerId)?.status === "ACTIVE";
-function toCard(c: MockCar) {
-  return {
-    id: c.id, slug: c.slug, title: c.title, year: c.year, fuelType: c.fuelType, transmission: c.transmission, kmDriven: c.kmDriven, ownerCount: c.ownerCount,
-    expectedPrice: c.expectedPrice, isNegotiable: c.isNegotiable, emiAvailable: c.emiAvailable, isFeatured: c.isFeatured, isCertified: c.isCertified, status: c.status,
-    coverUrl: c.coverUrl, cutoutUrl: c.cutoutUrl, colour: c.colour, city: c.city, brand: c.brand, model: c.model, variant: c.variant, bodyType: c.bodyType,
-    dealer: { id: c.dealer.id, businessName: c.dealer.businessName, slug: c.dealer.slug },
-  };
-}
 function paginate<T>(items: T[], sp: URLSearchParams) {
   const page = Math.max(1, Number(sp.get("page") ?? 1));
   const pageSize = Math.min(100, Math.max(1, Number(sp.get("pageSize") ?? 20)));
@@ -158,7 +151,7 @@ function readVehicle(body: Body | undefined, d: MockDealer, id: string, existing
     coverUrl: v.photos[0], city: { name: city.name, slug: city.slug }, brand, model: { id: model.id, name: model.name, slug: model.slug },
     variant: { id: variant.id, name: variant.name }, bodyType: bodyType ? { id: bodyType.id, name: bodyType.name } : null, colour: v.colour,
     rtoCode: v.registration.match(/^[A-Z]{2}\d{1,2}/)?.[0] ?? null, insuranceValidUntil: v.insuranceValidUntil || null, description: v.description || null,
-    gallery: v.photos.map((url, i) => ({ id: `${id}-p${i + 1}`, type: "photo" as const, mimeType: url.startsWith("data:") ? url.slice(5, url.indexOf(";")) : "image/jpeg", url })),
+    gallery: v.photos.map((url, i) => ({ id: `${id}-p${i + 1}`, type: "photo" as const, mimeType: url.startsWith("data:") ? url.slice(5, url.indexOf(";")) : "image/webp", url })),
     registration: v.registration,
   } satisfies Partial<MockCar>;
 }

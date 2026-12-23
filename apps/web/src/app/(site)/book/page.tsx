@@ -4,13 +4,13 @@ import { Suspense } from "react";
 import { BookingFlow } from "@/components/booking/booking-flow";
 import { FinanceHero, Section, StepLine } from "@/components/finance/sections";
 import { CHECKPOINTS, TRACK } from "@/components/landing/content";
-import { SITE_NAME } from "@/lib/config/site";
+import { SITE_NAME, openGraph } from "@/lib/config/site";
 
 export const metadata: Metadata = {
   title: { absolute: `Book a 260-Point Car Inspection (PDI) Online | ${SITE_NAME}` },
-  description: `Book a ${CHECKPOINTS}-point Pre-Delivery Inspection for a new or used car: choose the car, the place and a time slot, then follow the engineer and the report from your dashboard.`,
+  description: `Book a ${CHECKPOINTS}-point Pre-Delivery Inspection for a new or used car. Choose the car, place and time slot, then follow the report from your dashboard.`,
   alternates: { canonical: "/book" },
-  openGraph: { url: "/book" },
+  openGraph: openGraph("/book"),
 };
 
 export default function BookPage() {

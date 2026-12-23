@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Block, LinkRow, PageHeader } from "@/components/legal/kit";
 import { RequestForm } from "@/components/landing/request-form";
-import { SITE_NAME, absoluteUrl, jsonLd } from "@/lib/config/site";
+import { SITE_NAME, absoluteUrl, jsonLd, openGraph } from "@/lib/config/site";
 
 export const metadata: Metadata = {
   title: { absolute: `Contact Vahan Souq: Request a Call Back | ${SITE_NAME}` },
   description:
     "Ask Vahan Souq for a call back about a car inspection, IQ Certification, selling your car, a car loan or motor insurance. Or book an inspection online.",
   alternates: { canonical: "/contact" },
-  openGraph: { url: "/contact" },
+  openGraph: openGraph("/contact"),
 };
 
 const ROUTES = [

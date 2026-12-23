@@ -52,10 +52,10 @@ export function StubSteps({ steps, current, className }: { steps: { label: strin
             )}
             aria-hidden
           />
-          <span className="font-mono text-xs text-white/40">{String(i + 1).padStart(2, "0")}</span>
+          <span className="font-mono text-xs text-white/60">{String(i + 1).padStart(2, "0")}</span>
           <span>
-            <span className={cn("block text-sm", i === current ? "font-medium text-white" : i < current ? "text-white/75" : "text-white/45")}>{s.label}</span>
-            {s.note && <span className="block text-xs text-white/35">{s.note}</span>}
+            <span className={cn("block text-sm", i === current ? "font-medium text-white" : i < current ? "text-white/75" : "text-white/60")}>{s.label}</span>
+            {s.note && <span className="block text-xs text-white/60">{s.note}</span>}
           </span>
           {i === current && <span className="sr-only">(current step)</span>}
         </li>
@@ -84,7 +84,7 @@ export function RuledTabs<T extends string | number>({
       {items.map((it) => {
         const active = it.id === value;
         const cls = cn(
-          "-mb-px border-b-2 pb-3 text-left font-mono text-xs uppercase tracking-[0.16em] transition-colors sm:text-xs",
+          "-mb-px border-b-2 pb-3 text-left pointer-coarse:pt-4 font-mono text-xs uppercase tracking-[0.16em] transition-colors sm:text-xs",
           active ? "border-accent text-foreground" : "border-transparent text-muted",
           asTabs && !active && "hover:text-foreground",
         );

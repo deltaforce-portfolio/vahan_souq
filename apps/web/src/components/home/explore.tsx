@@ -7,11 +7,12 @@ import { BUDGETS } from "@/lib/config/constants";
 import { qs } from "@/lib/api/api";
 import { cn, emi, formatINR, formatPriceShort } from "@/lib/utils/format";
 import { CarArt } from "../common/car/car-art";
-import { asset } from "@/lib/utils/asset";
+import { Photo } from "@/components/common/photo";
+import { cutout, type CutoutKey } from "@/lib/config/cutouts";
 
 const display = "text-4xl font-medium leading-tight tracking-[-0.03em] sm:text-5xl";
 /** A representative cut-out per body type (photos in /public/cars/cutout). */
-const BODY_PHOTO: Record<string, string> = { hatchback: "i20", sedan: "verna", suv: "xuv700", muv: "ertiga", "compact-suv": "punch", pickup: "thar" };
+const BODY_PHOTO: Record<string, CutoutKey> = { hatchback: "i20", sedan: "verna", suv: "xuv700", muv: "ertiga", "compact-suv": "punch", pickup: "thar" };
 
 function SectionHead({ eyebrow, title, subtitle }: { eyebrow: string; title: string; subtitle?: string }) {
   return (
@@ -81,8 +82,7 @@ export function ExploreCars() {
               <span className="text-sm font-semibold">{b.name}</span>
               <span className="mt-4 flex h-24 items-center justify-center rounded-2xl bg-background px-2 py-2">
                 {BODY_PHOTO[b.slug] ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- static demo photo
-                  <img src={asset(`/cars/cutout/${BODY_PHOTO[b.slug]}.webp`)} alt="" loading="lazy" className="max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-105" />
+                  <Photo {...cutout(BODY_PHOTO[b.slug])} alt="" sizes="200px" className="max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-105" />
                 ) : (
                   <CarArt className="transition-transform duration-500 group-hover:translate-x-1" />
                 )}
@@ -117,7 +117,7 @@ export function EmiTeaser() {
   return (
     <section className="mx-auto max-w-7xl px-4 py-10">
       <div className="grid gap-3 md:grid-cols-[1.1fr_1fr]">
-        <div className="flex flex-col justify-between rounded-[2.25rem] bg-panel p-8 sm:p-10">
+        <div className="flex flex-col justify-between min-w-0 rounded-[2.25rem] bg-panel p-6 sm:p-10">
           <div>
             <p className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.2em] text-muted">
               <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden /> Plan your budget
@@ -133,7 +133,7 @@ export function EmiTeaser() {
             <span className="grid h-10 w-10 place-items-center rounded-full bg-accent"><ArrowUpRight className="h-4 w-4" aria-hidden /></span>
           </Link>
         </div>
-        <div className="rounded-[2.25rem] bg-surface p-8 sm:p-10">
+        <div className="min-w-0 rounded-[2.25rem] bg-surface p-6 sm:p-10">
           <label htmlFor="emi-price" className="flex items-baseline justify-between text-sm text-muted">
             Car price <span className="text-3xl font-medium tracking-tight text-foreground">{formatPriceShort(price)}</span>
           </label>
@@ -151,7 +151,7 @@ export function EmiTeaser() {
           <div className="mt-2 flex justify-between text-xs text-muted"><span>₹2 Lakh</span><span>₹25 Lakh</span></div>
           <div className="mt-8 rounded-[1.5rem] bg-background p-6">
             <p className="text-sm text-muted">Estimated EMI</p>
-            <p className="mt-1 text-5xl font-medium tracking-[-0.03em]">{formatINR(monthly)}<span className="text-base font-normal text-muted">/month</span></p>
+            <p className="mt-1 text-4xl font-medium tracking-[-0.03em] sm:text-5xl">{formatINR(monthly)}<span className="text-base font-normal text-muted">/month</span></p>
             <p className="mt-3 text-xs text-muted">20% down payment · 10.5% p.a. · 5 years. Indicative only; final rate depends on the lender.</p>
           </div>
         </div>
@@ -166,11 +166,11 @@ export function Testimonials() {
   return (
     <section id="reviews" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-12">
       <SectionHead eyebrow="Reviews" title="Loved by car buyers" subtitle="Real words from people who bought through Vahan Souq" />
-      <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-3 md:px-0">
+      <div role="region" aria-label="Customer reviews" tabIndex={0} className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-3 md:px-0">
         {t.data.map((x, i) => (
           <figure key={x.id} className={cn("flex w-[85%] shrink-0 snap-start flex-col justify-between rounded-[1.75rem] p-7 md:w-auto", i === 1 ? "theme-island bg-foreground text-white" : "bg-surface")}>
             <div>
-              <div className="flex gap-0.5 text-amber-500" aria-label={`${x.rating} out of 5`}>
+              <div className="flex gap-0.5 text-amber-500" role="img" aria-label={`${x.rating} out of 5`}>
                 {Array.from({ length: 5 }, (_, s) => <Star key={s} className={`h-4 w-4 ${s < x.rating ? "fill-current" : "opacity-25"}`} aria-hidden />)}
               </div>
               <blockquote className="mt-5 text-lg leading-snug tracking-tight">“{x.body}”</blockquote>

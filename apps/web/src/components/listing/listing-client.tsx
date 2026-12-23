@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Heart, RotateCw, SlidersHorizontal
 import { OhNoo, SketchButton } from "../common/feedback/oh-noo";
 import { useState } from "react";
 import { api } from "@/lib/api/api";
+import type { ListingFirstPage } from "@/lib/api/server-api";
 import { useBodyTypes, useBrands, useCarSearch, useCities, useModels } from "@/lib/api/queries";
 import { FUELS, SORTS, TRANSMISSIONS } from "@/lib/config/constants";
 import { carHref, cn, emi, formatINR, formatPriceShort, titleCase } from "@/lib/utils/format";
@@ -14,24 +15,36 @@ import { toggleSaved, useSaved } from "@/lib/store/saved";
 import type { CarCard, CarDetail } from "@/lib/types";
 import { CarStage, inspectionTotals, Pill, Ring, TickBar } from "../common/inspect/kit";
 import { Dropdown } from "../common/ui";
+import { useDialog } from "../common/ui/use-dialog";
 import { ListingCard, ListingCardSkeleton } from "./listing-card";
 import { SaveSearchButton } from "./save-search";
 
-const PAGE_SIZE = 12;
 const YEARS = Array.from({ length: 16 }, (_, i) => 2026 - i);
 const EXAMPLES = ["Automatic SUV under 15 lakh", "Hatchback in Coimbatore under 6 lakh", "Certified diesel after 2020", "Electric cars", "7 seater under 40k km"];
 const FILTER_KEYS = ["q", "brandIds", "modelId", "citySlug", "bodyTypeId", "minPrice", "maxPrice", "minYear", "maxKm", "fuelTypes", "transmissions", "certified", "featured", "dealerId", "saved"];
 
+const NO_FILTERS = new URLSearchParams();
+
 const lakh = (v: string) => formatPriceShort(Number(v));
 
-export function ListingClient() {
-  const sp = useSearchParams();
+/** The live list. Reads its filters from the URL, so it renders in the browser only. */
+export function ListingClient({ first }: { first: ListingFirstPage }) {
+  return <Listing sp={useSearchParams()} first={first} />;
+}
+
+/** The same page without filters, for the server to render into the HTML while the live list loads. */
+export function ListingFirstPaint({ first }: { first: ListingFirstPage }) {
+  return <Listing sp={NO_FILTERS} first={first} />;
+}
+
+function Listing({ sp, first }: { sp: Pick<URLSearchParams, "get" | "toString">; first: ListingFirstPage }) {
   const router = useRouter();
   const pathname = usePathname();
   const [showFilters, setShowFilters] = useState(false);
   const [draft, setDraft] = useState(sp.get("q") ?? "");
   const [previewId, setPreviewId] = useState<string | null>(null);
   const saved = useSaved();
+  const sheet = useDialog<HTMLDivElement>(showFilters, () => setShowFilters(false));
 
   const get = (k: string) => sp.get(k) ?? "";
   const list = (k: string) => (sp.get(k) ?? "").split(",").filter(Boolean);
@@ -67,14 +80,17 @@ export function ListingClient() {
     ids: savedOnly ? saved.join(",") || "none" : undefined,
     sort: get("sort") || undefined,
     page,
-    pageSize: PAGE_SIZE,
+    pageSize: first.cars.pageSize,
   };
+  const unfiltered = !sp.toString();
   const results = useCarSearch(params);
-  const allCount = useCarSearch({ pageSize: 1 }).data?.total;
-  const certCount = useCarSearch({ certified: "true", pageSize: 1 }).data?.total;
-  const featCount = useCarSearch({ featured: "true", pageSize: 1 }).data?.total;
-  const totalPages = results.data ? Math.max(1, Math.ceil(results.data.total / PAGE_SIZE)) : 1;
-  const items = results.data?.items ?? [];
+  // The server's cars until the live ones arrive. Not React Query's initialData: that reads the clock, which stops prerendering.
+  const found = results.data ?? (unfiltered ? first.cars : undefined);
+  const allCount = useCarSearch({ pageSize: 1 }).data?.total ?? first.cars.total;
+  const certCount = useCarSearch({ certified: "true", pageSize: 1 }).data?.total ?? first.certified;
+  const featCount = useCarSearch({ featured: "true", pageSize: 1 }).data?.total ?? first.featured;
+  const totalPages = found ? Math.max(1, Math.ceil(found.total / first.cars.pageSize)) : 1;
+  const items = found?.items ?? [];
   const preview = items.find((c) => c.id === previewId) ?? items[0];
 
   function ask(text: string) {
@@ -118,12 +134,12 @@ export function ListingClient() {
     <div className="mx-auto max-w-7xl px-4 pb-10 pt-2">
       {/* segment pills + sort */}
       <div className="flex items-center justify-between gap-3">
-        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4" role="tablist" aria-label="Show">
+        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4" role="group" aria-label="Show">
           {segments.map((s) => (
             <button
               key={s.id}
-              role="tab"
-              aria-selected={s.on}
+              type="button"
+              aria-pressed={s.on}
               onClick={() => update(s.set)}
               className={cn("inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full pl-4 pr-1.5 text-[13px] transition-colors", s.on ? "bg-white font-medium shadow-sm" : "border border-foreground/15 hover:border-foreground/40")}
             >
@@ -137,7 +153,7 @@ export function ListingClient() {
             label="Sort"
             variant="ghost"
             className="h-10 w-auto bg-white/70 text-[13px] font-medium hover:bg-white"
-            icon={<span className="font-normal">Sort</span>}
+            icon={<span className="font-normal" aria-hidden>Sort</span>}
             value={get("sort") || "newest"}
             onChange={(v) => update({ sort: v === "newest" ? null : v })}
             options={SORTS.map((s) => ({ value: s.value, label: s.label }))}
@@ -151,8 +167,8 @@ export function ListingClient() {
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <h1 className="text-3xl font-light tracking-tight sm:text-[2.6rem]">Find your car</h1>
-        <p className="ml-auto hidden text-sm text-muted sm:block" aria-live="polite">
-          {results.data ? `${results.data.total} match${results.data.total === 1 ? "" : "es"}` : "Searching…"}
+        <p className="ml-auto text-sm text-muted max-sm:sr-only" role="status">
+          {found ? `${found.total} match${found.total === 1 ? "" : "es"}` : "Searching…"}
         </p>
       </div>
 
@@ -191,7 +207,7 @@ export function ListingClient() {
                   </button>
                 ))
               : EXAMPLES.map((ex) => (
-                  <button key={ex} type="button" onClick={() => ask(ex)} className="h-9 shrink-0 whitespace-nowrap rounded-full bg-white px-3.5 text-[13px] text-foreground/80 hover:bg-foreground hover:text-white">
+                  <button key={ex} type="button" onClick={() => ask(ex)} className="h-9 pointer-coarse:h-11 shrink-0 whitespace-nowrap rounded-full bg-white px-3.5 text-[13px] text-foreground/80 hover:bg-foreground hover:text-white">
                     {ex}
                   </button>
                 ))}
@@ -199,15 +215,16 @@ export function ListingClient() {
           {applied.length > 0 && !savedOnly && (
             <SaveSearchButton label={applied.map((a) => a.label).join(" · ")} query={sp.toString()} />
           )}
-          <Pill onClick={() => setShowFilters(true)} className="shrink-0 border-transparent bg-white">
-            <SlidersHorizontal className="h-4 w-4" aria-hidden /> <span className="hidden sm:inline">All filters</span>
+          <Pill onClick={() => setShowFilters(true)} aria-haspopup="dialog" className="shrink-0 border-transparent bg-white">
+            <SlidersHorizontal className="h-4 w-4" aria-hidden /> <span className="max-sm:sr-only">All filters</span>
           </Pill>
         </div>
       </form>
 
       {/* results + preview */}
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <section aria-label="Results" className="min-w-0">
+        <section aria-labelledby="results-title" className="min-w-0">
+          <h2 id="results-title" className="sr-only">Results</h2>
           {results.isError && (
             <OhNoo compact headingLevel={2} message="We couldn’t load the cars just now. Give it another go.">
               <SketchButton tone="primary" onClick={() => results.refetch()} disabled={results.isFetching}>
@@ -216,10 +233,10 @@ export function ListingClient() {
             </OhNoo>
           )}
           <div className="grid gap-4 sm:grid-cols-2">
-            {results.isLoading && Array.from({ length: 4 }, (_, i) => <ListingCardSkeleton key={i} />)}
-            {items.map((c) => <ListingCard key={c.id} car={c} selected={c.id === preview?.id} onPreview={() => setPreviewId(c.id)} />)}
+            {!found && results.isLoading && Array.from({ length: 4 }, (_, i) => <ListingCardSkeleton key={i} />)}
+            {items.map((c, i) => <ListingCard key={c.id} car={c} priority={i < 2} still={unfiltered} selected={c.id === preview?.id} onPreview={() => setPreviewId(c.id)} />)}
           </div>
-          {results.data && items.length === 0 && (
+          {found && items.length === 0 && (
             <div className="rounded-[2rem] bg-white/60 p-10 text-center">
               <p className="text-xl font-light">{savedOnly ? "Your shortlist is empty" : "No cars match that yet"}</p>
               <p className="mt-1 text-sm text-muted">{savedOnly ? "Tap the heart on any car to keep it here." : "Try a bigger budget or remove a filter."}</p>
@@ -238,20 +255,20 @@ export function ListingClient() {
         </section>
 
         <aside className="hidden lg:sticky lg:top-24 lg:block lg:self-start" aria-label="Quick look">
-          {preview ? <QuickLook car={preview} /> : <div className="h-[560px] animate-pulse rounded-[2rem] bg-white/50" />}
+          {preview ? <QuickLook car={preview} still={unfiltered && !previewId} /> : <div className="h-[560px] animate-pulse rounded-[2rem] bg-white/50" />}
         </aside>
       </div>
 
       {/* all filters sheet */}
       {showFilters && (
-        <div className="fixed inset-0 z-50 flex" role="dialog" aria-modal="true" aria-label="All filters">
+        <div ref={sheet} tabIndex={-1} className="no-focus-ring fixed inset-0 z-50 flex" role="dialog" aria-modal="true" aria-label="All filters">
           <div className="absolute inset-0 bg-black/40" onClick={() => setShowFilters(false)} />
           <div className="relative ml-auto flex h-full w-[400px] max-w-full flex-col bg-background">
             <div className="flex items-center justify-between p-5">
-              <p className="text-2xl font-light">All filters</p>
+              <h2 className="text-2xl font-light">All filters</h2>
               <button onClick={() => setShowFilters(false)} aria-label="Close filters" className="grid h-10 w-10 place-items-center rounded-full bg-white"><X className="h-4 w-4" /></button>
             </div>
-            <div className="flex-1 space-y-3 overflow-y-auto px-5 pb-5">
+            <div className="flex-1 space-y-3 overflow-y-auto overscroll-contain px-5 pb-5">
               <Group title="Sort">
                 <PillSelect label="Sort" value={get("sort") || "newest"} onChange={(v) => update({ sort: v === "newest" ? null : v })} options={SORTS.map((s) => [s.value, s.label])} />
               </Group>
@@ -277,8 +294,8 @@ export function ListingClient() {
               </Group>
               <Group title="Budget (₹)">
                 <div className="grid grid-cols-2 gap-2">
-                  <input key={`min${get("minPrice")}`} type="number" inputMode="numeric" aria-label="Minimum price" placeholder="Min" defaultValue={get("minPrice")} onBlur={(e) => e.target.value !== get("minPrice") && update({ minPrice: e.target.value })} className="h-10 rounded-full bg-background px-4 text-sm outline-none focus:ring-1 focus:ring-foreground" />
-                  <input key={`max${get("maxPrice")}`} type="number" inputMode="numeric" aria-label="Maximum price" placeholder="Max" defaultValue={get("maxPrice")} onBlur={(e) => e.target.value !== get("maxPrice") && update({ maxPrice: e.target.value })} className="h-10 rounded-full bg-background px-4 text-sm outline-none focus:ring-1 focus:ring-foreground" />
+                  <input key={`min${get("minPrice")}`} type="number" inputMode="numeric" aria-label="Minimum price" placeholder="Min" defaultValue={get("minPrice")} onBlur={(e) => e.target.value !== get("minPrice") && update({ minPrice: e.target.value })} className="h-10 w-full min-w-0 rounded-full bg-background px-4 text-sm pointer-coarse:h-11 outline-none focus:ring-1 focus:ring-foreground" />
+                  <input key={`max${get("maxPrice")}`} type="number" inputMode="numeric" aria-label="Maximum price" placeholder="Max" defaultValue={get("maxPrice")} onBlur={(e) => e.target.value !== get("maxPrice") && update({ maxPrice: e.target.value })} className="h-10 w-full min-w-0 rounded-full bg-background px-4 text-sm pointer-coarse:h-11 outline-none focus:ring-1 focus:ring-foreground" />
                 </div>
               </Group>
               <Group title="Year and distance">
@@ -301,7 +318,7 @@ export function ListingClient() {
             <div className="flex gap-2 border-t border-foreground/5 p-4">
               <button onClick={() => { setDraft(""); router.replace(pathname); }} className="h-12 flex-1 rounded-full border border-foreground/15 text-sm">Clear all</button>
               <button onClick={() => setShowFilters(false)} className="h-12 flex-[2] rounded-full bg-foreground text-sm font-medium text-white">
-                Show {results.data?.total ?? ""} cars
+                Show {found?.total ?? ""} cars
               </button>
             </div>
           </div>
@@ -313,9 +330,10 @@ export function ListingClient() {
 
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <fieldset className="space-y-2 rounded-[1.6rem] bg-white p-4">
+    <fieldset className="min-w-0 rounded-[1.6rem] bg-white p-4">
       <legend className="float-left mb-2 w-full text-[13px] text-muted">{title}</legend>
-      {children}
+      {/* clear the floated legend, or wrapping pills sit beside it and run off the panel */}
+      <div className="clear-both space-y-2">{children}</div>
     </fieldset>
   );
 }
@@ -325,7 +343,7 @@ function PillSelect({ value, onChange, options, label }: { value: string; onChan
 }
 
 /** Right-hand preview of the hovered car, in the same style as the car page's inspection panel. */
-function QuickLook({ car }: { car: CarCard }) {
+function QuickLook({ car, still }: { car: CarCard; still?: boolean }) {
   const detail = useQuery({ queryKey: ["car", car.slug], queryFn: () => api<CarDetail>(`/public/vehicles/${car.slug}`), staleTime: 60_000 });
   const [spot, setSpot] = useState<string | null>(null);
   const saved = useSaved().includes(car.id);
@@ -349,7 +367,7 @@ function QuickLook({ car }: { car: CarCard }) {
         </button>
       </div>
 
-      <CarStage car={car} sections={ins?.sections} active={spot} onActive={setSpot} className="mt-4 aspect-[16/10]" />
+      <CarStage car={car} sections={ins?.sections} active={spot} onActive={setSpot} still={still} className="mt-4 aspect-[16/10]" />
 
       <div className="mt-4 rounded-[1.6rem] bg-background/60 p-4">
         <div className="flex items-center justify-between">

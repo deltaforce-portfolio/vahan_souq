@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { RotateCw, Wifi, X } from "lucide-react";
 import { OhNoo, SketchButton } from "../common/feedback/oh-noo";
+import { useDialog } from "../common/ui/use-dialog";
 
 function subscribe(fn: () => void) {
   window.addEventListener("online", fn);
@@ -34,6 +35,8 @@ export function ConnectionStatus() {
     return () => { clearTimeout(show); clearTimeout(hide); };
   }, [online]);
 
+  const dialog = useDialog<HTMLDivElement>(!online && !dismissed, () => setDismissed(true));
+
   if (online || dismissed) {
     return back ? (
       <p role="status" className="fixed inset-x-0 top-4 z-[70] mx-auto flex w-fit items-center gap-2 rounded-full border-2 border-foreground bg-surface px-4 py-2 text-sm font-semibold shadow-[3px_3px_0_0_var(--foreground)]">
@@ -43,7 +46,7 @@ export function ConnectionStatus() {
   }
 
   return (
-    <div role="alertdialog" aria-modal="true" aria-labelledby="offline-title" className="fixed inset-0 z-[70] overflow-y-auto bg-background">
+    <div ref={dialog} tabIndex={-1} role="alertdialog" aria-modal="true" aria-labelledby="offline-title" className="no-focus-ring fixed inset-0 z-[70] overflow-y-auto bg-background">
       <button onClick={() => setDismissed(true)} aria-label="Keep browsing offline" className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full border-2 border-foreground bg-surface">
         <X className="h-5 w-5" />
       </button>

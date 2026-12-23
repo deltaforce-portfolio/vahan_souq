@@ -8,7 +8,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowRight, CalendarClock, CheckCircle2 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { BOOKING_STEPS, localDate, useCustomerAction, useSlots, type Booking } from "@/lib/api/extras";
 import { useBrands, useCities, useModels } from "@/lib/api/queries";
 import { formatRegistration, REG_RE } from "@/lib/schemas/service-request";
@@ -70,7 +70,7 @@ function Pills<T extends string>({ name, value, options, onChange }: { name: str
         <label
           key={o.value}
           className={cn(
-            "cursor-pointer rounded-full border px-3.5 py-2 text-sm transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent",
+            "cursor-pointer rounded-full border px-3.5 py-2 text-sm pointer-coarse:py-3 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent",
             value === o.value ? "border-foreground bg-foreground text-white" : "border-foreground/15 hover:border-foreground/40",
           )}
         >
@@ -84,7 +84,7 @@ function Pills<T extends string>({ name, value, options, onChange }: { name: str
 
 function Block({ n, title, done, children }: { n: string; title: string; done?: boolean; children: React.ReactNode }) {
   return (
-    <fieldset className="border-t border-dashed border-foreground/20 pt-6 first:border-t-0 first:pt-0">
+    <fieldset className="min-w-0 border-t border-dashed border-foreground/20 pt-6 first:border-t-0 first:pt-0">
       <legend className="flex w-full items-center justify-between">
         <span className={tag}>
           {n} · {title}
@@ -119,6 +119,12 @@ function Flow({ service, reg }: { service: string | null; reg: string | null }) 
   }));
   const [done, setDone] = useState<Booking | null>(null);
   const [touched, setTouched] = useState(false);
+  const doneRef = useRef<HTMLDivElement>(null);
+  const doneId = done?.id;
+  // the confirmation is much shorter than the form, so on a phone it would end up above the screen
+  useEffect(() => {
+    if (doneId) doneRef.current?.scrollIntoView({ block: "start" });
+  }, [doneId]);
   const models = useModels(d.brandId || undefined);
   const city = cities.data?.find((c) => c.slug === d.citySlug);
   const slots = useSlots(d.slotDate, city?.name ?? "");
@@ -176,7 +182,7 @@ function Flow({ service, reg }: { service: string | null; reg: string | null }) 
   if (done) {
     const paid = done.status !== "BOOKED";
     return (
-      <div className="rounded-[1.75rem] bg-surface" role="status">
+      <div ref={doneRef} className="scroll-mt-24 rounded-[1.75rem] bg-surface" role="status">
         <div className="flex items-center justify-between border-b border-dashed border-foreground/20 px-6 py-4 sm:px-8">
           <span className="font-mono text-xs font-semibold uppercase tracking-[0.2em]">Booking {done.id.slice(-6).toUpperCase()}</span>
           <span className={cn(tag, "text-success")}>{paid ? "Paid" : "Booked"}</span>

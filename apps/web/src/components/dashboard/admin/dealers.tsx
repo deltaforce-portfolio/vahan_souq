@@ -48,7 +48,7 @@ export function AdminDealers({ status: fixedStatus, limit }: { status?: string; 
         <ul className="divide-y divide-border">
           {dealers.data.items.map((r) => (
             <li key={r.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-60">
                 <p className="truncate font-medium">{r.businessName}</p>
                 <p className="text-xs text-muted">
                   {[r.user.name, r.user.phone, r.city?.name, r.gstNumber ? `GST ${r.gstNumber}` : "No GST", `joined ${fmtDate(r.createdAt)}`].filter(Boolean).join(" · ")}
@@ -67,10 +67,12 @@ export function AdminDealers({ status: fixedStatus, limit }: { status?: string; 
                       options={[{ value: "", label: "Starter (default)" }, ...(plans.data?.map((p) => ({ value: p.id, label: `${p.name} (${p.listingLimit} cars)` })) ?? [])]}
                     />
                   </div>
-                  <Button size="sm" onClick={() => approve.mutate(r.id)} loading={approve.isPending && approve.variables === r.id}><Check className="h-4 w-4" aria-hidden />Approve</Button>
-                  <Button size="sm" variant="outline" onClick={() => { const reason = askReason(`Why are you rejecting ${r.businessName}?`); if (reason) reject.mutate({ id: r.id, reason }); }}>
-                    <X className="h-4 w-4" aria-hidden />Reject
-                  </Button>
+                  <div className="flex gap-3">
+                    <Button size="sm" onClick={() => approve.mutate(r.id)} loading={approve.isPending && approve.variables === r.id}><Check className="h-4 w-4" aria-hidden />Approve</Button>
+                    <Button size="sm" variant="outline" onClick={() => { const reason = askReason(`Why are you rejecting ${r.businessName}?`); if (reason) reject.mutate({ id: r.id, reason }); }}>
+                      <X className="h-4 w-4" aria-hidden />Reject
+                    </Button>
+                  </div>
                 </>
               )}
               {r.status === "ACTIVE" && (

@@ -23,7 +23,7 @@ export const PlateInput = forwardRef<HTMLInputElement, Omit<InputHTMLAttributes<
         className,
       )}
     >
-      <span className={cn("flex shrink-0 flex-col items-center justify-center gap-1 bg-[#1f4ea3] text-white", scale === "lg" ? "w-12" : "w-9")} aria-hidden>
+      <span className={cn("flex shrink-0 flex-col items-center justify-center gap-1 bg-[#1f4ea3] text-[#fff]", scale === "lg" ? "w-12" : "w-9")} aria-hidden>
         <span className={cn("rounded-full border border-white/70 bg-[radial-gradient(circle,#d9dde6_0_35%,#8a93a6_70%)]", scale === "lg" ? "h-5 w-5" : "h-3.5 w-3.5")} />
         <span className={cn("font-mono font-bold leading-none tracking-wider", scale === "lg" ? "text-[11px]" : "text-[9px]")}>IND</span>
       </span>
@@ -82,7 +82,7 @@ export function PlateStart({ kinds = PDI_KINDS, cta = "Book the 260-point check"
     <form onSubmit={submit} noValidate className="w-full">
       <fieldset className="mb-4 flex gap-1 rounded-full bg-background p-1 text-sm font-medium" aria-label="Car type">
         {kinds.map(({ service: value, label }) => (
-          <label key={value} className={cn("flex-1 cursor-pointer rounded-full py-2 text-center transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent", kind === value ? "bg-foreground text-white" : "text-muted hover:text-foreground")}>
+          <label key={value} className={cn("flex-1 cursor-pointer rounded-full py-2 text-center pointer-coarse:py-3 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent", kind === value ? "bg-foreground text-white" : "text-muted hover:text-foreground")}>
             <input type="radio" name="kind" value={value} checked={kind === value} onChange={() => setKind(value)} className="sr-only" />
             {label}
           </label>

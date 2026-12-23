@@ -4,6 +4,7 @@
  * pages use until the owner supplies the missing facts. Server components, clean classic styling.
  */
 import Link from "next/link";
+import { ScrollArea } from "@/components/common/ui/scroll-area";
 import { ArrowUpRight, FileWarning } from "lucide-react";
 import { cn } from "@/lib/utils/format";
 
@@ -86,7 +87,7 @@ export function Contents({ items, label = "On this page" }: { items: TocItem[]; 
         <ol className="mt-3 grid gap-x-8 sm:grid-cols-2">
           {items.map((it, i) => (
             <li key={it.id}>
-              <a href={`#${it.id}`} className="flex items-baseline gap-3 py-1.5 text-sm transition-colors hover:text-accent">
+              <a href={`#${it.id}`} className="flex items-baseline gap-3 py-1.5 text-sm pointer-coarse:py-3 transition-colors hover:text-accent">
                 <span className="w-5 shrink-0 text-xs font-semibold text-accent">{i + 1}.</span>
                 {it.title}
               </a>
@@ -132,7 +133,7 @@ export function Bullets({ items }: { items: React.ReactNode[] }) {
 /** A simple two-or-more column table for "what we collect / why / who sees it". */
 export function DataTable({ caption, head, rows }: { caption: string; head: string[]; rows: React.ReactNode[][] }) {
   return (
-    <div className="overflow-x-auto rounded-[1.25rem] bg-surface">
+    <ScrollArea label={caption} className="rounded-[1.25rem] bg-surface">
       <table className="w-full min-w-[36rem] border-collapse text-left text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead>
@@ -156,7 +157,7 @@ export function DataTable({ caption, head, rows }: { caption: string; head: stri
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollArea>
   );
 }
 

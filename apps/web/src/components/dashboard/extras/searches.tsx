@@ -59,7 +59,7 @@ export function SavedSearches({ limit }: { limit?: number }) {
         <ul className="divide-y divide-border">
           {shown.map((r) => (
             <li key={r.search.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-60">
                 <p className="truncate font-medium">{r.search.label}</p>
                 <p className="text-xs text-muted">
                   Saved {fmtDate(r.search.createdAt)}

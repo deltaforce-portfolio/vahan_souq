@@ -59,7 +59,7 @@ export function EngineerJobs({ limit }: { limit?: number }) {
           <ul className="divide-y divide-border">
             {rows.map((j) => (
               <li key={j.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 basis-60">
                   <p className="font-medium">{j.vehicle?.title ?? pretty(j.type)} <span className="font-mono text-xs text-muted">{j.code}</span></p>
                   <p className="text-xs text-muted">
                     {j.scheduledAt ? fmtDateTime(j.scheduledAt) : "Not scheduled"} · {j.dealer?.businessName ?? ""} {j.address ?? ""}
@@ -67,7 +67,7 @@ export function EngineerJobs({ limit }: { limit?: number }) {
                 </div>
                 <Badge tone={statusTone(j.status)}>{pretty(j.status)}</Badge>
                 {(j.lat != null || j.address) && (
-                  <a className="inline-flex items-center gap-1 text-xs font-semibold text-accent-hover" target="_blank" rel="noopener" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(j.lat != null ? `${j.lat},${j.lng}` : j.address ?? "")}`}>
+                  <a className="inline-flex items-center gap-1 text-xs font-semibold text-accent-hover pointer-coarse:h-11 pointer-coarse:px-2 pointer-coarse:text-sm" target="_blank" rel="noopener" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(j.lat != null ? `${j.lat},${j.lng}` : j.address ?? "")}`}>
                     <MapPin className="h-3.5 w-3.5" aria-hidden />Navigate
                   </a>
                 )}

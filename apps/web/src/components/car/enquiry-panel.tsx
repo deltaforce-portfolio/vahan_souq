@@ -4,6 +4,7 @@ import { CalendarClock, CheckCircle2, MessageCircle, Phone } from "lucide-react"
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import "@/lib/schemas/zod-setup";
 import { api, ApiError } from "@/lib/api/api";
 import { useAuth } from "@/lib/store/auth-store";
 import { formatPriceShort } from "@/lib/utils/format";

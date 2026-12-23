@@ -9,7 +9,7 @@ import type { ServiceId } from "@/lib/schemas/service-request";
 export const IQ_FEE = "₹1,299";
 export const CHECKPOINTS = 260;
 
-/** The four services, set as rows of an index rather than feature cards. */
+/** The services in the index, one tile each. */
 export const SERVICES_INDEX: { code: string; id: string; title: string; who: string; get: string; cta: { label: string; href: string } }[] = [
   {
     code: "PDI-N",

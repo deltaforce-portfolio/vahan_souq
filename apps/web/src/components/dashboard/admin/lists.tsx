@@ -7,25 +7,11 @@ import type { Paginated, Role } from "@/lib/types";
 import { Alert, Badge, Dropdown } from "../../common/ui";
 import { roleLabel } from "../nav";
 import { Empty, FilterTabs, fmtDate, fmtDateTime, Panel, PanelLink, pretty, statusTone } from "../common";
+import { Cell, DataTable, Row } from "../data-table";
 import { useAdminAction } from "./shared";
 import { InviteStaff, StaffAccess, StatusBadge, type AccountStatus } from "./staff";
 
 const tabs = (values: string[]) => values.map((s) => ({ value: s, label: s ? pretty(s) : "All" }));
-const th = "px-4 py-2 font-medium";
-const td = "px-4 py-3";
-
-function Table({ head, children, minWidth = 640 }: { head: string[]; children: React.ReactNode; minWidth?: number }) {
-  return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm" style={{ minWidth }}>
-        <thead className="bg-background/60 text-left text-xs text-muted">
-          <tr>{head.map((h, i) => <th key={i} className={th}>{h || <span className="sr-only">Actions</span>}</th>)}</tr>
-        </thead>
-        <tbody className="divide-y divide-border">{children}</tbody>
-      </table>
-    </div>
-  );
-}
 
 // ── Leads: every dealer's leads, read-only; dealers work them from their own inbox ──
 interface LeadRow { id: string; name: string; phone: string; status: string; source: string; createdAt: string; vehicle: { title: string }; dealer: { businessName: string } }
@@ -39,18 +25,18 @@ export function AdminLeads() {
         <FilterTabs value={status} onChange={setStatus} options={tabs(["", "NEW", "CONTACTED", "TEST_DRIVE_SCHEDULED", "NEGOTIATION", "WON", "LOST"])} />
       </div>
       {leads.data?.items.length ? (
-        <Table head={["Buyer", "Car", "Dealer", "Source", "Received", "Status"]} minWidth={820}>
+        <DataTable head={["Buyer", "Car", "Dealer", "Source", "Received", "Status"]}>
           {leads.data.items.map((l) => (
-            <tr key={l.id}>
-              <td className={td}><p className="font-medium">{l.name}</p><p className="font-mono text-xs text-muted">{l.phone}</p></td>
-              <td className={td}>{l.vehicle.title || "General enquiry"}</td>
-              <td className={`${td} text-muted`}>{l.dealer.businessName}</td>
-              <td className={`${td} text-muted`}>{pretty(l.source)}</td>
-              <td className={`${td} text-muted`}>{fmtDateTime(l.createdAt)}</td>
-              <td className={td}><Badge tone={statusTone(l.status)}>{pretty(l.status)}</Badge></td>
-            </tr>
+            <Row key={l.id}>
+              <Cell><p className="font-medium">{l.name}</p><p className="font-mono text-xs text-muted">{l.phone}</p></Cell>
+              <Cell label="Car">{l.vehicle.title || "General enquiry"}</Cell>
+              <Cell label="Dealer" className="text-muted">{l.dealer.businessName}</Cell>
+              <Cell label="Source" className="text-muted">{pretty(l.source)}</Cell>
+              <Cell label="Received" className="text-muted">{fmtDateTime(l.createdAt)}</Cell>
+              <Cell label="Status"><Badge tone={statusTone(l.status)}>{pretty(l.status)}</Badge></Cell>
+            </Row>
           ))}
-        </Table>
+        </DataTable>
       ) : (
         <Empty>{leads.isLoading ? "Loading…" : "No leads match."}</Empty>
       )}
@@ -72,18 +58,18 @@ export function AdminInspections() {
         <FilterTabs value={status} onChange={setStatus} options={tabs(["", "ASSIGNED", "ACCEPTED", "DECLINED", "COMPLETED"])} />
       </div>
       {rows.length ? (
-        <Table head={["Job", "Car", "Dealer", "Where", "Scheduled", "Status"]} minWidth={820}>
+        <DataTable head={["Job", "Car", "Dealer", "Where", "Scheduled", "Status"]}>
           {rows.map((j) => (
-            <tr key={j.id}>
-              <td className={td}><p className="font-mono text-xs">{j.code}</p><p className="text-xs text-muted">{pretty(j.type)}</p></td>
-              <td className={td}>{j.vehicle.title}</td>
-              <td className={`${td} text-muted`}>{j.dealer.businessName}</td>
-              <td className={`${td} text-muted`}>{[j.address, j.city?.name].filter(Boolean).join(", ")}</td>
-              <td className={`${td} text-muted`}>{fmtDateTime(j.scheduledAt)}</td>
-              <td className={td}><Badge tone={statusTone(j.status)}>{pretty(j.status)}</Badge></td>
-            </tr>
+            <Row key={j.id}>
+              <Cell><p className="font-mono text-xs">{j.code}</p><p className="text-xs text-muted">{pretty(j.type)}</p></Cell>
+              <Cell label="Car">{j.vehicle.title}</Cell>
+              <Cell label="Dealer" className="text-muted">{j.dealer.businessName}</Cell>
+              <Cell label="Where" className="text-muted">{[j.address, j.city?.name].filter(Boolean).join(", ")}</Cell>
+              <Cell label="Scheduled" className="text-muted">{fmtDateTime(j.scheduledAt)}</Cell>
+              <Cell label="Status"><Badge tone={statusTone(j.status)}>{pretty(j.status)}</Badge></Cell>
+            </Row>
           ))}
-        </Table>
+        </DataTable>
       ) : (
         <Empty>{jobs.isLoading ? "Loading…" : "No inspection jobs match."}</Empty>
       )}
@@ -111,7 +97,7 @@ export function AdminRequests({ limit }: { limit?: number }) {
         <ul className="divide-y divide-border">
           {reqs.data.items.map((r) => (
             <li key={r.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-60">
                 <p className="font-medium">{SERVICES.find((s) => s.id === r.service)?.label ?? pretty(r.service)}</p>
                 <p className="text-xs text-muted">
                   {[r.name, <a key="tel" href={`tel:${r.phone}`} className="font-mono hover:underline">{r.phone}</a>, `PIN ${r.pincode}`, r.registration ? formatRegistration(r.registration) : null, fmtDate(r.createdAt)]
@@ -153,20 +139,20 @@ export function AdminUsers() {
           <FilterTabs value={role} onChange={setRole} options={[{ value: "", label: "All" }, ...(["SUPER_ADMIN", "ADMIN", "DEALER", "ENGINEER", "CUSTOMER"] as Role[]).map((r) => ({ value: r, label: roleLabel(r) }))]} />
         </div>
         {users.data?.items.length ? (
-          <Table head={["Name", "Phone", "Email", "Role", "Status", ""]} minWidth={820}>
+          <DataTable head={["Name", "Phone", "Email", "Role", "Status", ""]}>
             {users.data.items.map((u) => (
-              <tr key={u.id}>
-                <td className={td}><p className="font-medium">{u.name}</p>{u.dealer && <p className="text-xs text-muted">{u.dealer.businessName}</p>}</td>
-                <td className={`${td} font-mono text-xs`}>{u.phone}</td>
-                <td className={`${td} text-muted`}>{u.email ?? "—"}</td>
-                <td className={td}><Badge tone={u.role === "SUPER_ADMIN" || u.role === "ADMIN" ? "brand" : "neutral"}>{roleLabel(u.role)}</Badge></td>
-                <td className={td}><StatusBadge status={u.status} /></td>
-                <td className={`${td} text-right`}>
+              <Row key={u.id}>
+                <Cell><p className="font-medium">{u.name}</p>{u.dealer && <p className="text-xs text-muted">{u.dealer.businessName}</p>}</Cell>
+                <Cell label="Phone" className="font-mono text-xs">{u.phone}</Cell>
+                <Cell label="Email" className="text-muted">{u.email ?? "—"}</Cell>
+                <Cell label="Role"><Badge tone={u.role === "SUPER_ADMIN" || u.role === "ADMIN" ? "brand" : "neutral"}>{roleLabel(u.role)}</Badge></Cell>
+                <Cell label="Status"><StatusBadge status={u.status} /></Cell>
+                <Cell className="text-right">
                   {u.role === "CUSTOMER" ? null : u.self ? <span className="text-xs text-muted">You</span> : <StaffAccess id={u.id} name={u.name} status={u.status} activationLink={u.activationLink} />}
-                </td>
-              </tr>
+                </Cell>
+              </Row>
             ))}
-          </Table>
+          </DataTable>
         ) : (
           <Empty>{users.isLoading ? "Loading…" : "No users match."}</Empty>
         )}

@@ -75,7 +75,7 @@ function Toggle({ checked, onChange, label, hint }: { checked: boolean; onChange
 
 function Stepper({ step, reached, onGo }: { step: number; reached: number; onGo: (i: number) => void }) {
   return (
-    <ol className="flex gap-2 overflow-x-auto pb-1" aria-label="Steps">
+    <ol className="relative flex gap-2 overflow-x-auto pb-1" aria-label="Steps">
       {VEHICLE_STEPS.map((s, i) => {
         const done = i < step;
         const current = i === step;
@@ -86,12 +86,12 @@ function Stepper({ step, reached, onGo }: { step: number; reached: number; onGo:
               disabled={i > reached}
               onClick={() => onGo(i)}
               aria-current={current ? "step" : undefined}
-              className="group flex w-full flex-col gap-2 text-left disabled:cursor-not-allowed"
+              className="group flex w-full flex-col gap-2 text-left pointer-coarse:py-2 disabled:cursor-not-allowed"
             >
               <span className={cn("h-1.5 rounded-full transition-colors", current || done ? "bg-accent" : "bg-foreground/10")} />
               <span className={cn("flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold", current ? "text-foreground" : done ? "text-foreground/70" : "text-muted")}>
                 {done ? <Check className="h-3.5 w-3.5 text-accent" aria-hidden /> : <span className="font-mono">{i + 1}</span>}
-                {s.title}
+                <span className={cn(!current && "max-sm:sr-only")}>{s.title}</span>
               </span>
             </button>
           </li>

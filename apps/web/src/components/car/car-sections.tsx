@@ -29,7 +29,7 @@ export function Highlights({ car }: { car: CarDetail }) {
   ].filter(Boolean) as { icon: typeof Fuel; title: string; body: string }[];
 
   return (
-    <section aria-label="Highlights" className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-4 sm:px-0">
+    <section aria-label="Highlights" tabIndex={0} className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-4 sm:px-0">
       {items.slice(0, 4).map(({ icon: Icon, title, body }) => (
         <div key={title} className="min-w-[60%] rounded-[1.6rem] bg-white/70 p-4 sm:min-w-0">
           <span className="grid h-9 w-9 place-items-center rounded-full bg-background"><Icon className="h-4 w-4" aria-hidden /></span>
@@ -53,7 +53,7 @@ export function SpecsCard({ car }: { car: CarDetail }) {
     <section id="specs" aria-labelledby="specs-h" className={cn(card, "scroll-mt-28")}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="specs-h" className="text-lg">Specs & features</h2>
-        <div className="flex gap-1.5" role="tablist">
+        <div className="flex flex-wrap gap-1.5" role="tablist">
           {(["specs", "features", "documents"] as const).map((t) => (
             <Pill key={t} role="tab" aria-selected={tab === t} active={tab === t} onClick={() => setTab(t)}>
               {t === "specs" ? "Specifications" : t === "features" ? "Features" : "Documents"}

@@ -51,13 +51,23 @@ html {
   --brand: #111111;       /* ink black */
   --brand-soft: #2b2b2b;
   --brand-tint: #e4e4e4;
-  --accent: #d6402f;      /* signal red (AA with white text) */
+  /* Signal red comes in two parts, because no single red is readable both under white text and as text on dark:
+     --accent-fill   behind white text (buttons, badges): 4.5:1 with white in both themes
+     --accent        text, icons, rules: 4.5:1 or more on the background it sits on */
+  --accent-fill: #d6402f;
+  --accent-fill-hover: #b9351f;
+  --accent-on-light: #c23725;
+  --accent-on-dark: #f06351;
+  --accent: var(--accent-on-light);
   --accent-hover: #b9351f;
+  --focus: var(--accent-on-light);
   --accent-tint: #fbe9e6;
   --success: #15803d;
   --ok: #c3ea2a; /* "passed" signal on inspection visuals: bars and dots only, never text */
-  --warning: #b45309;
+  --warning: #92400e;
   --danger: #b91c1c;
+  --danger-fill: #b91c1c;
+  --success-fill: #15803d;
   /* studio stage + inspection visuals */
   --stage-top: #e9e9e9;
   --stage-mid: #e2e2e2;
@@ -76,45 +86,54 @@ html {
  * Dark theme. Besides our own tokens, Tailwind's white and slate colours are remapped so
  * components written with bg-white / text-white (white text on black pills) invert cleanly.
  */
-[data-theme="dark"] {
-  color-scheme: dark;
-  --background: #0e0e10;
-  --surface: #1a1a1d;
-  --panel: #232327;
-  --foreground: #f1f1f1;
-  --muted: #a9a9b0;
-  --border: #2d2d32;
-  --brand: #f1f1f1;
-  --brand-soft: #d4d4d4;
-  --brand-tint: #232327;
-  --accent: #e44d39;
-  --accent-hover: #f26450;
-  --accent-tint: #3a1c18;
-  --success: #4ade80;
-  --warning: #fbbf24;
-  --danger: #f87171;
-  --stage-top: #2a2a2f;
-  --stage-mid: #232328;
-  --stage-floor: #19191c;
-  --stage-floor-end: #1d1d20;
-  --tick: #3d3d43;
-  --hatch: #2b2b30;
-  --ring-track: #34343a;
-  --hero-glow: rgba(255, 255, 255, 0.07);
-  --hero-mark-top: rgba(255, 255, 255, 0.16);
-  --hero-mark-bottom: rgba(255, 255, 255, 0.03);
-  --color-white: #1a1a1d;
-  --color-slate-50: #1d1d21;
-  --color-slate-100: #232327;
-  --color-slate-200: #2d2d32;
-  --color-slate-400: #8a8a91;
-  --color-slate-700: #d4d4d8;
-  --color-slate-800: #2d2d32;
-  --color-slate-900: #0e0e10;
-  --color-green-50: #10261a;
-  --color-red-50: #2b1414;
-  --color-amber-50: #2a210f;
-  --color-blue-50: #121c2e;
+/* screen only: paper and saved PDFs are always light */
+@media screen {
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --background: #0e0e10;
+    --surface: #1a1a1d;
+    --panel: #232327;
+    --foreground: #f1f1f1;
+    --muted: #a9a9b0;
+    --border: #2d2d32;
+    --brand: #f1f1f1;
+    --brand-soft: #d4d4d4;
+    --brand-tint: #232327;
+    --accent: var(--accent-on-dark);
+    --accent-hover: #f4705e;
+    --focus: var(--accent-on-dark);
+    --accent-tint: #3a1c18;
+    --success: #4ade80;
+    --warning: #fbbf24;
+    --danger: #f87171;
+    --danger-fill: #dc2626;
+    --stage-top: #2a2a2f;
+    --stage-mid: #232328;
+    --stage-floor: #19191c;
+    --stage-floor-end: #1d1d20;
+    --tick: #3d3d43;
+    --hatch: #2b2b30;
+    --ring-track: #34343a;
+    --hero-glow: rgba(255, 255, 255, 0.07);
+    --hero-mark-top: rgba(255, 255, 255, 0.16);
+    --hero-mark-bottom: rgba(255, 255, 255, 0.03);
+    --color-white: #1a1a1d;
+    --color-slate-50: #1d1d21;
+    --color-slate-100: #232327;
+    --color-slate-200: #2d2d32;
+    --color-slate-400: #8a8a91;
+    --color-slate-700: #d4d4d8;
+    --color-slate-800: #2d2d32;
+    --color-slate-900: #0e0e10;
+    --color-green-50: #10261a;
+    --color-red-50: #2b1414;
+    --color-amber-50: #2a210f;
+    --color-blue-50: #121c2e;
+    --color-blue-200: #24406b;
+    --color-blue-800: #a9c7ff;
+    --color-orange-50: #33190f;
+    --color-orange-200: #6b3524;
+  }
 }
 /* coloured fills keep real white text */
 [data-theme="dark"] :is(.bg-accent, .bg-accent-hover, .bg-danger, .bg-success, [class~="hover:bg-accent"]:hover, [class~="hover:bg-accent-hover"]:hover) {
@@ -129,6 +148,13 @@ html {
   --color-white: #ffffff;
 }
 
+/* Red text follows the block it sits on: ink blocks take the light red. In the dark theme `bg-foreground` is the light one. */
+.bg-foreground, .theme-island { --accent: var(--accent-on-dark); }
+[data-theme="dark"] .bg-foreground:not(.theme-island, .theme-island *) { --accent: var(--accent-on-light); }
+:is(.theme-island, .bg-foreground) .bg-white { --accent: var(--accent-on-light); }
+:root:not([data-theme="dark"]) :is(.theme-island, .bg-foreground) .bg-surface { --accent: var(--accent-on-light); }
+.theme-island > * { --focus: var(--accent-on-dark); }
+
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
@@ -141,6 +167,10 @@ html {
   --color-brand-tint: var(--brand-tint);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
+  --background-color-accent: var(--accent-fill);
+  --background-color-accent-hover: var(--accent-fill-hover);
+  --background-color-danger: var(--danger-fill);
+  --background-color-success: var(--success-fill);
   --color-accent-tint: var(--accent-tint);
   --color-success: var(--success);
   --color-ok: var(--ok);
@@ -157,7 +187,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -406,3 +436,98 @@ a[aria-busy="true"] { opacity: 0.6; transition: opacity 0.15s; } /* the link tha
 @media (prefers-reduced-motion: reduce) {
   .menu-drop { animation: none; }
 }
+
+/* Dashboard tables (components/dashboard/data-table.tsx): rows become labelled cards when the panel is narrow. */
+.rtable-wrap {
+  position: relative; /* keeps the visually hidden header inside the scroll box */
+  overflow-x: auto;
+  container: rtable / inline-size;
+}
+@container rtable (max-width: 46rem) {
+  .rtable :is(th, td) { padding-inline: 0.625rem; }
+}
+@container rtable (max-width: 38rem) {
+  .rtable, .rtable tbody, .rtable tr { display: block; }
+  .rtable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .rtable tr { padding: 0.75rem 1rem; }
+  .rtable td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.2rem 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  .rtable td:first-child, .rtable td:not([data-label]) { text-align: left; }
+  .rtable td[data-empty] { display: none; }
+  .rtable td[data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    color: var(--muted);
+    font-family: var(--font-geist-sans), system-ui, sans-serif;
+    font-size: 0.75rem;
+  }
+}
+
+/* Touch screens: iOS zooms the page when a focused field's text is under 16px, so small fields go up to 16px there. */
+@media (pointer: coarse) {
+  :is(input, textarea):is(.text-xs, .text-sm, [class~="text-[13px]"], [class~="text-[15px]"]) { font-size: 16px; }
+  .vs-range { height: 40px; } /* same look, easier to grab */
+}
+
+/* Landing figure 1 on phones: the spot on the car that matches the chosen module */
+.fig-1-car:has(~ fieldset #fig-1-1:checked) [data-spot="1"],
+.fig-1-car:has(~ fieldset #fig-1-2:checked) [data-spot="2"],
+.fig-1-car:has(~ fieldset #fig-1-3:checked) [data-spot="3"],
+.fig-1-car:has(~ fieldset #fig-1-4:checked) [data-spot="4"],
+.fig-1-car:has(~ fieldset #fig-1-5:checked) [data-spot="5"],
+.fig-1-car:has(~ fieldset #fig-1-6:checked) [data-spot="6"] {
+  scale: 1.3;
+  background-color: var(--accent-fill);
+  color: #fff;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-fill) 30%, transparent);
+}
+
+/* Landing "how it works": from tablet up the last step is a dark cell that stays dark in the dark theme, like .theme-island */
+@media (width >= 40rem) {
+  [data-theme="dark"] .step-ink {
+    --foreground: #222226;
+    --color-white: #ffffff;
+  }
+}
+
+/* /sample-report on paper and in its PDF (npm run report:pdf): A4, white, compact, no site chrome */
+@page report {
+  size: A4;
+  margin: 13mm 14mm 16mm;
+  @bottom-left { content: "Vahan Souq · Sample report · Not a real car"; font: 8pt Arial, sans-serif; color: #5e5e5e; }
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8pt Arial, sans-serif; color: #5e5e5e; }
+}
+@media print {
+  html:has(.report) { font-size: 12px; background: #fff; }
+  body:has(.report) { background: #fff; }
+  .report { page: report; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .report section > div:first-child:has(h2) { break-after: avoid; } /* a heading stays with its content */
+  .report h2 { font-size: 2.3rem; }
+  .report .stamp { mix-blend-mode: normal; mask-image: none; }
+  .report #obd :is(th, td) { padding-block: 0.3rem; }
+  .report [data-paint-label] { font-size: 6.5px; letter-spacing: 0.04em; }
+  .report h2 + p { margin-top: 0.75rem; font-size: 1.05rem; }
+  .report :is(.bg-surface, .gap-px:not(dl dl, .bg-surface dl))[class*="rounded-"] { border: 1px solid color-mix(in srgb, var(--foreground) 15%, transparent); }
+  .report details::details-content { content-visibility: visible; block-size: auto; } /* folded modules print open */
+  div:has(> main > .report) > :not(main), nextjs-portal { display: none !important; }
+}
+
+/* Dark cards that exist only below lg (sell page): they stay dark in the dark theme, like .theme-island */
+@media (width < 64rem) {
+  [data-theme="dark"] .ink-below-lg {
+    --foreground: #222226;
+    --color-white: #ffffff;
+  }
+}
+
+/* Sell page documents: "3 of 8 ready", counted from the ticked boxes */
+.doc-ticks { counter-reset: ready; }
+.doc-ticks input:checked { counter-increment: ready; }
+.doc-count::after { content: counter(ready) " of " attr(data-total) " ready"; }

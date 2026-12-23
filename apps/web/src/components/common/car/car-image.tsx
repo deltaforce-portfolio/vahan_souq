@@ -1,11 +1,11 @@
 import { cn } from "@/lib/utils/format";
+import { Photo } from "../photo";
 import { CarArt, paintHex } from "./car-art";
 
 /** Listing photo, or an illustrated stand-in (tinted to the car's paint) when there is no photo yet. */
-export function CarImage({ url, alt, brand, colour, className }: { url: string | null; alt: string; brand: string; colour?: string | null; className?: string }) {
+export function CarImage({ url, alt, brand, colour, className, sizes = "(min-width: 1280px) 300px, (min-width: 640px) 45vw, 90vw" }: { url: string | null; alt: string; brand: string; colour?: string | null; className?: string; sizes?: string }) {
   if (url) {
-    // eslint-disable-next-line @next/next/no-img-element -- images come from the media CDN; next/image remote config is environment specific
-    return <img src={url} alt={alt} className={cn("h-full w-full object-cover", className)} loading="lazy" decoding="async" />;
+    return <Photo src={url} alt={alt} width={1200} height={800} sizes={sizes} className={cn("h-full w-full object-cover", className)} />;
   }
   return (
     <div className={cn("relative flex h-full w-full items-center justify-center overflow-hidden bg-gradient-to-b from-[var(--stage-top)] to-[var(--stage-floor)]", className)} role="img" aria-label={alt}>

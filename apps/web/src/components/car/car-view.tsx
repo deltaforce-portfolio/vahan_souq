@@ -138,7 +138,7 @@ export function CarView({ car }: { car: CarDetail }) {
             rel="noopener"
             aria-label="Share on WhatsApp"
             title="Share on WhatsApp"
-            className="grid h-9 w-9 place-items-center rounded-full bg-white text-foreground shadow-sm transition-colors hover:bg-[#25D366] hover:text-white"
+            className="grid h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 place-items-center rounded-full bg-white text-foreground shadow-sm transition-colors hover:bg-[#25D366] hover:text-white"
           >
             <MessageCircle className="h-4 w-4" />
           </a>
@@ -203,6 +203,7 @@ export function CarView({ car }: { car: CarDetail }) {
                   active={spot}
                   onActive={setSpot}
                   priority
+                  sizes="(min-width: 1024px) 760px, 92vw"
                   className="aspect-[4/3] sm:aspect-[16/8.5]"
                 />
                 <StageToolbar
@@ -277,13 +278,13 @@ export function CarView({ car }: { car: CarDetail }) {
 
       {/* mobile buy bar, sits above the bottom navigation */}
       <div className="h-20 lg:hidden" aria-hidden />
-      <div className="fixed inset-x-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-30 flex items-center gap-3 rounded-full bg-white p-1.5 pl-5 shadow-[0_12px_30px_rgba(0,0,0,0.18)] md:bottom-6 lg:hidden">
+      <div className="fixed inset-x-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-30 flex items-center gap-3 rounded-full bg-white p-1.5 pl-5 max-[359px]:gap-1.5 max-[359px]:pl-4 shadow-[0_12px_30px_rgba(0,0,0,0.18)] md:bottom-6 lg:hidden">
         <div className="min-w-0 flex-1">
-          <p className="truncate text-lg font-light leading-tight">{formatPriceShort(car.expectedPrice)}</p>
+          <p className="truncate text-lg font-light leading-tight max-[359px]:text-base">{formatPriceShort(car.expectedPrice)}</p>
           {car.expectedPrice && <p className="text-xs text-muted">EMI {formatINR(Math.round(emi(car.expectedPrice * 0.8, 10.5, 60)))}/mo</p>}
         </div>
-        <button onClick={() => compose("TEST_DRIVE_FORM", `I'd like to test drive the ${car.title}.`)} className="h-11 rounded-full border border-foreground/15 px-4 text-sm">Test drive</button>
-        <button onClick={() => compose("WEBSITE_FORM", `I'd like to reserve the ${car.title}. Please hold it for me and tell me the next steps.`)} className="h-11 rounded-full bg-foreground px-5 text-sm font-medium text-white">Reserve</button>
+        <button onClick={() => compose("TEST_DRIVE_FORM", `I'd like to test drive the ${car.title}.`)} className="h-11 rounded-full border border-foreground/15 px-4 text-sm max-[359px]:px-3">Test drive</button>
+        <button onClick={() => compose("WEBSITE_FORM", `I'd like to reserve the ${car.title}. Please hold it for me and tell me the next steps.`)} className="h-11 rounded-full bg-foreground px-5 text-sm font-medium text-white max-[359px]:px-3.5">Reserve</button>
       </div>
 
       {toast && (
@@ -356,7 +357,7 @@ const VIEWS: { id: View; label: string; hint: string; icon: typeof Sparkles }[] 
 /** Controls that act on the picture itself: switch studio/photo and open the inspection report. */
 function StageToolbar({ view, onView, onReport }: { view: View; onView?: (v: View) => void; onReport?: () => void }) {
   if (!onView && !onReport) return null;
-  const item = "flex h-9 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors sm:w-9 sm:px-0";
+  const item = "flex h-9 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors pointer-coarse:h-11 sm:w-9 sm:px-0 sm:pointer-coarse:w-11";
   return (
     <div className="mt-3 flex justify-center gap-2 sm:absolute sm:right-3 sm:top-1/2 sm:mt-0 sm:-translate-y-1/2 sm:flex-col">
       {onView && (
@@ -431,7 +432,7 @@ function InspectionPanel({ car, spot, onSpot, onReport, onAsk }: { car: CarDetai
             role="tab"
             aria-selected={filter === x.id}
             onClick={() => setFilter(x.id)}
-            className={cn("flex items-center gap-2 rounded-t-[1.3rem] px-4 pb-3 pt-3 text-[13px]", filter === x.id ? "bg-white" : "text-foreground/70 hover:text-foreground")}
+            className={cn("flex items-center gap-1.5 rounded-t-[1.3rem] px-2.5 pb-3 pt-3 sm:gap-2 sm:px-4 text-[13px]", filter === x.id ? "bg-white" : "text-foreground/70 hover:text-foreground")}
           >
             {x.label}
             <span className={cn("grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-xs", filter === x.id ? "bg-foreground text-white" : "border border-foreground/15")}>{x.n}</span>
@@ -461,7 +462,7 @@ function InspectionPanel({ car, spot, onSpot, onReport, onAsk }: { car: CarDetai
           <div className="flex items-center justify-between">
             <h2 className="text-[15px]">What was checked</h2>
             {ins?.overallRating != null && (
-              <span className="rounded-full bg-foreground px-2.5 py-1 text-xs text-white">{ins.overallRating}<span className="text-white/60">/5</span></span>
+              <span className="rounded-full bg-foreground px-2.5 py-1 text-xs text-white">{ins.overallRating}<span className="text-white/75">/5</span></span>
             )}
           </div>
           {ins ? (
@@ -483,11 +484,11 @@ function InspectionPanel({ car, spot, onSpot, onReport, onAsk }: { car: CarDetai
                         onMouseEnter={() => onSpot(s.code)}
                         onMouseLeave={() => onSpot(null)}
                         onClick={() => onSpot(spot === s.code ? null : s.code)}
-                        className={cn("grid w-full grid-cols-[28px_1fr_92px] items-center gap-3 rounded-2xl p-2 text-left transition-colors", spot === s.code ? "bg-white shadow-sm" : "hover:bg-white/70")}
+                        className={cn("grid w-full grid-cols-[28px_1fr_64px] items-center gap-3 sm:grid-cols-[28px_1fr_92px] rounded-2xl p-2 text-left transition-colors", spot === s.code ? "bg-white shadow-sm" : "hover:bg-white/70")}
                       >
                         <span className="grid h-7 w-7 place-items-center rounded-full bg-white text-xs">{idx}</span>
                         <span className="min-w-0">
-                          <span className="block truncate text-sm font-medium">{s.title}</span>
+                          <span className="block text-sm font-medium sm:truncate">{s.title}</span>
                           <span className="block text-xs text-muted">{s.ok}/{total} passed{s.attention ? ` · ${s.attention} to watch` : ""}{s.fail ? ` · ${s.fail} issue` : ""}</span>
                         </span>
                         <span>
@@ -523,7 +524,7 @@ function InspectionPanel({ car, spot, onSpot, onReport, onAsk }: { car: CarDetai
             <p className="font-medium">{car.dealer.businessName}</p>
             {car.dealer.address && <p className="mt-0.5 text-xs text-muted">{car.dealer.address}{car.dealer.city ? `, ${car.dealer.city.name}` : ""}</p>}
           </div>
-          <Link href={`/used-cars?dealerId=${car.dealer.id}`} aria-label="More cars from this dealer" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white hover:bg-foreground hover:text-white">
+          <Link href={`/used-cars?dealerId=${car.dealer.id}`} aria-label="More cars from this dealer" className="grid h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 shrink-0 place-items-center rounded-full bg-white hover:bg-foreground hover:text-white">
             <ArrowUpRight className="h-4 w-4" />
           </Link>
         </section>
@@ -573,7 +574,7 @@ function CostCard({ car }: { car: CarDetail }) {
     <section id="cost" className="scroll-mt-28 rounded-[1.6rem] bg-background/60 p-4">
       <div className="flex items-center justify-between">
         <h2 className="text-[15px]">Price & EMI</h2>
-        <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={open ? "Hide EMI options" : "Change EMI options"} className={cn("grid h-9 w-9 place-items-center rounded-full transition-colors", open ? "bg-foreground text-white" : "bg-white hover:bg-foreground hover:text-white")}>
+        <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={open ? "Hide EMI options" : "Change EMI options"} className={cn("grid h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 place-items-center rounded-full transition-colors", open ? "bg-foreground text-white" : "bg-white hover:bg-foreground hover:text-white")}>
           <ArrowUpRight className={cn("h-4 w-4 transition-transform", open && "rotate-90")} />
         </button>
       </div>
@@ -608,7 +609,7 @@ function Range({ label, value, min, max, step, display, onChange }: { label: str
         <label htmlFor={id}>{label}</label>
         <span className="text-muted">{display}</span>
       </div>
-      <input id={id} type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className="w-full accent-[var(--accent)]" />
+      <input id={id} type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className="w-full accent-[var(--accent)] pointer-coarse:h-8" />
     </div>
   );
 }

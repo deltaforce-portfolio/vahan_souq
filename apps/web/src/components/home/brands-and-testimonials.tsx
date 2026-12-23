@@ -29,7 +29,7 @@ export function Testimonials() {
       <div className="grid gap-4 md:grid-cols-3">
         {t.data.map((x) => (
           <figure key={x.id} className="rounded-xl border border-border bg-surface p-5">
-            <div className="flex gap-0.5 text-accent" aria-label={`${x.rating} out of 5`}>
+            <div className="flex gap-0.5 text-accent" role="img" aria-label={`${x.rating} out of 5`}>
               {Array.from({ length: 5 }, (_, i) => <Star key={i} className={`h-4 w-4 ${i < x.rating ? "fill-current" : "opacity-30"}`} aria-hidden />)}
             </div>
             <blockquote className="mt-3 text-sm text-foreground">“{x.body}”</blockquote>

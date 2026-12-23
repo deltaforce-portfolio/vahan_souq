@@ -7,6 +7,9 @@ import { CHECKPOINTS, MODULES, SAMPLE_FLAGS, SAMPLE_PAINT } from "../landing/con
 
 export { CHECKPOINTS, SAMPLE_PAINT };
 
+/** The page saved as a PDF. After changing the sample report, rebuild it with `npm run report:pdf`. */
+export const REPORT_PDF = "/vahan-souq-sample-report.pdf";
+
 export type Result = "pass" | "attention" | "fail";
 
 export function resultOf(n: number): Result {

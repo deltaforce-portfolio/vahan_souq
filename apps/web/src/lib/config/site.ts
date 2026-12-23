@@ -1,3 +1,6 @@
+import type { Metadata } from "next";
+import { asset } from "../utils/asset";
+
 /**
  * Site-wide SEO settings, read at build time.
  *
@@ -28,6 +31,20 @@ export function absoluteUrl(path = "/"): string {
 /** Absolute URL of a file that already carries the base path (as asset() returns it). */
 export function absoluteAsset(src: string): string {
   return /^https?:\/\//.test(src) ? src : `${SITE_ORIGIN}${src.startsWith("/") ? "" : "/"}${src}`;
+}
+
+/** Browser bar colour in each theme: the page background (--background in globals.css). */
+export const THEME_COLORS = { light: "#ececec", dark: "#0e0e10" } as const;
+
+/** 1200×630 JPEG, because WhatsApp, LinkedIn and others don't all show WebP previews. */
+export const SHARE_IMAGE = { url: absoluteAsset(asset("/og.jpg")), width: 1200, height: 630, alt: "Vahan Souq: inspected on 260 points, then you decide" };
+
+/**
+ * Open Graph tags for a page. Next.js replaces the parent's `openGraph` as a whole, so a page that sets only `url` loses
+ * the site name and share image; always go through this helper.
+ */
+export function openGraph(path: string, extra?: NonNullable<Metadata["openGraph"]>): Metadata["openGraph"] {
+  return { type: "website", siteName: SITE_NAME, locale: "en_IN", url: path, images: [SHARE_IMAGE], ...extra } as Metadata["openGraph"];
 }
 
 /** Serialise JSON-LD safely for a <script> tag. */

@@ -4,6 +4,7 @@
  * the real backend must apply this schema again server-side.
  */
 import { z } from "zod";
+import "./zod-setup";
 
 export const SERVICES = [
   { id: "PDI_NEW", label: "PDI for a new car" },

@@ -10,8 +10,10 @@ import { useAuth } from "@/lib/store/auth-store";
 import type { Role } from "@/lib/types";
 import { cn } from "@/lib/utils/format";
 import { Logo } from "../layout/site-header";
+import { SkipLink } from "../layout/skip-link";
 import { ThemeToggle } from "../layout/theme-toggle";
 import { Skeleton } from "../common/ui";
+import { useDialog } from "../common/ui/use-dialog";
 import { ADMINS, labelFor, navFor, roleLabel, type CountKey } from "./nav";
 
 /** Shape of GET /reports/dashboard for admins and dealers (each gets its own subset). */
@@ -57,7 +59,7 @@ function SideNav({ role, onNavigate }: { role: Role; onNavigate?: () => void }) 
                     onClick={onNavigate}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors",
+                      "flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors pointer-coarse:py-3",
                       active ? "bg-foreground text-background" : "text-foreground/75 hover:bg-background hover:text-foreground",
                     )}
                   >
@@ -95,10 +97,10 @@ function UserBlock({ onLogout }: { onLogout: () => void }) {
         <ThemeToggle />
       </div>
       <div className="flex gap-2">
-        <Link href="/" className="flex h-9 flex-1 items-center justify-center gap-1 rounded-full border border-border text-xs font-semibold hover:bg-background">
+        <Link href="/" className="flex h-9 pointer-coarse:h-11 flex-1 items-center justify-center gap-1 rounded-full border border-border text-xs font-semibold hover:bg-background">
           View site <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
         </Link>
-        <button onClick={onLogout} className="flex h-9 flex-1 items-center justify-center gap-1 rounded-full border border-border text-xs font-semibold text-muted hover:bg-background hover:text-foreground">
+        <button onClick={onLogout} className="flex h-9 pointer-coarse:h-11 flex-1 items-center justify-center gap-1 rounded-full border border-border text-xs font-semibold text-muted hover:bg-background hover:text-foreground">
           <LogOut className="h-3.5 w-3.5" aria-hidden /> Log out
         </button>
       </div>
@@ -117,13 +119,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
     if (ready && !user) router.replace(`/login?next=${encodeURIComponent(pathname ?? "/dashboard")}`);
   }, [ready, user, router, pathname]);
 
-  // close the mobile drawer with Escape
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  const drawer = useDialog<HTMLDivElement>(open, () => setOpen(false));
 
   async function logout() {
     await signOut();
@@ -156,13 +152,14 @@ export function DashboardShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen">
+      <SkipLink />
       {/* desktop sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-border bg-surface lg:block">{sidebar()}</aside>
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 border-r border-border bg-surface lg:block">{sidebar()}</aside>
 
       {/* mobile drawer */}
       {open && (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Dashboard menu">
-          <button className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} aria-label="Close menu" />
+        <div ref={drawer} tabIndex={-1} className="no-focus-ring fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Dashboard menu">
+          <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
           <aside className="absolute inset-y-0 left-0 w-72 max-w-[85vw] bg-surface shadow-xl">
             <button onClick={() => setOpen(false)} className="absolute right-3 top-4 grid h-9 w-9 place-items-center rounded-full hover:bg-background" aria-label="Close menu">
               <X className="h-5 w-5" />
@@ -180,7 +177,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           <Logo className="text-lg" />
           <span className="w-10" />
         </header>
-        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">{children}</main>
+        <main id="main" tabIndex={-1} className="no-focus-ring flex-1 scroll-mt-20 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">{children}</main>
       </div>
     </div>
   );

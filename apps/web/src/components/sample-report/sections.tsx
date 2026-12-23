@@ -3,11 +3,14 @@
  * Server components only; results always carry a text label and an icon, never colour alone.
  */
 import Link from "next/link";
-import { ArrowRight, Check, TriangleAlert, X } from "lucide-react";
+import { ScrollArea } from "@/components/common/ui/scroll-area";
+import { ArrowRight, Check, ChevronDown, Download, TriangleAlert, X } from "lucide-react";
 import { Ring } from "@/components/common/inspect/kit";
+import { Logo } from "@/components/layout/site-header";
+import { asset } from "@/lib/utils/asset";
 import { cn } from "@/lib/utils/format";
 import { SectionHead, mono } from "../landing/sections";
-import { BRAKES, CHECKPOINTS, FLAGGED, OBD, REPORT_META, REPORT_MODULES, ROAD_TEST, SAMPLE_PAINT, TYRES, countResults, resultOf, type Result } from "./content";
+import { BRAKES, CHECKPOINTS, FLAGGED, OBD, REPORT_META, REPORT_MODULES, REPORT_PDF, ROAD_TEST, SAMPLE_PAINT, TYRES, countResults, resultOf, type Result } from "./content";
 
 export const RESULT_LABEL: Record<Result, string> = { pass: "Pass", attention: "Worth a look", fail: "Issue" };
 const RESULT_FILL: Record<Result, string> = { pass: "bg-foreground/80", attention: "bg-amber-400", fail: "bg-accent" };
@@ -29,15 +32,57 @@ export function ResultBadge({ result, className }: { result: Result; className?:
 /** Wrapper matching finance Section, without the large top padding on print. */
 function Section({ id, n, label, title, intro, children }: { id: string; n: string; label: string; title: React.ReactNode; intro?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section id={id} className="mx-auto max-w-7xl scroll-mt-24 px-4 pt-20 print:break-inside-avoid-page print:pt-10">
+    <section id={id} className="mx-auto max-w-7xl scroll-mt-32 px-4 pt-20 print:px-0 print:pt-8">
       <SectionHead n={n} label={label} title={title}>{intro}</SectionHead>
-      <div className="mt-10 lg:ml-[15rem]">{children}</div>
+      <div className="mt-10 lg:ml-[15rem] print:mt-5">{children}</div>
     </section>
   );
 }
 
 function SampleTag({ className }: { className?: string }) {
   return <span className={cn(mono, "text-muted", className)}>Sample readings, for illustration</span>;
+}
+
+/* ───────────────────────── download + jump bar ───────────────────────── */
+
+export function DownloadPdf({ className, children = "Download PDF" }: { className?: string; children?: React.ReactNode }) {
+  return (
+    <a href={asset(REPORT_PDF)} download className={cn("inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold transition-colors", className)}>
+      <Download className="h-4 w-4 shrink-0" aria-hidden />
+      {children}
+    </a>
+  );
+}
+
+const PARTS = [
+  ["summary", "Verdict"],
+  ["checklist", "Checklist"],
+  ["paint", "Paint depth"],
+  ["obd", "OBD-II"],
+  ["tyres", "Tyres"],
+  ["road-test", "Road test"],
+] as const;
+
+/** Stays under the site header while the report scrolls: jump to a part, or save the PDF. */
+export function ReportNav() {
+  return (
+    <div className="sticky top-[4.5rem] z-30 border-y border-foreground/10 bg-background print:hidden">
+      <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-1.5">
+        <nav aria-label="Parts of the report" className="no-scrollbar relative -ml-3 min-w-0 flex-1 overflow-x-auto">
+          <ul className="flex">
+            {PARTS.map(([id, label]) => (
+              <li key={id}>
+                <a href={`#${id}`} className="flex h-11 items-center whitespace-nowrap rounded-full px-3 text-sm font-medium text-muted transition-colors hover:text-foreground sm:px-4">{label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <DownloadPdf className="h-11 shrink-0 bg-foreground px-4 text-sm text-background hover:bg-foreground/85">
+          <span><span className="max-sm:sr-only">Download </span>PDF</span>
+        </DownloadPdf>
+      </div>
+    </div>
+  );
 }
 
 /* ───────────────────────── watermark + hero ───────────────────────── */
@@ -53,20 +98,21 @@ export function Watermark() {
 
 export function ReportHero() {
   return (
-    <section className="mx-auto max-w-7xl px-4 pt-2">
+    <section className="mx-auto max-w-7xl px-4 pt-2 print:px-0 print:pt-0">
+      <Logo className="mb-4 hidden print:inline-flex" />
       <div className={cn(mono, "flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-foreground/15 pb-3 text-muted")}>
         <span>Form VS / PDI-{CHECKPOINTS}</span>
         <span className="hidden sm:inline">Sample report · Not a real car</span>
         <span>India</span>
       </div>
 
-      <div className="grid gap-10 pb-6 pt-10 lg:grid-cols-[1.2fr_1fr] lg:items-start lg:gap-16 lg:pt-14">
-        <div className="lg:pt-6">
+      <div className="grid gap-10 pb-6 pt-10 lg:grid-cols-[1.2fr_1fr] lg:items-start lg:gap-16 lg:pt-14 print:grid-cols-[1.05fr_1fr] print:gap-6 print:pb-0 print:pt-6">
+        <div className="min-w-0 lg:pt-6">
           <p className={cn(mono, "text-accent")}>Sample report</p>
-          <h1 className="mt-4 text-[clamp(2.8rem,7vw,6.2rem)] font-medium leading-[0.94] tracking-[-0.055em]">
-            What your <span className="font-mono font-bold tracking-[-0.06em] text-accent">{CHECKPOINTS}</span>-point report looks like.
+          <h1 className="mt-4 text-[clamp(2.2rem,11.5vw,2.8rem)] sm:text-[clamp(2.8rem,7vw,6.2rem)] font-medium leading-[0.94] tracking-[-0.055em] print:text-[3.1rem]">
+            What your <span className="whitespace-nowrap"><span className="font-mono font-bold tracking-[-0.06em] text-accent">{CHECKPOINTS}</span>-point</span> report looks like.
           </h1>
-          <p className="mt-8 max-w-xl text-lg leading-relaxed text-foreground/70">
+          <p className="mt-8 max-w-xl text-lg leading-relaxed text-foreground/70 print:mt-4 print:text-sm">
             This is the report you get after a Vahan Souq Pre-Delivery Inspection, filled in for a made-up used car. Every section, reading and engineer note below is a
             sample, so you can see exactly what is checked and how findings are written up before you book.
           </p>
@@ -74,6 +120,12 @@ export function ReportHero() {
             <strong className="font-semibold text-foreground">Sample only.</strong> The car, readings, fault codes and notes are illustrative and do not describe a real vehicle. A real
             report also includes live photos and walkaround video for each finding.
           </p>
+          <div className="mt-8 flex flex-wrap items-center gap-3 print:hidden">
+            <DownloadPdf className="h-14 bg-accent px-7 text-white hover:bg-accent-hover max-sm:w-full">Download sample PDF</DownloadPdf>
+            <Link href="/book" className="inline-flex h-14 items-center justify-center rounded-full border border-foreground/20 px-7 font-semibold transition-colors hover:border-foreground max-sm:w-full">
+              Book a PDI
+            </Link>
+          </div>
         </div>
 
         {/* cover sheet */}
@@ -89,7 +141,7 @@ export function ReportHero() {
               ))}
             </dl>
           </div>
-          <div className="stamp pointer-events-none absolute -right-3 -top-6 grid h-32 w-32 rotate-[12deg] place-items-center rounded-full border-[3px] border-accent text-center text-accent sm:-right-6" aria-hidden>
+          <div className="stamp pointer-events-none absolute right-0 -top-6 grid h-32 w-32 print:-top-10 print:right-2 print:h-[128px] print:w-[128px] print:origin-top-right print:scale-75 rotate-[12deg] place-items-center rounded-full border-[3px] border-accent text-center text-accent xl:-right-6" aria-hidden>
             <div className="grid h-[108px] w-[108px] place-items-center rounded-full border border-accent">
               <span className="font-mono text-[10px] font-bold uppercase leading-tight tracking-[0.12em]">
                 Vahan Souq
@@ -113,7 +165,7 @@ export function Summary() {
   const pct = Math.round((t.pass / t.checked) * 100);
   return (
     <Section id="summary" n="01" label="Verdict" title={<>Buy after two fixes. <span className="text-muted">Ask about the repaint.</span></>} intro="The engineer's overall view, then the checkpoints that need your attention. Sample verdict for a made-up car.">
-      <div className="grid gap-px overflow-hidden rounded-[1.75rem] bg-foreground/10 md:grid-cols-[auto_1fr]">
+      <div className="grid gap-px overflow-hidden rounded-[1.75rem] bg-foreground/10 md:grid-cols-[auto_1fr] print:break-inside-avoid print:grid-cols-[auto_1fr]">
         <div className="grid place-items-center bg-surface p-8">
           <Ring pct={pct} size={170}>
             <span>
@@ -123,11 +175,11 @@ export function Summary() {
           </Ring>
         </div>
         <div className="bg-surface p-6 sm:p-8">
-          <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-2xl bg-foreground/10">
+          <dl className="grid gap-px sm:grid-cols-3 overflow-hidden rounded-2xl bg-foreground/10">
             {(["pass", "attention", "fail"] as const).map((r) => (
-              <div key={r} className="bg-background p-4">
+              <div key={r} className="flex items-center justify-between bg-background p-4 sm:block">
                 <dt><ResultBadge result={r} /></dt>
-                <dd className="mt-3 font-mono text-3xl font-bold tracking-[-0.04em]">
+                <dd className="font-mono text-3xl sm:mt-3 font-bold tracking-[-0.04em]">
                   {t[r]}
                   <span className="sr-only"> of {t.checked} checkpoints</span>
                 </dd>
@@ -153,10 +205,10 @@ export function Summary() {
         </div>
       </div>
 
-      <h3 className="mt-12 text-2xl font-medium tracking-[-0.02em]">To act on before you pay</h3>
+      <h3 className="mt-12 print:mt-6 print:break-after-avoid text-2xl font-medium tracking-[-0.02em]">To act on before you pay</h3>
       <ul className="mt-5 border-t border-foreground/15">
         {[...FLAGGED].sort((a, b) => (a.result === b.result ? a.n - b.n : a.result === "fail" ? -1 : 1)).map((f) => (
-          <li key={f.n} className="grid gap-x-6 gap-y-2 border-b border-foreground/15 py-4 sm:grid-cols-[4rem_1fr_auto] sm:items-baseline">
+          <li key={f.n} className="grid gap-x-6 gap-y-2 border-b border-foreground/15 py-4 print:break-inside-avoid print:py-2.5 sm:grid-cols-[4rem_1fr_auto] sm:items-baseline">
             <span className="font-mono text-xs font-bold text-accent">#{String(f.n).padStart(3, "0")}</span>
             <span>
               <span className="block font-medium">{f.name}</span>
@@ -182,32 +234,35 @@ export function Checklist() {
       title={<>Seven modules. <span className="text-muted">{CHECKPOINTS} checkpoints.</span></>}
       intro="A real report lists every checkpoint with its result. Here each module shows a few named checkpoints, including every one that was flagged; the rest passed."
     >
-      <div className="space-y-4">
+      <div className="space-y-3">
         {REPORT_MODULES.map((m, i) => {
           const t = countResults(m.from, m.to);
           const shown = m.checks.length;
           return (
-            <article key={m.title} className="rounded-[1.5rem] bg-surface print:break-inside-avoid">
-              <header className="grid grid-cols-[2.5rem_1fr] items-baseline gap-2 px-5 py-5 sm:px-7">
+            <details key={m.title} open={i === 0} className="group rounded-[1.5rem] bg-surface print:break-inside-avoid">
+              <summary className="grid cursor-pointer list-none grid-cols-[2rem_1fr_auto] items-baseline gap-2 rounded-[1.5rem] px-5 py-5 sm:grid-cols-[2.5rem_1fr_auto] sm:px-7 print:py-3 [&::-webkit-details-marker]:hidden">
                 <span className="font-mono text-xs font-bold text-accent">{String(i + 1).padStart(2, "0")}</span>
                 <div>
                   <h3 className="text-xl font-medium tracking-[-0.02em]">{m.title}</h3>
                   <p className="mt-1 text-sm text-muted">{m.summary}</p>
-                  <p className={cn(mono, "mt-2 text-[11px] text-muted")}>
+                  <p className={cn(mono, "mt-2 text-[11px] text-muted print:text-[9px]")}>
                     #{String(m.from).padStart(3, "0")}–{String(m.to).padStart(3, "0")} · {t.checked} checked · {t.pass} pass
                     {t.attention > 0 && ` · ${t.attention} worth a look`}
                     {t.fail > 0 && ` · ${t.fail} issue`}
                   </p>
                 </div>
-              </header>
-              <div className="overflow-x-auto px-5 pb-5 sm:px-7">
+                <span className="grid h-9 w-9 place-items-center self-center rounded-full border border-foreground/15 print:hidden" aria-hidden>
+                  <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
+                </span>
+              </summary>
+              <ScrollArea label={`${m.title}: checkpoint results`} className="px-5 pb-5 sm:px-7">
                 <table className="w-full border-collapse text-left text-sm">
                   <caption className="sr-only">{m.title}: sample checkpoint results</caption>
                   <thead>
                     <tr className="border-y border-dashed border-foreground/20">
-                      <th scope="col" className={cn(mono, "w-16 py-2.5 pr-3 font-normal text-muted")}>No.</th>
-                      <th scope="col" className={cn(mono, "py-2.5 pr-3 font-normal text-muted")}>Checkpoint and engineer note</th>
-                      <th scope="col" className={cn(mono, "w-36 py-2.5 font-normal text-muted")}>Result</th>
+                      <th scope="col" className={cn(mono, "w-10 py-2.5 pr-3 font-normal text-muted sm:w-16")}>No.</th>
+                      <th scope="col" className={cn(mono, "py-2.5 pr-3 font-normal text-muted")}>Checkpoint<span className="max-sm:sr-only"> and engineer note</span></th>
+                      <th scope="col" className={cn(mono, "w-px py-2.5 font-normal text-muted sm:w-36")}>Result</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -215,12 +270,12 @@ export function Checklist() {
                       const r = resultOf(c.n);
                       return (
                         <tr key={c.n} className="border-b border-foreground/10 align-top">
-                          <td className="py-3 pr-3 font-mono text-xs text-muted">{String(c.n).padStart(3, "0")}</td>
-                          <th scope="row" className="py-3 pr-3 font-normal">
+                          <td className="py-3 pr-3 font-mono text-xs text-muted print:py-1.5">{String(c.n).padStart(3, "0")}</td>
+                          <th scope="row" className="py-3 pr-3 font-normal print:py-1.5">
                             <span className="block font-medium">{c.name}</span>
                             {r !== "pass" && c.note && <span className="mt-1 block text-foreground/70">{c.note}</span>}
                           </th>
-                          <td className="py-2.5"><ResultBadge result={r} /></td>
+                          <td className="py-2.5 print:py-1"><ResultBadge result={r} /></td>
                         </tr>
                       );
                     })}
@@ -233,8 +288,8 @@ export function Checklist() {
                     </tr>
                   </tfoot>
                 </table>
-              </div>
-            </article>
+              </ScrollArea>
+            </details>
           );
         })}
       </div>
@@ -279,16 +334,16 @@ export function PaintReport() {
   const typical = median(SAMPLE_PAINT.map((p) => p.um));
   const flagged = (um: number) => um > typical * 1.6;
   return (
-    <section id="paint" className="mx-auto max-w-7xl scroll-mt-24 px-4 pt-20 print:break-inside-avoid-page print:pt-10">
+    <section id="paint" className="mx-auto max-w-7xl scroll-mt-32 px-4 pt-20 print:break-inside-avoid print:px-0 print:pt-8">
       <div className="theme-island overflow-hidden rounded-[2.25rem] bg-foreground text-white">
-        <div className="grid gap-10 p-6 sm:p-10 lg:grid-cols-[1fr_1.1fr] lg:p-14">
+        <div className="grid gap-10 p-6 sm:p-10 lg:grid-cols-[1fr_1.1fr] lg:p-14 print:grid-cols-[1.25fr_1fr] print:items-center print:gap-6 print:p-7">
           <div className="flex flex-col">
             <p className={cn(mono, "text-white/50")}>§ 03 <span className="mx-1 opacity-50">/</span> Paint depth</p>
             <h2 className="mt-4 text-4xl font-medium leading-[1.02] tracking-[-0.035em] sm:text-5xl">One panel reads well above the rest.</h2>
             <p className="mt-5 max-w-md text-lg text-white/65">
               Paint thickness measured on every panel, in microns (µm). The rear-right door reads more than twice the typical panel, so it has most likely been repainted.
             </p>
-            <div className="mt-8 overflow-x-auto">
+            <ScrollArea label="Paint-depth readings" className="mt-8">
               <table className="w-full border-collapse text-left text-sm">
                 <caption className="sr-only">Sample paint-depth readings by panel</caption>
                 <thead>
@@ -308,8 +363,8 @@ export function PaintReport() {
                   ))}
                 </tbody>
               </table>
-            </div>
-            <p className={cn(mono, "mt-4 text-white/40")}>Typical panel ~{typical} µm · sample readings, for illustration</p>
+            </ScrollArea>
+            <p className={cn(mono, "mt-4 text-white/60")}>Typical panel ~{typical} <span className="normal-case">µm</span> · sample readings, for illustration</p>
           </div>
 
           <figure className="grid-paper-dark relative mx-auto aspect-[4/5] w-full max-w-md rounded-[1.5rem] border border-white/10" aria-label="Top view of the car with the paint reading on each panel">
@@ -319,12 +374,12 @@ export function PaintReport() {
             {SAMPLE_PAINT.map((p) => (
               <div key={p.panel} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${p.x}%`, top: `${p.y}%` }} aria-hidden>
                 <div className={cn("whitespace-nowrap rounded-md px-2 py-1 text-center font-mono leading-tight", flagged(p.um) ? "bg-accent text-white" : "bg-white/10 text-white backdrop-blur-sm")}>
-                  <span className="block text-[10px] uppercase tracking-[0.12em] opacity-70">{p.panel}</span>
+                  <span data-paint-label className="block text-[10px] uppercase tracking-[0.12em]">{p.panel}</span>
                   <span className="block text-sm font-bold">{p.um} µm{flagged(p.um) && " !"}</span>
                 </div>
               </div>
             ))}
-            <figcaption className={cn(mono, "absolute bottom-3 left-4 text-white/40")}>Fig. 1 · Top view · sample</figcaption>
+            <figcaption className={cn(mono, "absolute bottom-3 left-4 text-white/60")}>Fig. 1 · Top view · sample</figcaption>
           </figure>
         </div>
       </div>
@@ -337,8 +392,8 @@ export function PaintReport() {
 export function ObdScan() {
   return (
     <Section id="obd" n="04" label="OBD-II scan" title={<>No stored codes. <span className="text-muted">One pending code to recheck.</span></>} intro="A scanner plugged into the car's diagnostic port reads fault codes the dashboard may not show. A pending code means the car has seen a fault once but not confirmed it.">
-      <div className="grid gap-px overflow-hidden rounded-[1.75rem] bg-foreground/10 md:grid-cols-2">
-        <div className="bg-surface p-6 sm:p-8">
+      <div className="grid gap-px overflow-hidden rounded-[1.75rem] bg-foreground/10 md:grid-cols-2 print:break-inside-avoid print:grid-cols-2">
+        <div className="bg-surface p-6 sm:p-8 print:p-5">
           <dl className="space-y-5">
             <div>
               <dt className={cn(mono, "text-muted")}>Check-engine lamp (MIL)</dt>
@@ -363,7 +418,7 @@ export function ObdScan() {
             Engineer note: not confirmed by the car. Recheck after a longer drive; if it becomes a stored code, have the exhaust after-treatment checked before you pay.
           </p>
         </div>
-        <div className="bg-surface p-6 sm:p-8">
+        <div className="bg-surface p-6 sm:p-8 print:p-5">
           <table className="w-full border-collapse text-left text-sm">
             <caption className={cn(mono, "pb-3 text-left text-muted")}>Readiness monitors</caption>
             <tbody>
@@ -404,7 +459,7 @@ export function ObdScan() {
 export function Tyres() {
   return (
     <Section id="tyres" n="05" label="Tyres & brakes" title="Five tyres, read one by one." intro="Tread depth at the shallowest groove, the DOT code for when each tyre was made, and how evenly it has worn. Uneven wear can point to alignment or suspension problems.">
-      <div className="overflow-x-auto rounded-[1.75rem] bg-surface">
+      <ScrollArea label="Tyre readings" className="rounded-[1.75rem] bg-surface print:break-inside-avoid">
         <table className="w-full min-w-[34rem] border-collapse text-left text-sm">
           <caption className="sr-only">Sample tyre readings</caption>
           <thead>
@@ -434,8 +489,8 @@ export function Tyres() {
             })}
           </tbody>
         </table>
-      </div>
-      <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-foreground/10 md:grid-cols-4">
+      </ScrollArea>
+      <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-foreground/10 md:grid-cols-4 print:break-inside-avoid print:grid-cols-4">
         {BRAKES.map((b) => (
           <div key={b.label} className="bg-surface p-4">
             <dt className={cn(mono, "text-muted")}>{b.label}</dt>
@@ -453,9 +508,9 @@ export function Tyres() {
 export function RoadTest() {
   return (
     <Section id="road-test" n="06" label="Road test" title="Out on the road, not on the stand." intro={`Sample route: ${ROAD_TEST.route}. The engineer drives the car and notes how it behaves.`}>
-      <ul className="border-t border-foreground/15 md:grid md:grid-cols-2 md:gap-x-10">
+      <ul className="border-t border-foreground/15 md:grid md:grid-cols-2 md:gap-x-10 print:grid print:grid-cols-2 print:gap-x-8">
         {ROAD_TEST.notes.map((it, i) => (
-          <li key={it.title} className="grid grid-cols-[3rem_1fr_auto] gap-2 border-b border-foreground/15 py-5">
+          <li key={it.title} className="grid grid-cols-[3rem_1fr_auto] gap-2 border-b border-foreground/15 py-5 print:break-inside-avoid print:py-3">
             <span className="font-mono text-xs font-bold text-accent">{String(i + 1).padStart(2, "0")}</span>
             <span>
               <span className="block font-medium">{it.title}</span>
@@ -474,8 +529,9 @@ export function RoadTest() {
 
 export function NextSteps() {
   return (
+    <div className="print:hidden">
     <Section id="next" n="07" label="Next" title="Get this report for your car." intro="Book an engineer before you pay for a car, or browse used cars that already carry their report.">
-      <div className="grid-paper rounded-[1.75rem] bg-surface p-6 sm:p-8 print:hidden">
+      <div className="grid-paper rounded-[1.75rem] bg-surface p-6 sm:p-8">
         <ol className="max-w-xl border-t border-foreground/15">
           {[
             "Book a PDI for a new or used car and pick a slot",
@@ -496,9 +552,11 @@ export function NextSteps() {
           <Link href="/used-cars?certified=true" className="inline-flex h-14 items-center justify-center rounded-full border border-foreground/20 px-6 font-semibold transition-colors hover:border-foreground">
             See IQ Certified cars
           </Link>
+          <DownloadPdf className="h-14 border border-foreground/20 px-6 hover:border-foreground">Download sample PDF</DownloadPdf>
         </div>
       </div>
       <p className="mt-6 text-xs text-muted">This page is a sample. The vehicle, readings, fault codes, verdict and notes are illustrative and do not describe a real car.</p>
     </Section>
+    </div>
   );
 }

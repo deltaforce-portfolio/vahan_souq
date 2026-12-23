@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { faqJsonLd } from "@/components/finance/sections";
 import { GUIDES, getGuide } from "@/components/guides/content";
 import { GuideArticle } from "@/components/guides/guide-article";
-import { SITE_NAME, SITE_URL, absoluteUrl, jsonLd } from "@/lib/config/site";
+import { SITE_NAME, SITE_URL, absoluteUrl, jsonLd, openGraph } from "@/lib/config/site";
 
 /** One buying guide (/guides/rc-transfer-tamil-nadu). Every slug is prerendered, so the static export covers them all. */
 type Props = { params: Promise<{ slug: string }> };
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: guide.title,
     description: guide.description,
     alternates: { canonical: `/guides/${guide.slug}` },
-    openGraph: { type: "article", url: `/guides/${guide.slug}`, title: guide.title, description: guide.description },
+    openGraph: openGraph(`/guides/${guide.slug}`, { type: "article", title: guide.title, description: guide.description, modifiedTime: guide.updated }),
   };
 }
 

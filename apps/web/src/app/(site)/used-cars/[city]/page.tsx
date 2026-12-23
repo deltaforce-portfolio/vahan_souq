@@ -7,7 +7,7 @@ import { CarCard } from "@/components/common/car/car-card";
 import { ListingSkeleton } from "@/components/common/feedback/page-loader";
 import { CARS, CITIES } from "@/lib/mock/data";
 import { carHref, formatPriceShort } from "@/lib/utils/format";
-import { absoluteUrl, jsonLd } from "@/lib/config/site";
+import { absoluteUrl, jsonLd, openGraph } from "@/lib/config/site";
 
 /**
  * Server-rendered city landing page (/used-cars/chennai). Unlike /used-cars, whose results load in the browser,
@@ -51,7 +51,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `Used Cars in ${d.city.name} – ${n} Inspected Cars for Sale`,
     description: `Buy used cars in ${d.city.name}${range}. ${n} cars from verified dealers${d.certified ? `, ${d.certified} engineer-certified` : ""}. Compare prices, check EMI and book a test drive.`,
     alternates: { canonical: `/used-cars/${d.city.slug}` },
-    openGraph: { url: `/used-cars/${d.city.slug}` },
+    openGraph: openGraph(`/used-cars/${d.city.slug}`),
   };
 }
 
@@ -144,6 +144,7 @@ async function CityContent({ params }: Props) {
         )}
       </div>
 
+      <h2 className="sr-only">Cars for sale in {city.name}</h2>
       <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {cars.map((c) => (
           <li key={c.id} className="flex"><CarCard car={c} className="w-full" /></li>

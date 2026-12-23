@@ -34,7 +34,7 @@ type Step =
 const ROLE_NOTE: Record<string, string> = { Admin: "Operations", Dealer: "Listings & leads", Engineer: "Inspection jobs", Customer: "Enquiries & saved cars" };
 /** Key-tag colours: fixed so the tags read as physical objects in both themes. */
 const TAG_STYLE: Record<string, string> = {
-  Admin: "bg-[#d6402f] text-[#fafafa]",
+  Admin: "bg-[#c93a2a] text-[#fafafa]",
   Dealer: "bg-[#1b1b1d] text-[#fafafa] ring-1 ring-[#fafafa]/15",
   Engineer: "bg-[#c3ea2a] text-[#111]",
   Customer: "bg-[#f4f1ea] text-[#111] ring-1 ring-black/15",
@@ -189,11 +189,11 @@ export function LoginForm() {
         >
           {mode === "customer" ? (
             <>
-              <span className="text-white/40">+91 </span>
+              <span className="text-white/60">+91 </span>
               <Readout digits={phone} />
             </>
           ) : (
-            email || <span className="text-white/25">you@company.com</span>
+            email || <span className="text-white/60">you@company.com</span>
           )}
         </p>
       </div>
@@ -201,7 +201,7 @@ export function LoginForm() {
       <StubSteps steps={steps} current={current} className="mt-10 hidden sm:block lg:mt-14" />
 
       <div className="mt-auto hidden pt-10 lg:block">
-        <p className={cn(mono, "text-white/40")}>{mode === "customer" ? "No separate sign-up" : "Two-step sign-in"}</p>
+        <p className={cn(mono, "text-white/60")}>{mode === "customer" ? "No separate sign-up" : "Two-step sign-in"}</p>
         <p className="mt-2 text-sm text-white/60">
           {mode === "customer"
             ? "New here? Verify your number and add your name. That creates your account."
@@ -338,7 +338,7 @@ export function LoginForm() {
               <FloatField label="Email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
               <PasswordField label="Password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
               <div className="flex justify-end">
-                <Link href="/forgot-password" className="text-xs text-muted underline-offset-4 hover:text-foreground hover:underline">
+                <Link href="/forgot-password" className="text-xs text-muted underline-offset-4 hover:text-foreground hover:underline pointer-coarse:py-3">
                   Forgot password?
                 </Link>
               </div>
@@ -368,9 +368,9 @@ export function LoginForm() {
                         setPhone(d.phone);
                       }
                     }}
-                    aria-label={`Fill in the ${d.role.toLowerCase()} demo account`}
                     className="group flex flex-col items-center"
                   >
+                    <span className="sr-only">Fill in this account:</span>
                     {/* hook + ring */}
                     <span className="h-3 w-px bg-foreground/40" aria-hidden />
                     <span className="-mt-px h-4 w-4 rounded-full border-2 border-foreground/40" aria-hidden />
@@ -382,9 +382,9 @@ export function LoginForm() {
                       )}
                     >
                       <span className="absolute left-1/2 top-1.5 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-surface ring-1 ring-black/20" aria-hidden />
-                      <span className="block font-mono text-[11px] uppercase tracking-[0.2em] opacity-70">Demo</span>
+                      <span className="block font-mono text-[11px] uppercase tracking-[0.2em]">Demo</span>
                       <span className="mt-0.5 block text-sm font-semibold">{d.role}</span>
-                      <span className="mt-1 block text-[11px] leading-tight opacity-70">{ROLE_NOTE[d.role]}</span>
+                      <span className="mt-1 block text-[11px] leading-tight">{ROLE_NOTE[d.role]}</span>
                     </span>
                   </button>
                 ))}

@@ -12,12 +12,14 @@ import { PlateInput } from "./plate";
 
 const line =
   "h-12 w-full border-0 border-b-2 border-foreground/15 bg-transparent px-0 text-lg outline-none transition-colors placeholder:text-muted/50 focus:border-foreground aria-[invalid=true]:border-danger";
+/** Below lg, `boxed` forms use filled boxes instead of ruled lines. */
+const boxedLine = "max-lg:rounded-2xl max-lg:border max-lg:border-transparent max-lg:bg-background max-lg:px-4 max-lg:text-base max-lg:focus:border-foreground max-lg:aria-[invalid=true]:border-danger";
 const tag = "font-mono text-xs uppercase tracking-[0.18em] text-muted";
 
-function Row({ id, label, error, children, className }: { id: string; label: string; error?: string; children: React.ReactNode; className?: string }) {
+function Row({ id, label, n, error, children, className }: { id: string; label: string; n?: React.ReactNode; error?: string; children: React.ReactNode; className?: string }) {
   return (
     <div className={className}>
-      <label htmlFor={id} className={tag}>{label}</label>
+      <label htmlFor={id} className={tag}>{n}{label}</label>
       {children}
       {error && <p id={`${id}-err`} className="mt-1.5 text-xs text-danger">{error}</p>}
     </div>
@@ -25,7 +27,7 @@ function Row({ id, label, error, children, className }: { id: string; label: str
 }
 
 /** Reads ?service= and ?reg= so the hero plate and the service links open the card pre-filled. */
-function FromUrl({ onService, onReg }: { onService: (s: ServiceId) => void; onReg: (r: string) => void }) {
+export function FromUrl({ onService, onReg }: { onService: (s: ServiceId) => void; onReg: (r: string) => void }) {
   const sp = useSearchParams();
   const service = sp.get("service");
   const reg = sp.get("reg");
@@ -38,13 +40,8 @@ function FromUrl({ onService, onReg }: { onService: (s: ServiceId) => void; onRe
   return null;
 }
 
-/**
- * The "job card" call-back form. Pass `services` to offer only some services (the loan and insurance pages
- * show only theirs); `title` names the card in its header strip.
- */
-export function RequestForm({ services, title = "Job card" }: { services?: readonly ServiceId[]; title?: string } = {}) {
-  const options = services ? SERVICES.filter((s) => services.includes(s.id)) : SERVICES;
-  const firstService = services ? options[0].id : DEFAULT_SERVICE;
+/** State and submit logic of the call-back request, shared by the job card and the landing page's booking section. */
+export function useServiceRequest(firstService: ServiceId, services?: readonly ServiceId[]) {
   const [done, setDone] = useState<{ phone: string; duplicate: boolean; service: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { register, handleSubmit, setValue, reset, control, formState } = useForm<ServiceRequestInput, unknown, ServiceRequest>({
@@ -70,6 +67,21 @@ export function RequestForm({ services, title = "Job card" }: { services?: reado
     }
   }
 
+  return { register, submit: handleSubmit(onSubmit), errors, isSubmitting, service, pickService, pickReg, done, setDone, error };
+}
+
+/**
+ * The "job card" call-back form. Pass `services` to offer only some services (the loan and insurance pages
+ * show only theirs, in that order, the first one selected); `title` names the card in its header strip. `boxed`
+ * gives it filled fields and full-width service tiles on phones and tablets.
+ */
+export function RequestForm({ services, title = "Job card", boxed }: { services?: readonly ServiceId[]; title?: string; boxed?: boolean } = {}) {
+  const options = services ? services.flatMap((id) => SERVICES.filter((s) => s.id === id)) : SERVICES;
+  const { register, submit, errors, isSubmitting, service, pickService, pickReg, done, setDone, error } = useServiceRequest(services ? options[0].id : DEFAULT_SERVICE, services);
+
+  const field = cn(line, boxed && boxedLine, boxed && "max-lg:mt-2");
+  const num = (n: string) => <span className={cn(boxed && "max-lg:hidden")}>{n} · </span>;
+
   return (
     <div className="relative rounded-[1.75rem] bg-surface">
       {/* card header, like the top strip of a workshop job card */}
@@ -88,19 +100,20 @@ export function RequestForm({ services, title = "Job card" }: { services?: reado
           </button>
         </div>
       ) : (
-        <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-7 px-6 py-7 sm:px-8">
+        <form onSubmit={submit} noValidate className={cn("grid gap-7 px-6 py-7 sm:px-8", boxed && "max-lg:gap-5 max-sm:px-5 max-lg:py-6")}>
           <Suspense fallback={null}>
             <FromUrl onService={pickService} onReg={pickReg} />
           </Suspense>
 
           <fieldset>
-            <legend className={tag}>01 · Service</legend>
-            <div className="mt-3 flex flex-wrap gap-2">
+            <legend className={tag}>{num("01")}Service</legend>
+            <div className={cn("mt-3 flex flex-wrap gap-2", boxed && "max-lg:grid max-lg:grid-cols-1 sm:max-lg:grid-cols-2")}>
               {options.map((s) => (
                 <label
                   key={s.id}
                   className={cn(
                     "cursor-pointer rounded-full border px-3.5 py-2 text-sm transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent",
+                    boxed && "max-lg:flex max-lg:min-h-12 max-lg:items-center max-lg:rounded-2xl max-lg:px-4 max-lg:font-medium",
                     service === s.id ? "border-foreground bg-foreground text-white" : "border-foreground/15 hover:border-foreground/40",
                   )}
                 >
@@ -112,17 +125,17 @@ export function RequestForm({ services, title = "Job card" }: { services?: reado
             {errors.service && <p className="mt-1.5 text-xs text-danger">{errors.service.message}</p>}
           </fieldset>
 
-          <div className="grid gap-7 sm:grid-cols-2">
-            <Row id="jc-name" label="02 · Your name" error={errors.name?.message}>
-              <input id="jc-name" autoComplete="name" className={line} aria-invalid={!!errors.name} aria-describedby={errors.name ? "jc-name-err" : undefined} {...register("name")} />
+          <div className={cn("grid gap-7 sm:grid-cols-2", boxed && "max-lg:gap-x-3 max-lg:gap-y-5 min-[360px]:max-sm:grid-cols-[1fr_7rem]")}>
+            <Row id="jc-name" n={num("02")} label="Your name" className={cn(boxed && "min-[360px]:max-sm:col-span-2")} error={errors.name?.message}>
+              <input id="jc-name" autoComplete="name" className={field} aria-invalid={!!errors.name} aria-describedby={errors.name ? "jc-name-err" : undefined} {...register("name")} />
             </Row>
-            <Row id="jc-phone" label="03 · Mobile" error={errors.phone?.message}>
-              <input id="jc-phone" type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="98765 43210" className={line} aria-invalid={!!errors.phone} aria-describedby={errors.phone ? "jc-phone-err" : undefined} {...register("phone")} />
+            <Row id="jc-phone" n={num("03")} label="Mobile" error={errors.phone?.message}>
+              <input id="jc-phone" type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="98765 43210" className={field} aria-invalid={!!errors.phone} aria-describedby={errors.phone ? "jc-phone-err" : undefined} {...register("phone")} />
             </Row>
-            <Row id="jc-pincode" label="04 · Pincode" error={errors.pincode?.message}>
-              <input id="jc-pincode" inputMode="numeric" autoComplete="postal-code" maxLength={6} className={cn(line, "font-mono tracking-[0.2em]")} aria-invalid={!!errors.pincode} aria-describedby={errors.pincode ? "jc-pincode-err" : undefined} {...register("pincode")} />
+            <Row id="jc-pincode" n={num("04")} label="Pincode" error={errors.pincode?.message}>
+              <input id="jc-pincode" inputMode="numeric" autoComplete="postal-code" maxLength={6} className={cn(field, "font-mono tracking-[0.2em]", boxed && "max-sm:tracking-[0.05em]")} aria-invalid={!!errors.pincode} aria-describedby={errors.pincode ? "jc-pincode-err" : undefined} {...register("pincode")} />
             </Row>
-            <Row id="jc-reg" label="05 · Number plate (optional)" error={errors.registration?.message}>
+            <Row id="jc-reg" n={num("05")} label="Number plate (optional)" className={cn(boxed && "min-[360px]:max-sm:col-span-2")} error={errors.registration?.message}>
               <PlateInput id="jc-reg" className="mt-2" placeholder="TN 38 AB 1234" maxLength={14} invalid={!!errors.registration} aria-invalid={!!errors.registration || undefined} aria-describedby={errors.registration ? "jc-reg-err" : undefined} {...register("registration")} />
             </Row>
           </div>

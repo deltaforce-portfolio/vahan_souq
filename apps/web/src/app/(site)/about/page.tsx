@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { Block, LinkRow, PageHeader } from "@/components/legal/kit";
 import { CHECKPOINTS, IQ_FEE, MODULES } from "@/components/landing/content";
-import { SITE_NAME, absoluteUrl, jsonLd } from "@/lib/config/site";
+import { SITE_NAME, absoluteUrl, jsonLd, openGraph } from "@/lib/config/site";
 
 export const metadata: Metadata = {
-  title: { absolute: `About Vahan Souq: Car Inspections, Certified Used Cars, Loans & Insurance | ${SITE_NAME}` },
+  title: { absolute: `About ${SITE_NAME}: Car Inspections & Certified Used Cars` },
   description:
-    "Vahan Souq inspects new and used cars on 260 checkpoints, lists IQ Certified used cars from verified dealers, and helps you apply for car loans and motor insurance.",
+    "Vahan Souq inspects new and used cars on 260 checkpoints, lists IQ Certified cars from verified dealers, and helps with car loans and motor insurance.",
   alternates: { canonical: "/about" },
-  openGraph: { url: "/about" },
+  openGraph: openGraph("/about"),
 };
 
 const SERVICES = [

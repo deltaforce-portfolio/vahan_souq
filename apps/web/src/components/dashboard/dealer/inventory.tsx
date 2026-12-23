@@ -42,7 +42,7 @@ export function DealerInventory({ limit }: { limit?: number }) {
         <ul className="divide-y divide-border">
           {rows.map((c) => (
             <li key={c.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-60">
                 {(c.status === "LIVE" || c.status === "BOOKED") && c.city ? (
                   <Link href={carHref({ slug: c.slug, city: c.city })} className="font-medium hover:underline">{c.title}</Link>
                 ) : (

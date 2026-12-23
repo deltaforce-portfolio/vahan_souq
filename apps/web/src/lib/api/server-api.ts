@@ -1,6 +1,6 @@
 import "server-only";
-import type { CarDetail } from "../types";
-import { CARS } from "../mock/data";
+import type { CarCard, CarDetail, Paginated } from "../types";
+import { CARS, DEALERS, toCard } from "../mock/data";
 
 /**
  * Server-side lookup of a public car page (used by the page and its metadata).
@@ -15,6 +15,20 @@ export async function getPublicCar(slug: string): Promise<CarDetail | null> {
   delete detail.submittedAt;
   delete detail.rejectionReason;
   return detail;
+}
+
+/** What /used-cars shows before any filter: newest cars first, plus the counts on the tabs. */
+export interface ListingFirstPage { cars: Paginated<CarCard>; certified: number; featured: number }
+
+/** Rendered into the HTML of /used-cars, so the cars are there before (and without) JavaScript. Same rules as GET /public/vehicles. */
+export async function getListingFirstPage(pageSize: number): Promise<ListingFirstPage> {
+  const active = new Set(DEALERS.filter((d) => d.status === "ACTIVE").map((d) => d.id));
+  const cars = CARS.filter((c) => (c.status === "LIVE" || c.status === "BOOKED") && active.has(c.dealerId)).sort((a, b) => (b.submittedAt ?? "").localeCompare(a.submittedAt ?? ""));
+  return {
+    cars: { items: cars.slice(0, pageSize).map(toCard), total: cars.length, page: 1, pageSize },
+    certified: cars.filter((c) => c.isCertified).length,
+    featured: cars.filter((c) => c.isFeatured).length,
+  };
 }
 
 /** City + slug for every public car, for building their pages ahead of time. */

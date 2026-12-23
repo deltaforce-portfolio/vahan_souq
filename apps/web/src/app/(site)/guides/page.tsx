@@ -4,14 +4,14 @@ import { ArrowUpRight } from "lucide-react";
 import { FinanceHero, Section } from "@/components/finance/sections";
 import { GUIDES } from "@/components/guides/content";
 import { ActionLink, Notice, formatGuideDate } from "@/components/guides/guide-article";
-import { SITE_NAME, absoluteUrl, jsonLd } from "@/lib/config/site";
+import { SITE_NAME, absoluteUrl, jsonLd, openGraph } from "@/lib/config/site";
 
 export const metadata: Metadata = {
   title: { absolute: `Used Car Buying Guides: Documents, RC Transfer, Insurance | ${SITE_NAME}` },
   description:
-    "Practical guides for buying a used car in India and Tamil Nadu: the documents to collect, RC transfer, insurance transfer, a test drive checklist and how to check for accident damage.",
+    "Guides to buying a used car in India: documents to collect, RC and insurance transfer, a test drive checklist and how to spot accident damage.",
   alternates: { canonical: "/guides" },
-  openGraph: { url: "/guides" },
+  openGraph: openGraph("/guides"),
 };
 
 export default function GuidesIndexPage() {

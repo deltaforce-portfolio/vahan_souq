@@ -25,10 +25,10 @@ function Tray() {
       <span className="mx-1">
         {ids.length}/{COMPARE_MAX} to compare
       </span>
-      <Link href="/compare" className="inline-flex h-9 items-center gap-1 rounded-full bg-white pl-3 pr-2 font-medium text-foreground">
+      <Link href="/compare" className="inline-flex h-9 pointer-coarse:h-11 items-center gap-1 rounded-full bg-white pl-3 pr-2 font-medium text-foreground">
         Compare <ArrowUpRight className="h-4 w-4" aria-hidden />
       </Link>
-      <button onClick={clearCompare} aria-label="Clear comparison" className="grid h-9 w-9 place-items-center rounded-full text-white/70 hover:text-white">
+      <button onClick={clearCompare} aria-label="Clear comparison" className="grid h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 place-items-center rounded-full text-white/70 hover:text-white">
         <X className="h-4 w-4" />
       </button>
     </div>

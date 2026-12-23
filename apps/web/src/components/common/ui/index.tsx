@@ -14,7 +14,7 @@ const buttonStyles: Record<ButtonVariant, string> = {
   danger: "bg-danger text-white hover:opacity-90",
 };
 
-const buttonSizes = { sm: "h-8 px-3 text-sm", md: "h-10 px-4 text-sm", lg: "h-12 px-6 text-base" };
+const buttonSizes = { sm: "h-8 px-3 text-sm pointer-coarse:h-11", md: "h-10 px-4 text-sm pointer-coarse:h-11", lg: "h-12 px-6 text-base" };
 const buttonBase = "inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60";
 
 /** Button styling for elements that must stay links (avoids nesting <button> inside <a>). */
@@ -42,7 +42,7 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
   return (
     <input
       ref={ref}
-      className={cn("h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-foreground placeholder:text-slate-400 focus:border-brand focus:outline-none", className)}
+      className={cn("h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm pointer-coarse:h-11 text-foreground placeholder:text-slate-400 focus:border-brand focus:outline-none", className)}
       {...props}
     />
   );
@@ -59,7 +59,7 @@ export function Label({ children, htmlFor }: { children: ReactNode; htmlFor?: st
 
 export function FieldError({ message }: { message?: string }) {
   if (!message) return null;
-  return <p className="mt-1 text-xs text-danger">{message}</p>;
+  return <p role="alert" className="mt-1 text-xs text-danger">{message}</p>;
 }
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {

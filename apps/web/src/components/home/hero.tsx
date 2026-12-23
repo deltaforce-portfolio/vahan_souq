@@ -9,6 +9,7 @@ import { qs } from "@/lib/api/api";
 import type { CarCard } from "@/lib/types";
 import { carHref, cn, formatKm, formatPriceShort, ownerLabel, titleCase } from "@/lib/utils/format";
 import { CarArt, paintHex } from "../common/car/car-art";
+import { Photo } from "../common/photo";
 import { Dropdown } from "../common/ui";
 
 const R = 36; // stage corner radius (px)
@@ -50,7 +51,7 @@ export function Hero() {
             {car?.model.name ?? "Vahan"}
           </p>
           <div key={car?.id ?? "idle"} className="animate-car-in relative flex h-full items-center justify-center">
-            <CarVisual car={car} priority className="max-h-full max-w-full object-contain drop-shadow-[0_32px_26px_rgba(0,0,0,0.28)]" />
+            <CarVisual car={car} priority sizes="(min-width: 1024px) 660px, 1px" className="max-h-full max-w-full object-contain drop-shadow-[0_32px_26px_rgba(0,0,0,0.28)]" />
           </div>
         </Link>
 
@@ -71,7 +72,7 @@ export function Hero() {
           <div className="mx-4 h-12 rounded-t-[1.6rem] bg-white/35" aria-hidden />
           <NextCard car={next} onClick={advance} />
           <div className="mx-4 h-10 rounded-b-[1.6rem] bg-white/35" aria-hidden />
-          {cars.length > 1 && <Dots count={cars.length} active={index} onPick={setIndex} vertical className="absolute -right-3.5 top-1/2 -translate-y-1/2" />}
+          {cars.length > 1 && <Dots count={cars.length} active={index} onPick={setIndex} vertical className="absolute -right-[23px] top-1/2 -translate-y-1/2" />}
         </div>
       </div>
 
@@ -85,10 +86,10 @@ export function Hero() {
           </p>
           <Link href={car ? carHref(car) : "/used-cars"} className="relative block" aria-label={car ? `View ${car.title}` : "Browse cars"}>
             <div key={car?.id ?? "idle"} className="animate-car-in flex h-56 items-end justify-center sm:h-72">
-              <CarVisual car={car} priority className="max-h-full max-w-full object-contain drop-shadow-[0_20px_18px_rgba(0,0,0,0.2)]" />
+              <CarVisual car={car} priority sizes="(min-width: 1024px) 1px, 90vw" className="max-h-full max-w-full object-contain drop-shadow-[0_20px_18px_rgba(0,0,0,0.2)]" />
             </div>
           </Link>
-          {cars.length > 1 && <Dots count={cars.length} active={index} onPick={setIndex} className="mt-4 justify-center" />}
+          {cars.length > 1 && <Dots count={cars.length} active={index} onPick={setIndex} className="mt-4 justify-center pointer-coarse:-mb-4 pointer-coarse:mt-1" />}
         </div>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div className="relative rounded-[2rem] bg-surface p-6">
@@ -110,10 +111,9 @@ export function Hero() {
 }
 
 /** Real cut-out photo when the listing has one, otherwise the illustrated stand-in. */
-function CarVisual({ car, className, priority }: { car?: CarCard; className?: string; priority?: boolean }) {
+function CarVisual({ car, className, priority, sizes }: { car?: CarCard; className?: string; priority?: boolean; sizes: string }) {
   if (car?.cutoutUrl) {
-    // eslint-disable-next-line @next/next/no-img-element -- cut-outs may come from the media CDN later
-    return <img src={car.cutoutUrl} alt={car.title} className={className} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} />;
+    return <Photo src={car.cutoutUrl} alt={car.title} width={1200} height={700} sizes={sizes} className={className} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} />;
   }
   return <CarArt paint={paintHex(car?.colour)} className={className} />;
 }
@@ -158,7 +158,7 @@ function Reviews({ className }: { className?: string }) {
       </div>
       <p className="mt-3 text-sm leading-snug text-foreground/80">
         Rated by real buyers{cities.data?.length ? ` across ${cities.data.length} cities` : ""}{" "}
-        <span className="inline-flex translate-y-0.5 gap-0.5 text-amber-500" aria-label="Highly rated">
+        <span className="inline-flex translate-y-0.5 gap-0.5 text-amber-500" role="img" aria-label="Highly rated">
           {Array.from({ length: 4 }, (_, i) => <Star key={i} className="h-3 w-3 fill-current" aria-hidden />)}
         </span>
       </p>
@@ -205,12 +205,12 @@ function NextCard({ car, onClick }: { car?: CarCard; onClick: () => void }) {
       onClick={onClick}
       disabled={!car}
       className="flex w-full items-center gap-3 rounded-[1.6rem] bg-white/95 p-2.5 text-left shadow-[0_10px_30px_-12px_rgba(0,0,0,0.25)] transition-transform enabled:hover:-translate-y-0.5 disabled:opacity-60"
-      aria-label={car ? `Show next: ${car.title}` : "Next car"}
     >
       <span className="grid h-[68px] w-[84px] shrink-0 place-items-center overflow-hidden rounded-2xl bg-background px-1.5">
-        <CarVisual car={car} className="max-h-full max-w-full object-contain" />
+        <CarVisual car={car} sizes="84px" className="max-h-full max-w-full object-contain" />
       </span>
       <span className="min-w-0">
+        <span className="sr-only">Show next car: </span>
         <span className="block truncate text-sm font-semibold">{car ? car.model.name : "More cars"}</span>
         <span className="block truncate text-xs text-muted">{car ? `${car.brand.name} · ${formatPriceShort(car.expectedPrice)}` : "Loading…"}</span>
       </span>
@@ -220,16 +220,18 @@ function NextCard({ car, onClick }: { car?: CarCard; onClick: () => void }) {
 
 function Dots({ count, active, onPick, className, vertical }: { count: number; active: number; onPick: (i: number) => void; className?: string; vertical?: boolean }) {
   return (
-    <div className={cn("flex gap-1.5", vertical && "flex-col", className)}>
+    <div className={cn("flex", vertical && "flex-col", className)}>
       {Array.from({ length: count }, (_, i) => (
         <button
           key={i}
           type="button"
           onClick={() => onPick(i)}
-          className={cn("rounded-full transition-all", i === active ? cn("bg-foreground", vertical ? "h-5 w-1.5" : "h-1.5 w-5") : "h-1.5 w-1.5 bg-foreground/25 hover:bg-foreground/50")}
+          className="group grid h-6 w-6 place-items-center rounded-full pointer-coarse:h-11 pointer-coarse:w-7"
           aria-label={`Show featured car ${i + 1}`}
           aria-current={i === active}
-        />
+        >
+          <span className={cn("block rounded-full transition-all", i === active ? cn("bg-foreground", vertical ? "h-5 w-1.5" : "h-1.5 w-5") : "h-1.5 w-1.5 bg-foreground/25 group-hover:bg-foreground/50")} />
+        </button>
       ))}
     </div>
   );
@@ -275,7 +277,7 @@ function HeroSearch() {
           <Link
             key={b.label}
             href={`/used-cars${qs({ minPrice: "min" in b ? b.min : undefined, maxPrice: "max" in b ? b.max : undefined })}`}
-            className="shrink-0 rounded-full border border-foreground/10 px-3.5 py-1.5 font-medium text-foreground/75 transition-colors hover:border-foreground hover:text-foreground"
+            className="shrink-0 rounded-full border border-foreground/10 px-3.5 py-1.5 pointer-coarse:py-3 font-medium text-foreground/75 transition-colors hover:border-foreground hover:text-foreground"
           >
             {b.label}
           </Link>

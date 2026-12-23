@@ -7,7 +7,7 @@ Next.js 16 (App Router, Cache Components) · TypeScript · Tailwind CSS v4 · Ta
 The NestJS backend is archived in `../_archive/backend`. The frontend runs on its own: every API call
 is answered in the browser by `src/lib/mock/api.ts` using demo data from `src/lib/mock/data.ts`
 (the same data as the backend's seed scripts). Changes you make in the demo (enquiries, approvals,
-sign-ups) are saved in the browser's localStorage under `vs-demo-db-v2`; clear it to reset.
+sign-ups) are saved in the browser's localStorage under `vs-demo-db-v6`; clear it to reset.
 
 ```bash
 npm install
@@ -49,7 +49,7 @@ cookie therefore stays first-party. The access token lives in memory only, and t
 - Dealer: 5-step add-car wizard with direct-to-R2 photo upload, KYC upload, bulk upload, Kanban view, test-drive calendar.
 - Engineer: offline-first inspection checklist (service worker + IndexedDB/Dexie + `/inspections/:id/sync`).
 - Admin: engineer dispatch, inspection review, leads, masters, plans, CMS, sub-admins, reports, audit log, settings, 2FA setup.
-- Compare cars, dealer public profile, PWA manifest.
+- Compare cars, dealer public profile, offline support (the web app manifest and icons are in place; there is no service worker yet).
 
 ## Checks and tests
 
@@ -58,6 +58,7 @@ npm run lint        # ESLint (Next core-web-vitals + TypeScript rules)
 npm run typecheck   # tsc --noEmit, strict mode
 npm test            # Vitest unit tests in tests/unit
 npm run check       # all three
+npm run report:pdf  # rebuild public/vahan-souq-sample-report.pdf from /sample-report (site running, Chrome installed)
 ```
 
 Unit tests cover the price/EMI formatters, the plain-English search parser and the mock API's access rules
@@ -85,8 +86,10 @@ The deployed site is a demo with no backend. Treat it that way:
   should be stored in it.
 - Real security depends on the archived NestJS API: server-side role checks, the HttpOnly refresh cookie, OTP rate limits.
   Before launch, the backend must enforce the same rules the mock API tests describe.
-- GitHub Pages can't set response headers, so there is no CSP, HSTS or `X-Frame-Options`. Add them through `headers()` in
-  `next.config.ts` when the site moves to a Node host (or Vercel/Cloudflare).
+- On a Node host the site sends a Content Security Policy, `X-Frame-Options`, `nosniff`, a referrer and permissions policy, and
+  HSTS when `NEXT_PUBLIC_SITE_URL` is https (`src/lib/config/security-headers.ts`). A new outside service (media CDN, API on
+  another host, analytics, payments) must be added there or the browser blocks it. GitHub Pages can't set headers, so that
+  build has none.
 
 ## Known limitations
 

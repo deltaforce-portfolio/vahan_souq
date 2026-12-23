@@ -4,6 +4,7 @@
  * Server components; the interactive parts (calculator, plate start, job card) are passed in.
  */
 import Link from "next/link";
+import { ScrollArea } from "@/components/common/ui/scroll-area";
 import { Check, ChevronRight, X } from "lucide-react";
 import { cn } from "@/lib/utils/format";
 import { SectionHead, mono } from "../landing/sections";
@@ -11,7 +12,8 @@ import { COVER_ROWS, COVER_TYPES, type DocGroup, type Faq, type Step } from "./c
 
 export { SectionHead };
 
-export function FinanceHero({ crumb, strap, title, lede, points, aside }: { crumb: string; strap: string; title: React.ReactNode; lede: string; points: string[]; aside: React.ReactNode }) {
+/** `toolFirst`: below lg the aside (the page's tool) comes straight after the intro, and the points follow it as a compact grid. */
+export function FinanceHero({ crumb, strap, title, lede, points, aside, toolFirst }: { crumb: string; strap: string; title: React.ReactNode; lede: string; points: string[]; aside: React.ReactNode; toolFirst?: boolean }) {
   return (
     <section className="mx-auto max-w-7xl px-4 pt-2">
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-foreground/10 pb-3 text-sm text-muted">
@@ -22,11 +24,11 @@ export function FinanceHero({ crumb, strap, title, lede, points, aside }: { crum
         </ol>
         <span className="hidden sm:inline">{strap}</span>
       </nav>
-      <div className="grid gap-10 pb-6 pt-10 lg:grid-cols-[1.25fr_1fr] lg:items-start lg:gap-16 lg:pt-14">
-        <div className="lg:pt-6">
-          <h1 className="text-[clamp(2.8rem,7vw,6.2rem)] font-medium leading-[0.94] tracking-[-0.055em]">{title}</h1>
-          <p className="mt-8 max-w-xl text-lg leading-relaxed text-foreground/70">{lede}</p>
-          <ol className="mt-10 max-w-xl border-t border-foreground/15">
+      <div className={cn("grid pb-6", toolFirst ? "gap-6 pt-8" : "gap-10 pt-10", "lg:grid-cols-[1.25fr_1fr] lg:items-start lg:gap-16 lg:pt-14")}>
+        <div className="min-w-0 lg:pt-6">
+          <h1 className="text-[clamp(2.2rem,11.5vw,2.8rem)] sm:text-[clamp(2.8rem,7vw,6.2rem)] font-medium leading-[0.94] tracking-[-0.055em]">{title}</h1>
+          <p className={cn("max-w-xl leading-relaxed text-foreground/70 lg:mt-8 lg:text-lg", toolFirst ? "mt-5 sm:max-lg:max-w-[54%]" : "mt-8 text-lg")}>{lede}</p>
+          <ol className={cn("mt-10 max-w-xl border-t border-foreground/15", toolFirst && "max-lg:hidden")}>
             {points.map((p, i) => (
               <li key={p} className="flex items-baseline gap-4 border-b border-foreground/15 py-3">
                 <span className="font-mono text-xs font-bold text-accent">{String(i + 1).padStart(2, "0")}</span>
@@ -35,7 +37,17 @@ export function FinanceHero({ crumb, strap, title, lede, points, aside }: { crum
             ))}
           </ol>
         </div>
-        <div>{aside}</div>
+        <div className="min-w-0">{aside}</div>
+        {toolFirst && (
+          <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:hidden">
+            {points.map((p) => (
+              <li key={p} className="rounded-2xl border border-foreground/15 p-3.5 text-[13px] font-medium leading-snug">
+                <Check className="mb-2 h-4 w-4 text-accent" strokeWidth={3} aria-hidden />
+                {p}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </section>
   );
@@ -118,12 +130,12 @@ export function IndexList({ items, columns = 1 }: { items: { title: string; body
 /** Policy types against what they pay for, drawn as an inspection sheet with ticks and crosses. */
 export function CoverMatrix() {
   return (
-    <div className="overflow-x-auto rounded-[1.75rem] bg-surface">
-      <table className="w-full min-w-[40rem] border-collapse text-left text-sm">
+    <ScrollArea label="What each policy covers" className="rounded-[1.75rem] bg-surface">
+      <table className="w-full min-w-[34rem] border-collapse sm:min-w-[40rem] text-left text-sm">
         <caption className="sr-only">What each type of car insurance policy covers</caption>
         <thead>
           <tr className="border-b border-dashed border-foreground/20">
-            <th scope="col" className={cn(mono, "px-6 py-4 font-normal text-muted")}>Pays for</th>
+            <th scope="col" className={cn(mono, "sticky left-0 z-[1] bg-surface px-4 py-4 font-normal text-muted sm:px-6")}>Pays for</th>
             {COVER_TYPES.map((t) => (
               <th key={t.key} scope="col" className={cn("w-[22%] px-4 py-4 align-bottom font-normal", t.key === "comp" && "bg-foreground/[0.04]")}>
                 <span className="block font-mono text-xs font-bold tracking-[0.18em] text-accent">{t.code}</span>
@@ -135,7 +147,7 @@ export function CoverMatrix() {
         <tbody>
           {COVER_ROWS.map((r) => (
             <tr key={r.label} className="border-b border-foreground/10">
-              <th scope="row" className="px-6 py-4 font-normal">
+              <th scope="row" className="sticky left-0 z-[1] bg-surface px-4 py-4 font-normal sm:px-6">
                 <span className="block font-medium">{r.label}</span>
                 <span className="block text-xs text-muted">{r.detail}</span>
               </th>
@@ -163,7 +175,7 @@ export function CoverMatrix() {
           </tr>
         </tfoot>
       </table>
-    </div>
+    </ScrollArea>
   );
 }
 

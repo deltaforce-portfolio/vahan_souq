@@ -32,8 +32,8 @@ export function EligibilityChecker() {
   const carBudget = Math.floor(loan / 0.8 / 10000) * 10000;
 
   return (
-    <div className="grid gap-6 rounded-[1.75rem] bg-surface p-6 lg:grid-cols-[1fr_0.9fr] lg:p-8">
-      <div className="grid gap-5">
+    <div className="grid grid-cols-1 gap-6 rounded-[1.75rem] bg-surface p-6 lg:grid-cols-[1fr_0.9fr] lg:p-8">
+      <div className="grid grid-cols-1 gap-5">
         <div>
           <p className={`${tag} mb-1.5`} aria-hidden>Take-home pay a month</p>
           <NumberField label="Take-home pay a month, in rupees" unit="INR" value={income} onChange={setIncome} min={0} max={10000000} step={5000} placeholder="Monthly take-home pay" />

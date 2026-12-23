@@ -6,7 +6,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronRight, LayoutDashboard, LogOut, Phone, Search, UserRound } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/store/auth-store";
 import { signOut } from "@/lib/api/auth";
 import { cn } from "@/lib/utils/format";
@@ -41,8 +41,20 @@ export function Logo({ className = "", onDark = false }: { className?: string; o
 export function SiteHeader() {
   const { user, ready } = useAuth();
   const [open, setOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const router = useRouter();
   const pathname = usePathname();
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      menuButton.current?.focus();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
 
   async function logout() {
     await signOut();
@@ -53,8 +65,8 @@ export function SiteHeader() {
   return (
     // Solid, not frosted, on purpose: a backdrop blur on a sticky bar re-blurs the page under it on every scroll frame.
     <header className="header-lift sticky top-0 z-40 bg-background/95">
-      <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center gap-8 px-4">
-        <Logo className="shrink-0" />
+      <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center gap-3 px-4 sm:gap-8">
+        <Logo className="shrink-0 max-[359px]:text-lg" />
 
         <nav aria-label="Main" className="hidden flex-1 items-center justify-center gap-7 lg:flex">
           {NAV.map((n) => {
@@ -65,7 +77,7 @@ export function SiteHeader() {
                 href={n.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "group relative whitespace-nowrap py-2 text-[15px] transition-colors",
+                  "group relative whitespace-nowrap py-2 text-[15px] pointer-coarse:py-3 transition-colors",
                   active ? "font-semibold text-foreground" : "text-foreground/70 hover:text-foreground",
                   n.wide && "hidden xl:block",
                 )}
@@ -83,7 +95,7 @@ export function SiteHeader() {
           })}
         </nav>
 
-        <div className="ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
+        <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2 lg:ml-0">
           <Link href="/used-cars" aria-label="Search cars" className="grid h-10 w-10 place-items-center rounded-full text-foreground/80 transition-colors hover:bg-surface hover:text-foreground">
             <Search className="h-[18px] w-[18px]" />
           </Link>
@@ -113,6 +125,8 @@ export function SiteHeader() {
 
           {/* menu button: two bars that fold into a cross */}
           <button
+            ref={menuButton}
+            type="button"
             className={cn("relative grid h-10 w-10 place-items-center rounded-full lg:hidden", open ? "bg-foreground text-white" : "bg-surface")}
             onClick={() => setOpen((o) => !o)}
             aria-label={open ? "Close menu" : "Menu"}

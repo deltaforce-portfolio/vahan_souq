@@ -161,7 +161,7 @@ export function GarageReminders({ compact }: { compact?: boolean }) {
         {items.map(({ car, kind, days }) => (
           <li key={`${car.id}-${kind}`} className="flex flex-wrap items-center gap-3 px-4 py-3">
             <BellRing className={cn("h-4 w-4 shrink-0", days < 0 ? "text-danger" : "text-warning")} aria-hidden />
-            <p className="min-w-0 flex-1 text-sm">
+            <p className="min-w-0 flex-1 basis-52 text-sm">
               <span className="font-medium">{KIND[kind].label}</span> for your {car.brand} {car.model}{" "}
               {days < 0 ? <span className="text-danger">expired {dueText(days)}</span> : <>{KIND[kind].verb} <span className="font-medium">{dueText(days)}</span></>}
             </p>

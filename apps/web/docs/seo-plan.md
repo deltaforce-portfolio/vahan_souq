@@ -47,10 +47,11 @@ None of these were given in the brief. Change any that are wrong and the plan st
 ### Important (months 1–3)
 - Brand and model hub pages: `/used-cars/brand/maruti-suzuki`, `/used-cars/coimbatore/maruti-suzuki-swift`. Publish each one only once it has at least 3 live cars (thin-page rule, §4).
 - Budget, fuel and body-type landing pages for each city (§2.1 URL plan), built on the same server-rendered template as the city pages.
-- Make `/used-cars` render its first page of results on the server, keeping client-side filters on top.
+- ✅ `/used-cars` renders its first page of results on the server (`getListingFirstPage`), with client-side filters on top.
 - Content cluster on used-car buying in India (§4).
 - Sold or expired car pages: keep the URL live with a "Sold" badge and similar cars for 90 days, then 301 to the model-in-city page.
-- Replace `<img>` with `next/image` and give the hero car an explicit width and height (LCP and CLS, §6).
+- ✅ Photos go through `next/image` (`src/components/common/photo.tsx`) with a width, height and `sizes`.
+- ✅ Every page has a share image: `openGraph()` in `src/lib/config/site.ts` adds `/og.jpg` unless the page brings its own.
 
 ### Nice-to-have
 - Tamil (`ta-IN`) versions of the city pages for Tamil Nadu (§2.5).
@@ -308,7 +309,7 @@ Targets at the 75th percentile, mobile: **LCP < 2.5 s, INP < 200 ms, CLS < 0.1.*
 
 | Metric | Fix in this codebase |
 |---|---|
-| LCP | The hero car cut-out and the car page gallery's first image are the LCP elements. Serve them with `next/image` and `priority`, using AVIF or WebP at 2 sizes. The cut-outs are WebP already ✅; convert the `/public/cars/*.jpg` covers to WebP or AVIF too. Preload the hero image. Keep the server response under 600 ms: the pre-rendered pages and a CDN take care of that |
+| LCP | The hero car cut-out and the car page gallery's first image are the LCP elements. Serve them with `next/image` and `priority`, using AVIF or WebP at 2 sizes. The cut-outs and the `/public/cars/*.webp` covers are WebP already ✅. Preload the hero image. Keep the server response under 600 ms: the pre-rendered pages and a CDN take care of that |
 | LCP | Home page car rails load their data in the browser through React Query. Server-render the first rail so its HTML arrives with the page |
 | CLS | Give every `<img>` a `width`/`height` or `aspect-ratio`. Cards have `aspect-[16/11]` ✅; the hero cut-out and the dealer CTA image don't. Reserve space for the rails and the cookie or consent bar |
 | INP | Filter changes in `ListingClient` run `router.replace` and re-render the whole list. Wrap them in `startTransition`, debounce the price slider and text search, and virtualise lists longer than 50 cards |

@@ -3,6 +3,7 @@
  * validate the same way; the real backend must apply this schema again server-side.
  */
 import { z } from "zod";
+import "./zod-setup";
 import { REG_RE } from "./service-request";
 
 export const MIN_YEAR = 2000;

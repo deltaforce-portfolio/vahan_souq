@@ -3,6 +3,7 @@
  * down the left and a readable text column. Server components; the block types come from ./content.
  */
 import Link from "next/link";
+import { ScrollArea } from "@/components/common/ui/scroll-area";
 import { ArrowUpRight, Info } from "lucide-react";
 import { cn } from "@/lib/utils/format";
 import { DocChecklist, FaqNotes, IndexList } from "../finance/sections";
@@ -38,7 +39,7 @@ function BlockView({ block }: { block: Block }) {
       return <DocChecklist groups={block.groups} footnote={block.footnote} />;
     case "table":
       return (
-        <div className="max-w-4xl overflow-x-auto rounded-[1.75rem] bg-surface">
+        <ScrollArea label={block.caption} className="max-w-4xl rounded-[1.75rem] bg-surface">
           <table className="w-full min-w-[32rem] border-collapse text-left text-sm">
             <caption className="sr-only">{block.caption}</caption>
             <thead>
@@ -62,7 +63,7 @@ function BlockView({ block }: { block: Block }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollArea>
       );
     case "note":
       return <Notice text={block.text} />;

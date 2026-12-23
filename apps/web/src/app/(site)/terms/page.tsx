@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Bullets, Contents, DraftNotice, LegalSection, MetaLine, PageHeader, Tbc } from "@/components/legal/kit";
 import { CHECKPOINTS, IQ_FEE } from "@/components/landing/content";
-import { INDEXABLE, SITE_NAME } from "@/lib/config/site";
+import { INDEXABLE, SITE_NAME, openGraph } from "@/lib/config/site";
 
 export const metadata: Metadata = {
   title: { absolute: `Terms of Use | ${SITE_NAME}` },
   description:
-    "The terms for using Vahan Souq: the marketplace, 260-point inspection reports and their limits, IQ Certification, loan and insurance requests, payments, dealer obligations and acceptable use.",
+    "The terms for using Vahan Souq: the marketplace, inspection reports and their limits, IQ Certification, loans, insurance, payments and dealers.",
   alternates: { canonical: "/terms" },
-  openGraph: { url: "/terms" },
+  openGraph: openGraph("/terms"),
   // Draft: keep it out of search results until the legal advisor has reviewed it.
   robots: { index: false, follow: INDEXABLE },
 };

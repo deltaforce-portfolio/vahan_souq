@@ -1,5 +1,6 @@
 /** Validation shared by the auth screens and the demo API, so both apply the same rules. */
 import { z } from "zod";
+import "./zod-setup";
 
 export const PASSWORD_RULE = "At least 8 characters, with letters and numbers";
 export const passwordSchema = z.string().regex(/^(?=.*[A-Za-z])(?=.*\d).{8,128}$/, PASSWORD_RULE);

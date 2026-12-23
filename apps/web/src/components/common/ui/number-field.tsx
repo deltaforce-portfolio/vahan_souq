@@ -21,8 +21,8 @@ interface NumberFieldProps {
 }
 
 const SIZES = {
-  sm: { box: "h-8 pl-3 pr-1 text-xs", chip: "h-6 px-2" },
-  md: { box: "h-10 pl-4 pr-1.5 text-sm", chip: "h-7 px-2.5" },
+  sm: { box: "h-8 pl-3 pr-1 text-xs pointer-coarse:h-11", chip: "h-6 px-2" },
+  md: { box: "h-10 pl-4 pr-1.5 text-sm pointer-coarse:h-11", chip: "h-7 px-2.5" },
 };
 
 export function NumberField({ value, onChange, label, unit, min = 0, max = Number.MAX_SAFE_INTEGER, step = 1, placeholder, size = "md", className }: NumberFieldProps) {
@@ -63,7 +63,7 @@ export function NumberField({ value, onChange, label, unit, min = 0, max = Numbe
           const digits = e.target.value.replace(/\D/g, "").slice(0, 15);
           onChange(digits ? Number(digits) : null);
         }}
-        className="no-focus-ring min-w-0 flex-1 bg-transparent tabular-nums text-foreground outline-none placeholder:text-muted/70"
+        className="no-focus-ring min-w-0 flex-1 self-stretch bg-transparent tabular-nums pointer-coarse:text-base text-foreground outline-none placeholder:text-muted/70"
       />
       {unit && (
         <span aria-hidden className={cn("grid shrink-0 place-items-center rounded-full bg-foreground font-mono text-[10px] uppercase tracking-[0.15em] text-white", s.chip)}>

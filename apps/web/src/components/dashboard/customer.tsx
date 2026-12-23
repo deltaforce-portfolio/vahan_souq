@@ -121,7 +121,7 @@ export function CustomerEnquiries({ limit }: { limit?: number }) {
               <div className="h-14 w-20 shrink-0 overflow-hidden rounded-lg bg-background">
                 {e.vehicle && <CarImage url={e.vehicle.coverUrl} alt="" brand={e.vehicle.brand.name} colour={e.vehicle.colour} />}
               </div>
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-44">
                 {e.vehicle?.isPublic ? (
                   <Link href={carHref(e.vehicle)} className="font-medium hover:underline">{e.vehicle.title}</Link>
                 ) : (
@@ -210,13 +210,13 @@ export function CustomerSaved({ limit }: { limit?: number }) {
 export function CustomerRequests() {
   const callbacks = useCallbacks();
   return (
-    <Panel title="My call-back requests" action={<PanelLink href="/#book">Request a call back</PanelLink>}>
+    <Panel title="My call-back requests" action={<PanelLink href="/#call-back">Request a call back</PanelLink>}>
       {callbacks.error && <div className="p-3"><Alert>{callbacks.error.message}</Alert></div>}
       {callbacks.data?.items.length ? (
         <ul className="divide-y divide-border">
           {callbacks.data.items.map((r) => (
             <li key={r.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-44">
                 <p className="font-medium">{SERVICES.find((s) => s.id === r.service)?.label ?? pretty(r.service)}</p>
                 <p className="text-xs text-muted">
                   {[r.registration ? formatRegistration(r.registration) : null, `Pincode ${r.pincode}`, `Requested ${fmtDate(r.createdAt)}`].filter(Boolean).join(" · ")}

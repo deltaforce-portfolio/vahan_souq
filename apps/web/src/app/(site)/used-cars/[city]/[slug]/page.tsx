@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getPublicCar, listPublicCarParams } from "@/lib/api/server-api";
 import { carHref, formatKm, formatPriceShort, ownerLabel, titleCase } from "@/lib/utils/format";
-import { absoluteAsset, absoluteUrl, jsonLd } from "@/lib/config/site";
+import { absoluteAsset, absoluteUrl, jsonLd, openGraph } from "@/lib/config/site";
 import { CarSkeleton } from "@/components/common/feedback/page-loader";
 import { CarView } from "@/components/car/car-view";
 
@@ -23,13 +23,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // e.g. "Used 2021 Maruti Suzuki Swift VXi in Coimbatore – ₹5.85 Lakh | Vahan Souq"
   const title = `Used ${car.title} in ${city}${price}`;
   const facts = [formatKm(car.kmDriven), titleCase(car.fuelType), titleCase(car.transmission), car.ownerCount ? ownerLabel(car.ownerCount) : null].filter(Boolean).join(", ");
-  const description = `${car.title} for sale in ${city}: ${facts}.${car.isCertified ? " Engineer-inspected with full report." : ""} Check EMI and contact the verified dealer today.`;
+  const description = `${car.title} for sale in ${city}: ${facts}.${car.isCertified ? " Engineer-inspected with full report." : ""} Check EMI and contact the dealer.`;
   const url = carHref(car);
   return {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { type: "website", url, title, description, images: car.coverUrl ? [{ url: absoluteAsset(car.coverUrl), alt: `${car.title} for sale in ${city}` }] : undefined },
+    openGraph: openGraph(url, { title, description, ...(car.coverUrl && { images: [{ url: absoluteAsset(car.coverUrl), alt: `${car.title} for sale in ${city}` }] }) }),
   };
 }
 

@@ -44,7 +44,7 @@ function Calculator({ initialPrice, initialKind }: { initialPrice: number; initi
         <span className={tag}>Estimate</span>
       </div>
 
-      <div className="grid gap-5 px-6 py-6">
+      <div className="grid grid-cols-1 gap-5 px-5 py-6 sm:px-6">
         <fieldset className="flex gap-1 rounded-full bg-background p-1 text-sm font-medium">
           <legend className="sr-only">Car type</legend>
           {(
@@ -56,7 +56,7 @@ function Calculator({ initialPrice, initialKind }: { initialPrice: number; initi
             <label
               key={value}
               className={cn(
-                "flex-1 cursor-pointer rounded-full py-2 text-center transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent",
+                "flex-1 cursor-pointer rounded-full py-2 text-center pointer-coarse:py-3 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent",
                 kind === value ? "bg-foreground text-white" : "text-muted hover:text-foreground",
               )}
             >
@@ -82,7 +82,7 @@ function Calculator({ initialPrice, initialKind }: { initialPrice: number; initi
                 key={y}
                 title={`${y} year${y > 1 ? "s" : ""}`}
                 className={cn(
-                  "cursor-pointer rounded-full py-1.5 text-center font-mono text-xs font-semibold transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent",
+                  "cursor-pointer rounded-full py-1.5 text-center pointer-coarse:py-3 font-mono text-xs font-semibold transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent",
                   years === y ? "bg-foreground text-white" : "text-muted hover:text-foreground",
                 )}
               >

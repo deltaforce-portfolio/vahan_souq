@@ -53,7 +53,7 @@ export const GUIDES: Guide[] = [
     title: "Documents Required to Buy a Used Car in India: A Checklist",
     short: "Documents checklist",
     description:
-      "The documents to collect from the seller when you buy a used car in India: RC, insurance, PUC, Forms 29 and 30, loan closure papers (Form 35 and bank NOC) and, for an out-of-state car, the Form 28 NOC.",
+      "The documents to collect when you buy a used car in India: RC, insurance, PUC, Forms 29 and 30, loan closure papers and the NOC for out-of-state cars.",
     updated: GUIDES_UPDATED,
     answer:
       "Before you pay, make sure you get the original RC, a valid insurance policy and PUC certificate, Forms 29 and 30 signed by the seller, and copies of the seller's ID and address proof. If the car was bought on a loan you also need the lender's NOC and Form 35, and if it is registered in another state you need a Form 28 NOC from its RTO.",
@@ -170,7 +170,7 @@ export const GUIDES: Guide[] = [
     title: "RC Transfer in Tamil Nadu: How to Transfer Car Ownership",
     short: "RC transfer in Tamil Nadu",
     description:
-      "How to transfer a car's RC to your name in Tamil Nadu: Forms 29 and 30, applying on Parivahan's Vahan services, the RTO visit, loan closure with Form 35, and the Form 28 NOC for cars from other states.",
+      "How to transfer a car's RC to your name in Tamil Nadu: Forms 29 and 30, the Parivahan application, the RTO visit, loan closure and the out-of-state NOC.",
     updated: GUIDES_UPDATED,
     answer:
       "To transfer a car's RC in Tamil Nadu, the seller and buyer sign Forms 29 and 30, then the application is made on Parivahan's Vahan services (Transfer of Ownership), the fee is paid online and the documents are submitted to the RTO. Once the RTO approves it, a new RC is issued in the buyer's name.",
@@ -277,7 +277,7 @@ export const GUIDES: Guide[] = [
     title: "Car Insurance Transfer After Buying a Used Car",
     short: "Insurance transfer",
     description:
-      "How to transfer a used car's insurance policy to your name after you buy it: when to apply, the documents insurers ask for, what happens to the seller's no-claim bonus, and when a new policy makes more sense.",
+      "How to move a used car's insurance policy to your name: when to apply, the documents insurers ask for, and what happens to the seller's no-claim bonus.",
     updated: GUIDES_UPDATED,
     answer:
       "After buying a used car, ask the insurer to transfer the existing policy to your name, usually once the RC is in your name; the insurer endorses the policy with the new owner's details. The seller's no-claim bonus does not come with the car, so the insurer will recalculate the premium without it.",
@@ -366,7 +366,7 @@ export const GUIDES: Guide[] = [
     title: "Used Car Test Drive Checklist: What to Check Before You Buy",
     short: "Test drive checklist",
     description:
-      "A used car test drive checklist: what to check on a cold start, on the road and after the drive, plus the noises, smells and warning signs that need a closer look from a mechanic.",
+      "A used car test drive checklist: what to check on a cold start, on the road and after the drive, plus the warning signs that need a mechanic.",
     updated: GUIDES_UPDATED,
     answer:
       "On a used-car test drive, start the engine from cold, then check the clutch or gearbox, brakes, steering and suspension on a mix of roads, including a stretch at highway speed. Listen for knocks and grinding, watch the warning lights and temperature gauge, and look under the car for leaks when you stop.",
@@ -475,7 +475,7 @@ export const GUIDES: Guide[] = [
     title: "How to Check if a Used Car Has Been in an Accident",
     short: "Check accident history",
     description:
-      "How to check a used car's accident history in India: what the insurance and service records can tell you, the body and paint signs to look for, and why a professional inspection is the most reliable check.",
+      "How to check a used car's accident history in India: insurance and service records, body and paint signs, and why an inspection is the most reliable check.",
     updated: GUIDES_UPDATED,
     answer:
       "There is no single public record in India that shows a car's full accident history, so check it three ways: the paperwork (insurance claims and service records), the body itself (paint, panel gaps, welds and replaced parts), and a professional inspection. Repairs that were never claimed on insurance only show up on the car, so the physical check matters most.",

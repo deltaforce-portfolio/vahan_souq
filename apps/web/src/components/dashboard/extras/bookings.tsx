@@ -107,7 +107,7 @@ export function AdminBookings({ limit }: { limit?: number }) {
             const next = b.status === "CANCELLED" ? [] : [...BOOKING_STEPS.slice(at + 1), ...(b.status === "RELEASED" ? [] : ["CANCELLED" as const])];
             return (
               <li key={b.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 basis-60">
                   <p className="truncate font-medium">{b.name} <span className="font-normal text-muted">· {b.car.year} {b.car.brand} {b.car.model}</span></p>
                   <p className="text-xs text-muted">
                     {b.service === "PDI_NEW" ? "New" : "Used"} · {slotLabel(b)} · {b.city} {b.pincode} · {b.address} · <span className="font-mono">{b.phone}</span> · booked {fmtDateTime(b.createdAt)}

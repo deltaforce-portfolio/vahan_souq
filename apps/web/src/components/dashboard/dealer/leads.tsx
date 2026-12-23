@@ -74,7 +74,7 @@ export function DealerLeads({ limit }: { limit?: number }) {
         <ul className="divide-y divide-border">
           {rows.map((l) => (
             <li key={l.id} className={`flex flex-wrap items-center gap-3 px-4 py-3 ${l.slaBreachedAt && l.status === "NEW" ? "bg-red-50" : ""}`}>
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-60">
                 <p className="truncate font-medium">{l.name} <span className="font-normal text-muted">· {l.vehicle?.title || "General enquiry"}</span></p>
                 <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted">
                   {revealed[l.id] ? (
@@ -83,9 +83,9 @@ export function DealerLeads({ limit }: { limit?: number }) {
                     <span className="font-mono">{l.phone}</span>
                   )}
                   {l.phoneMasked && !revealed[l.id] && (
-                    <button onClick={() => reveal(l.id)} className="inline-flex items-center gap-0.5 font-semibold text-accent-hover"><Eye className="h-3 w-3" aria-hidden />View number</button>
+                    <button onClick={() => reveal(l.id)} className="inline-flex items-center gap-1 whitespace-nowrap font-semibold text-accent-hover pointer-coarse:min-h-11 pointer-coarse:px-1"><Eye className="h-3 w-3" aria-hidden />View number</button>
                   )}
-                  <span>· {pretty(l.source)} · {fmtDateTime(l.createdAt)}</span>
+                  <span>{pretty(l.source)} · {fmtDateTime(l.createdAt)}</span>
                 </p>
                 {l.status === "NEW" && waited(l.createdAt, now) && (
                   <p className="mt-1 text-xs font-semibold text-danger">Waiting {waited(l.createdAt, now)} for a reply. Reply soon so the buyer doesn&apos;t move on.</p>

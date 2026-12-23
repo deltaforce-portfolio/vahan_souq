@@ -46,8 +46,8 @@ const pretty = (d: string) => d.replace(/(\d{5})(\d{0,5})/, "$1 $2").trim();
 function CardRow({ label, value, placeholder }: { label: string; value?: string; placeholder: string }) {
   return (
     <div className="flex items-baseline gap-3 border-t border-white/10 py-2.5">
-      <dt className={cn(mono, "w-20 shrink-0 text-[11px] text-white/40")}>{label}</dt>
-      <dd className={cn("min-w-0 flex-1 truncate font-mono text-sm", value ? "text-white" : "text-white/25")}>{value || placeholder}</dd>
+      <dt className={cn(mono, "w-20 shrink-0 text-[11px] text-white/60")}>{label}</dt>
+      <dd className={cn("min-w-0 flex-1 truncate font-mono text-sm", value ? "text-white" : "text-white/60")}>{value || placeholder}</dd>
     </div>
   );
 }
@@ -94,8 +94,8 @@ export function DealerSignup() {
 
       {/* live registration card */}
       <div className="relative mt-8 lg:mt-12">
-        <p className={cn(mono, "text-white/40")}>Showroom</p>
-        <p className={cn("mt-2 break-words text-[clamp(1.7rem,3vw,2.4rem)] font-medium leading-[1.05] tracking-[-0.03em]", !v.businessName && "text-white/25")} aria-live="polite">
+        <p className={cn(mono, "text-white/60")}>Showroom</p>
+        <p className={cn("mt-2 break-words text-[clamp(1.7rem,3vw,2.4rem)] font-medium leading-[1.05] tracking-[-0.03em]", !v.businessName && "text-white/60")} aria-live="polite">
           {v.businessName || "Your showroom"}
         </p>
         <dl className="mt-6">

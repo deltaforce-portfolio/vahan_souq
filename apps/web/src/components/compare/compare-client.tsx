@@ -93,23 +93,23 @@ export function CompareClient() {
           <Link href="/used-cars" className="mt-5 inline-flex h-11 items-center rounded-full bg-foreground px-5 text-sm text-white">Browse cars</Link>
         </div>
       ) : (
-        <div className="no-scrollbar -mx-4 mt-8 overflow-x-auto px-4">
-          <table className="w-full min-w-[720px] border-separate border-spacing-x-3 text-sm">
+        <div className="no-scrollbar relative -mx-4 mt-8 overflow-x-auto px-4">
+          <table className="w-full min-w-[540px] md:min-w-[720px] border-separate border-spacing-x-3 text-sm">
             <thead>
               <tr>
-                <th className="w-48" />
+                <th className="sticky left-0 z-[1] bg-background shadow-[12px_0_0_var(--background),-12px_0_0_var(--background)] w-24 md:w-48" />
                 {cars.map((c) => (
                   <th key={c.id} className="rounded-t-[2rem] bg-white p-4 text-left align-top font-normal">
                     <div className="flex items-start justify-between gap-2">
                       <Link href={carHref(c)} className="text-lg leading-tight hover:underline">{c.brand.name} {c.model.name} {c.variant?.name}</Link>
-                      <button onClick={() => removeCompare(c.id)} aria-label={`Remove ${c.title}`} className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-background hover:bg-foreground hover:text-white"><X className="h-4 w-4" /></button>
+                      <button onClick={() => removeCompare(c.id)} aria-label={`Remove ${c.title}`} className="grid h-8 w-8 pointer-coarse:h-11 pointer-coarse:w-11 shrink-0 place-items-center rounded-full bg-background hover:bg-foreground hover:text-white"><X className="h-4 w-4" /></button>
                     </div>
                     <p className="text-xs text-muted">{c.year} · {c.city?.name}</p>
                     <CarStage car={c} className="mt-3 aspect-[16/10]" />
                   </th>
                 ))}
                 {!loading && cars.length < COMPARE_MAX && (
-                  <th className="w-56 rounded-[2rem] border border-dashed border-foreground/15 p-4 align-middle font-normal">
+                  <th className="w-32 md:w-56 rounded-[2rem] border border-dashed border-foreground/15 p-4 align-middle font-normal">
                     <Link href="/used-cars" className="flex flex-col items-center gap-2 text-muted hover:text-foreground">
                       <span className="grid h-11 w-11 place-items-center rounded-full bg-white"><Plus className="h-4 w-4" /></span>
                       Add a car
@@ -123,7 +123,7 @@ export function CompareClient() {
                 <tr><th colSpan={cars.length + 2} className="pb-2 pt-6 text-left text-xs font-medium uppercase tracking-wider text-muted">{g.group}</th></tr>
                 {g.rows.map((r) => (
                   <tr key={r.label}>
-                    <th className="py-2.5 pr-3 text-left font-normal text-muted">{r.label}</th>
+                    <th className="sticky left-0 z-[1] bg-background shadow-[12px_0_0_var(--background),-12px_0_0_var(--background)] py-2.5 pr-3 text-left font-normal text-muted">{r.label}</th>
                     {cars.map((c) => <td key={c.id} className="bg-white px-4 py-2.5">{r.get(c) ?? "—"}</td>)}
                     {cars.length < COMPARE_MAX && <td />}
                   </tr>
@@ -134,7 +134,7 @@ export function CompareClient() {
               <tr><th colSpan={cars.length + 2} className="pb-2 pt-6 text-left text-xs font-medium uppercase tracking-wider text-muted">Features (typical for the model)</th></tr>
               {FEATURES.map((f) => (
                 <tr key={f}>
-                  <th className="py-2 pr-3 text-left font-normal text-muted">{f}</th>
+                  <th className="sticky left-0 z-[1] bg-background shadow-[12px_0_0_var(--background),-12px_0_0_var(--background)] py-2 pr-3 text-left font-normal text-muted">{f}</th>
                   {cars.map((c) => {
                     const has = getSpecs(c)?.features.includes(f);
                     return (

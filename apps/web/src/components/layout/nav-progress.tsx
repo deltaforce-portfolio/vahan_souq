@@ -26,10 +26,13 @@ export function NavProgress() {
 
 const appPath = (pathname: string) => (BASE_PATH && pathname.startsWith(BASE_PATH) ? pathname.slice(BASE_PATH.length) || "/" : pathname);
 
+/** Same shape as routeKey below, with any trailing slash (static export) removed so the two compare equal. */
+const keyOf = (pathname: string, search: string) => `${pathname.replace(/\/$/, "") || "/"}?${new URLSearchParams(search)}`;
+
 function Bar() {
   const pathname = usePathname();
   const search = useSearchParams().toString();
-  const routeKey = `${pathname}?${search}`;
+  const routeKey = keyOf(pathname, search);
   const { id, active, href, label, skeletons } = useProgress();
 
   const routeKeyRef = useRef(routeKey);
@@ -65,6 +68,8 @@ function Bar() {
       startKey.current = { id: nid, key: routeKeyRef.current }; // the route we're leaving
     }
     function onPop() {
+      // #anchor jumps fire popstate too; the route stays the same, so nothing would ever finish the bar
+      if (keyOf(appPath(location.pathname), location.search) === routeKeyRef.current) return;
       startProgress(location.href, pageLabel(appPath(location.pathname)));
     }
     const onNet = () => setOffline(!navigator.onLine);

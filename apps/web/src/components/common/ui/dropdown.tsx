@@ -23,7 +23,7 @@ interface DropdownProps {
   value: string;
   onChange: (value: string) => void;
   options: DropdownOption[];
-  /** Accessible name; also the caption at the top of the open list. */
+  /** Accessible name (read out with the chosen value); also the caption at the top of the open list. */
   label: string;
   /** Shown when `value` matches no option. */
   placeholder?: string;
@@ -41,8 +41,8 @@ interface DropdownProps {
 }
 
 const SIZES = {
-  sm: { trigger: "h-8 gap-2 pl-3 pr-1 text-xs", knob: "h-6 w-6", row: "py-1.5 text-xs" },
-  md: { trigger: "h-10 gap-2.5 pl-4 pr-1.5 text-sm", knob: "h-7 w-7", row: "py-2 text-sm" },
+  sm: { trigger: "h-8 gap-2 pl-3 pr-1 text-xs pointer-coarse:h-11 pointer-coarse:pr-2 pointer-coarse:text-sm", knob: "h-6 w-6", row: "py-1.5 text-xs pointer-coarse:py-3 pointer-coarse:text-sm" },
+  md: { trigger: "h-10 gap-2.5 pl-4 pr-1.5 text-sm pointer-coarse:h-11", knob: "h-7 w-7", row: "py-2 text-sm pointer-coarse:py-3" },
 };
 
 const VARIANTS = {
@@ -206,7 +206,7 @@ export function Dropdown({
         ref={triggerRef}
         type="button"
         disabled={disabled}
-        aria-label={label}
+        aria-label={`${label}: ${selected?.label ?? placeholder}`}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
@@ -255,7 +255,7 @@ export function Dropdown({
             </div>
 
             {canSearch && (
-              <label className="mx-2 mt-2 flex h-9 shrink-0 items-center gap-2 rounded-full bg-background px-3 ring-1 ring-transparent focus-within:ring-foreground">
+              <label className="mx-2 mt-2 flex h-9 shrink-0 items-center gap-2 rounded-full bg-background pointer-coarse:h-11 px-3 ring-1 ring-transparent focus-within:ring-foreground">
                 <Search className="h-3.5 w-3.5 shrink-0 text-muted" aria-hidden />
                 <input
                   ref={searchRef}
@@ -282,7 +282,7 @@ export function Dropdown({
               tabIndex={-1}
               aria-activedescendant={canSearch ? undefined : activeId}
               onKeyDown={canSearch ? undefined : onListKey}
-              style={{ maxHeight: place.maxHeight - (canSearch ? 84 : 40) }}
+              style={{ maxHeight: place.maxHeight - (canSearch ? 92 : 40) }}
               className="no-focus-ring overflow-y-auto overscroll-contain p-1.5 outline-none"
             >
               {shown.map((o, i) => {

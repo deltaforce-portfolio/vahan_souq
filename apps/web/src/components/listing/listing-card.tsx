@@ -7,7 +7,7 @@ import { toggleCompare, toggleSaved, useCompare, useSaved } from "@/lib/store/sa
 import { CarStage, Chip } from "../common/inspect/kit";
 
 /** Card for the Buy car page: car on a grey studio stage, like a page from an inspection file. */
-export function ListingCard({ car, selected, onPreview }: { car: CarCard; selected?: boolean; onPreview?: () => void }) {
+export function ListingCard({ car, selected, onPreview, priority, still }: { car: CarCard; selected?: boolean; onPreview?: () => void; priority?: boolean; still?: boolean }) {
   const saved = useSaved().includes(car.id);
   const comparing = useCompare().includes(car.id);
   const href = carHref(car);
@@ -16,7 +16,7 @@ export function ListingCard({ car, selected, onPreview }: { car: CarCard; select
       onMouseEnter={onPreview}
       onFocusCapture={onPreview}
       className={cn(
-        "group relative flex flex-col rounded-[2rem] bg-white p-4 transition-shadow duration-200",
+        "group relative flex min-w-0 flex-col rounded-[2rem] bg-white p-4 transition-shadow duration-200",
         "shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:shadow-[0_24px_50px_-30px_rgba(0,0,0,0.45)]", selected && "lg:shadow-[0_0_0_2px_var(--foreground),0_24px_50px_-30px_rgba(0,0,0,0.45)]",
       )}
     >
@@ -34,14 +34,14 @@ export function ListingCard({ car, selected, onPreview }: { car: CarCard; select
           onClick={() => toggleSaved(car.id)}
           aria-label={saved ? `Remove ${car.title} from shortlist` : `Save ${car.title} to shortlist`}
           aria-pressed={saved}
-          className={cn("relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full transition-colors", saved ? "bg-accent text-white" : "bg-background text-foreground hover:bg-foreground hover:text-white")}
+          className={cn("relative z-10 grid h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 shrink-0 place-items-center rounded-full transition-colors", saved ? "bg-accent text-white" : "bg-background text-foreground hover:bg-foreground hover:text-white")}
         >
           <Heart className={cn("h-4 w-4", saved && "fill-current")} />
         </button>
       </div>
 
       <div className="relative mt-3">
-        <CarStage car={car} className="aspect-[16/9]" />
+        <CarStage car={car} priority={priority} still={still} sizes="(min-width: 1280px) 380px, (min-width: 640px) 45vw, 90vw" className="aspect-[16/9]" />
         <div className="absolute left-3 top-3 flex gap-1.5">
           {car.isCertified && (
             <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[11px] font-semibold">
@@ -62,7 +62,7 @@ export function ListingCard({ car, selected, onPreview }: { car: CarCard; select
             type="button"
             onClick={() => toggleCompare(car.id)}
             aria-pressed={comparing}
-            className={cn("relative z-10 inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-xs transition-colors", comparing ? "bg-foreground text-white" : "bg-background hover:bg-foreground hover:text-white")}
+            className={cn("relative z-10 inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-xs pointer-coarse:h-11 pointer-coarse:px-3.5 transition-colors", comparing ? "bg-foreground text-white" : "bg-background hover:bg-foreground hover:text-white")}
           >
             <GitCompareArrows className="h-3.5 w-3.5" aria-hidden /> {comparing ? "Comparing" : "Compare"}
           </button>

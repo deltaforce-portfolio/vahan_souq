@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Bullets, Contents, DataTable, DraftNotice, LegalSection, MetaLine, PageHeader, Tbc } from "@/components/legal/kit";
-import { INDEXABLE, SITE_NAME } from "@/lib/config/site";
+import { INDEXABLE, SITE_NAME, openGraph } from "@/lib/config/site";
 
 export const metadata: Metadata = {
   title: { absolute: `Privacy Policy | ${SITE_NAME}` },
   description:
-    "What personal data Vahan Souq collects when you book an inspection, enquire about a car, request a loan or insurance, or list cars as a dealer, why we use it, who sees it and how to exercise your rights.",
+    "What personal data Vahan Souq collects when you book, enquire, request a loan or insurance or list cars, why we use it, who sees it and your rights.",
   alternates: { canonical: "/privacy" },
-  openGraph: { url: "/privacy" },
+  openGraph: openGraph("/privacy"),
   // Draft: keep it out of search results until the legal advisor has reviewed it.
   robots: { index: false, follow: INDEXABLE },
 };

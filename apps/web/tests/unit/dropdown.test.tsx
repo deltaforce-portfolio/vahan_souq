@@ -53,6 +53,14 @@ describe("Dropdown", () => {
     expect(trigger().textContent).toContain("Coimbatore");
   });
 
+  it("names itself with the label and the chosen value, so screen readers read both", () => {
+    act(() => root.render(<Harness />));
+    expect(trigger().getAttribute("aria-label")).toBe("City: All cities");
+    act(() => trigger().click());
+    act(() => document.querySelectorAll<HTMLElement>('[role="option"]')[1].click());
+    expect(trigger().getAttribute("aria-label")).toBe("City: Chennai");
+  });
+
   it("works from the keyboard: arrows, type-to-jump, Enter, Escape", () => {
     act(() => root.render(<Harness />));
     key(trigger(), "ArrowDown");

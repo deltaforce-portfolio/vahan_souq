@@ -53,7 +53,7 @@ export function FilterTabs({ value, onChange, options }: { value: string; onChan
           aria-selected={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            "rounded-full border px-3 py-1 text-xs font-semibold transition-colors",
+            "rounded-full border px-3 py-1 text-xs font-semibold transition-colors pointer-coarse:min-h-11 pointer-coarse:px-4",
             value === o.value ? "border-foreground bg-foreground text-background" : "border-border bg-surface text-foreground/75 hover:text-foreground",
           )}
         >
@@ -65,7 +65,7 @@ export function FilterTabs({ value, onChange, options }: { value: string; onChan
 }
 
 export function PanelLink({ href, children }: { href: string; children: ReactNode }) {
-  return <Link href={href} className="text-sm font-semibold text-accent-hover hover:underline">{children}</Link>;
+  return <Link href={href} className="shrink-0 text-sm font-semibold text-accent-hover hover:underline pointer-coarse:-my-2 pointer-coarse:py-3">{children}</Link>;
 }
 
 /** Asks for a reason (min 3 characters) before a rejection or similar; null if cancelled. */
